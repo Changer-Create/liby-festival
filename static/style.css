@@ -222,3 +222,11 @@
 .week-report b{color:#285498}
 .calendar time{white-space:nowrap}
 @media(max-width:699px){.week-report{padding:12px}.week-report>div{gap:6px}.week-report>div>div{font-size:14px;padding:8px;min-width:45%}.calendar time{font-size:17px}.match .meta time{font-size:9px}.match .meta>span{padding-inline:3%}}
+
+.forecast{margin:18px 0 24px}
+.forecast h2{margin:0 0 8px}
+.forecast>div{display:flex;gap:12px;flex-wrap:wrap}
+.forecast article{display:flex;align-items:center;gap:16px;flex:1 1 260px;background:linear-gradient(135deg,#ffb779 0 16px,transparent 17px),linear-gradient(315deg,#8dc9f4 0 16px,transparent 17px),#fffaf3;color:#152e62;padding:17px 22px;border-radius:12px}
+.forecast time{font-size:clamp(15px,2vw,21px);font-weight:800;color:#9c4516;border-right:2px dotted #dcb899;padding-right:16px}
+.forecast strong{font-size:clamp(16px,2vw,21px)}
+@media(max-width:699px){.forecast article{padding:14px;gap:10px}.forecast time{padding-right:10px}}
