@@ -213,3 +213,12 @@
 
 .initial {background:#e2e4e7;color:#626974;font-family:Arial,sans-serif;font-weight:700;line-height:1}
 .cover .initial {font-size:clamp(40px,5vw,72px)}
+
+.week-report{padding:18px 22px;margin:0 0 20px;background:#fffaf3f7;border-radius:14px;border-left:6px solid #ffb479;color:#152e62}
+.week-report h2{margin:0 0 12px;font-size:clamp(18px,2vw,25px);font-style:italic}
+.week-report>div{display:flex;gap:12px;flex-wrap:wrap}
+.week-report>div>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;background:#e9f3ff;border-radius:9px;flex:1 1 auto}
+.week-report span{font-weight:600}
+.week-report b{color:#285498}
+.calendar time{white-space:nowrap}
+@media(max-width:699px){.week-report{padding:12px}.week-report>div{gap:6px}.week-report>div>div{font-size:14px;padding:8px;min-width:45%}.calendar time{font-size:17px}.match .meta time{font-size:9px}.match .meta>span{padding-inline:3%}}
