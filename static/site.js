@@ -101,17 +101,18 @@ function matchTicket(m){
   <span class="stage">${esc(m.title)}</span>${managing?'<span class="card-edit">编辑场次</span>':""}</button>`;
 }
 function weeklyReport(){
- const report=state.reports?.[project];
- if(!report)return "";
- const [title,...rows]=report;
+ const [title,...rows]=state.reports?.[project]||[];
+ const previews=state.forecasts?.[project]||[];
  const groups=rows.map(([label,...items])=>`<div><b>${esc(label)}</b>${items.map(item=>'<span>'+esc(item)+'</span>').join("")}</div>`).join("");
- return `<section class="week-report"><h2>${esc(title)}</h2><div>${groups}</div></section>`;
+ const results=rows.length?`<section class="week-report"><h2>${esc(title)}</h2><div>${groups}</div></section>`:"";
+ const cards=previews.map(([date,event])=>`<article><time>${esc(date)}</time><strong>${esc(event)}</strong></article>`).join("");
+ return results+(cards?`<section class="forecast"><h2 class="sports-heading">赛程预告</h2><div>${cards}</div></section>`:"");
 }
 function sports(){
  const matches=state.matches.filter(m=>m.project===project && (managing || hasBothTeams(m))).sort(compareMatches);
  const onlyReport=!matches.length && state.reports?.[project];
  const stages=state.schedules.filter(s=>s.project===project).sort((a,b)=>a.date.localeCompare(b.date));
- el("main").innerHTML=(onlyReport?"":`<div class="match-toolbar"><h2 class="sports-heading">项目对阵 ${editButton("matches","新增对阵")}</h2></div>
+ el("main").innerHTML=(onlyReport?"":`<div class="match-toolbar"><h2 class="sports-heading">${matches.length && matches.every(m=>m.status==="已结束")?"比赛赛果":"项目对阵"} ${editButton("matches","新增对阵")}</h2></div>
  <section class="rail" id="rail" aria-label="项目对阵">${matches.map(matchTicket).join("")||"<p>对阵待公布</p>"}</section>
  <div class="tools" ${matches.length<2?'style="display:none"':""}>
  <div><button data-slide="-1" aria-label="上一场">←</button><button data-slide="1" aria-label="下一场">→</button></div></div>
