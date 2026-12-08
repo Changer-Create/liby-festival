@@ -65,7 +65,8 @@ function render(){
  if(!el("tabs").childElementCount)el("tabs").innerHTML=projects.map(p=>'<button aria-pressed="'+(p===project)+'" data-project="'+p+'" aria-label="'+p+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+projectIcons[p]+'</svg><span class="tab-lettering" aria-hidden="true">'+p+'</span></button>').join("");
  for(const tab of el("tabs").children)tab.setAttribute("aria-pressed",String(tab.dataset.project===project));
  el("project-heading").innerHTML=projectHeading();
- if(project===projects[4])music();else {ladderObserver?.disconnect();portraitObserver?.disconnect();sports()}
+ if(project===projects[4] && !managing && state.reports?.[project] && state.rounds.every(r=>r.demo))el("main").innerHTML=weeklyReport();
+ else if(project===projects[4])music();else {ladderObserver?.disconnect();portraitObserver?.disconnect();sports()}
  if(el("rail"))el("rail").scrollLeft=old;
  if(el("detail").open)matchDetail(el("detail").dataset.matchId);
 }
@@ -94,19 +95,27 @@ function matchTicket(m){
  const [a,b]=m.score.split(":");
  const center=upcoming&&m.date?esc(m.date.slice(11,16)):esc(a)+'<i>:</i>'+esc(b);
  return `<button class="match" data-match="${esc(m.id)}" data-status="${esc(m.status)}">
-  <span class="meta"><span>${esc(m.status)}</span><time>${esc(m.date.slice(5,10).replace("-","/")||"待定")}</time></span>
+  <span class="meta"><span>${esc(m.status)}</span><time>${esc(m.dateLabel||m.date.slice(5,10).replace("-","/")||"待定")}</time></span>
   <strong class="score">${center}</strong>
   <span class="teams"><span>${esc(m.a)}</span><span>${esc(m.b)}</span></span>
   <span class="stage">${esc(m.title)}</span>${managing?'<span class="card-edit">编辑场次</span>':""}</button>`;
 }
+function weeklyReport(){
+ const report=state.reports?.[project];
+ if(!report)return "";
+ const [title,...rows]=report;
+ const groups=rows.map(([label,...items])=>`<div><b>${esc(label)}</b>${items.map(item=>'<span>'+esc(item)+'</span>').join("")}</div>`).join("");
+ return `<section class="week-report"><h2>${esc(title)}</h2><div>${groups}</div></section>`;
+}
 function sports(){
  const matches=state.matches.filter(m=>m.project===project && (managing || hasBothTeams(m))).sort(compareMatches);
+ const onlyReport=!matches.length && state.reports?.[project];
  const stages=state.schedules.filter(s=>s.project===project).sort((a,b)=>a.date.localeCompare(b.date));
- el("main").innerHTML=`<div class="match-toolbar"><h2 class="sports-heading">项目对阵 ${editButton("matches","新增对阵")}</h2></div>
+ el("main").innerHTML=(onlyReport?"":`<div class="match-toolbar"><h2 class="sports-heading">项目对阵 ${editButton("matches","新增对阵")}</h2></div>
  <section class="rail" id="rail" aria-label="项目对阵">${matches.map(matchTicket).join("")||"<p>对阵待公布</p>"}</section>
  <div class="tools" ${matches.length<2?'style="display:none"':""}>
  <div><button data-slide="-1" aria-label="上一场">←</button><button data-slide="1" aria-label="下一场">→</button></div></div>
- <section id="schedule"><h2 class="sports-heading">项目赛程 ${editButton("schedules","新增阶段")}</h2><div class="calendar">${stages.map(s=>'<article><time>'+esc(s.date.slice(5).replace("-","/"))+'</time><strong>'+esc(s.title)+'</strong>'+editButton('schedules','编辑阶段',s.id)+'</article>').join("")||"赛程待公布"}</div></section>`;
+ `)+`${weeklyReport()}<section id="schedule"><h2 class="sports-heading">项目赛程 ${editButton("schedules","新增阶段")}</h2><div class="calendar">${stages.map(s=>'<article><time>'+esc(s.dateLabel||s.date.slice(5).replace("-","/"))+'</time><strong>'+esc(s.title)+'</strong>'+editButton('schedules','编辑阶段',s.id)+'</article>').join("")||"赛程待公布"}</div></section>`;
 }
 function matchDetail(id){
  const dialog=el("detail");
@@ -114,7 +123,7 @@ function matchDetail(id){
  if(!match){dialog.close();return}
  const upcoming=match.status==="未开始";
  dialog.dataset.matchId=id;
- el("content").innerHTML=`<div class="detail-meta">${esc(match.project)} · ${esc(match.date.replace("T"," ")||"日期待定")}</div>
+ el("content").innerHTML=`<div class="detail-meta">${esc(match.project)} · ${esc(match.dateLabel||match.date.replace("T"," ")||"日期待定")}</div>
   <h2 id="match-title">${esc(match.title)}</h2>
   <div class="detail-board"><span class="detail-status">${esc(match.status)}</span>
   <div class="versus"><b>${esc(match.a)}</b><strong>${upcoming&&match.date?"VS":esc(match.score)}</strong><b>${esc(match.b)}</b></div></div>
@@ -129,7 +138,7 @@ function music(){
  const rs=[...state.rounds].sort((a,b)=>a.order-b.order),people=new Map(state.people.map(p=>[p.id,p]));
  if(!people.has(selected))selected=rs.at(-1)?.entries[0]?.person;
 
- el("main").innerHTML=(managing?'<div class="music-actions">'+editButton("people","新增选手")+editButton("rounds","新增轮次")+'</div>':'')+'<div class="musicgrid"><div class="ladder">'+rs.map(r=>'<section class="round"><h3>'+esc(r.title)+(managing&&!r.published?" · 草稿":"")+'</h3>'+editButton('rounds','编辑轮次',r.id)+'<div class="roster">'+r.entries.map(e=>{
+ el("main").innerHTML=weeklyReport()+(managing?'<div class="music-actions">'+editButton("people","新增选手")+editButton("rounds","新增轮次")+'</div>':'')+'<div class="musicgrid"><div class="ladder">'+rs.map(r=>'<section class="round"><h3>'+esc(r.title)+(managing&&!r.published?" · 草稿":"")+'</h3>'+editButton('rounds','编辑轮次',r.id)+'<div class="roster">'+r.entries.map(e=>{
  const p=people.get(e.person);return p?'<button class="artist '+(p.id===selected?'chosen':'')+'" data-person="'+esc(p.id)+'">'+portrait(p,defer)+'<b>'+esc(p.name)+'</b><span class="artist-dept" title="'+esc(p.department || '待定')+'">'+esc(p.department || '待定')+'</span>'+(e.rank?'<small>'+esc(e.rank)+'</small>':'')+'</button>':""
  }).join("")+'</div></section>').join("")+'</div>'+'<div id="profile-slot"></div></div>';
  if(defer){
