@@ -1,0 +1,95 @@
+{
+  "products": [
+    {
+      "id": "trophy-frame",
+      "name": "奖杯相框",
+      "description": "金色奖杯造型搭配立小麒，把文化节的精彩瞬间放进相框。",
+      "exchange": "",
+      "image": "assets/trophy-frame.webp",
+      "alt": "奖杯相框",
+      "visible": true
+    },
+    {
+      "id": "role-badges",
+      "name": "三色身份挂牌",
+      "description": "蓝、橙、粉三色挂绳搭配文化节挂牌，一眼识别现场身份。",
+      "exchange": "",
+      "image": "assets/role-badges.webp",
+      "alt": "三色身份挂牌",
+      "visible": true
+    },
+    {
+      "id": "wristbands",
+      "name": "三色手环",
+      "description": "青、橙、粉三色手环印有文化节字样，戴上为队友应援。",
+      "exchange": "",
+      "image": "assets/wristbands.webp",
+      "alt": "三色手环",
+      "visible": true
+    },
+    {
+      "id": "drawstring-bag",
+      "name": "蓝色束口袋",
+      "description": "亮蓝袋身配彩色抽绳与文化节图案，随手装好活动小物。",
+      "exchange": "",
+      "image": "assets/drawstring-bag.webp",
+      "alt": "蓝色束口袋",
+      "visible": true
+    },
+    {
+      "id": "cheer-ribbons",
+      "name": "五色应援织带",
+      "description": "红、橙、黄、粉、蓝五色织带，为现场应援添一抹亮色。",
+      "exchange": "",
+      "image": "assets/cheer-ribbons.webp",
+      "alt": "五色应援织带",
+      "visible": true
+    },
+    {
+      "id": "festival-stickers",
+      "name": "文化节贴纸",
+      "description": "立小麒、赛事符号和文化节标识汇成一张贴纸，可以装点手账和随身物品。",
+      "exchange": "",
+      "image": "assets/festival-stickers.webp",
+      "alt": "文化节贴纸",
+      "visible": true
+    },
+    {
+      "id": "badminton-medal",
+      "name": "羽毛球赛奖牌",
+      "description": "文化节主题奖牌搭配橙色挂带，纪念每一次挥拍。",
+      "exchange": "",
+      "image": "assets/badminton-medal.webp",
+      "alt": "羽毛球赛奖牌",
+      "visible": true
+    },
+    {
+      "id": "football-medal",
+      "name": "足球赛奖牌",
+      "description": "文化节主题奖牌搭配橙红色挂带，留住球场上的拼抢与配合。",
+      "exchange": "",
+      "image": "assets/football-medal.webp",
+      "alt": "足球赛奖牌",
+      "visible": true
+    },
+    {
+      "id": "basketball-medal",
+      "name": "篮球赛奖牌",
+      "description": "文化节主题奖牌搭配红色挂带，纪念球场上的每一次攻防。",
+      "exchange": "",
+      "image": "assets/basketball-medal.webp",
+      "alt": "篮球赛奖牌",
+      "visible": true
+    },
+    {
+      "id": "singing-medal",
+      "name": "歌王争霸赛奖牌",
+      "description": "文化节主题奖牌搭配亮粉色挂带，纪念登台开麦的时刻。",
+      "exchange": "",
+      "image": "assets/singing-medal.webp",
+      "alt": "歌王争霸赛奖牌",
+      "visible": true
+    }
+  ],
+  "appearance": {}
+}
