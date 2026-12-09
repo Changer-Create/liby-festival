@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Li物铺管理</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin-github.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <main class="wrap admin">
+    <header class="admin-header">
+      <div>
+        <a href="./">← 返回橱窗</a>
+        <h1>Li物铺管理</h1>
+      </div>
+      <button type="button" id="logout" hidden>退出管理</button>
+    </header>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <form id="login" class="panel login" method="post" hidden>
+      <h2>管理登录</h2>
+      <label for="password">GitHub 访问令牌</label>
+      <input id="password" name="password" type="password" autocomplete="off" spellcheck="false" required>
+      <p class="field-help">请使用仅授权给 Changer-Create/liby-festival 的细粒度令牌，仓库 Contents 权限设为 Read and write。令牌仅在本次打开页面期间使用。</p>
+      <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">在 GitHub 创建令牌</a></p>
+      <button>登录</button>
+    </form>
+
+    <div id="manager" hidden>
+      <section class="panel" aria-labelledby="products-title">
+        <h2 id="products-title">文创周边</h2>
+        <div class="editor-layout">
+          <div>
+            <button type="button" id="new-product">新增周边</button>
+            <ul id="products" class="product-list"></ul>
+          </div>
+          <form id="product-form" class="editor">
+            <h3 id="editor-title">新增周边</h3>
+            <label for="product-name">周边名称</label>
+            <input id="product-name" name="name" maxlength="60" required>
+            <label for="description">小字介绍</label>
+            <textarea id="description" name="description" rows="3" maxlength="300" required></textarea>
+            <label for="exchange">兑换途径</label>
+            <textarea id="exchange" name="exchange" rows="2" maxlength="300" placeholder="例如领取地点、时间或兑换方式"></textarea>
+            <p class="field-help">留空时，橱窗显示「待公布」。</p>
+            <label for="product-image">周边展示图</label>
+            <img class="field-image" id="product-preview" alt="当前展示图" hidden>
+            <input id="product-image" name="image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-help">
+            <label class="checkbox"><input name="visible" type="checkbox" checked> 在橱窗展示</label>
+            <button>保存周边</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="appearance-title">
+        <h2 id="appearance-title">页面素材</h2>
+        <p class="field-help" id="image-help">支持 PNG、JPEG、WebP，单张图片不超过 5 MB。</p>
+        <div class="appearance-grid" id="appearance"></div>
+      </section>
+    </div>
+  </main>
+
+  <template id="appearance-template">
+    <form class="appearance-item editor">
+      <label></label>
+      <img class="field-image" alt="" hidden>
+      <span class="field-help"></span>
+      <input name="image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-help" required>
+      <div class="button-row">
+        <button>保存图片</button>
+        <button type="button" class="restore">恢复默认</button>
+      </div>
+    </form>
+  </template>
+</body>
+</html>
