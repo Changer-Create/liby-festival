@@ -1,6 +1,15 @@
 {
   "products": [
     {
+      "id": "festival-emoji",
+      "name": "立小麒文化节表情包",
+      "description": "16 款立小麒表情，从赛场应援到日常聊天，把文化节的热闹带进群聊。",
+      "exchange": "钉钉聊天框获取",
+      "image": "assets/festival-emoji.webp",
+      "alt": "立小麒文化节系列 16 款表情包合览",
+      "visible": true
+    },
+    {
       "id": "trophy-frame",
       "name": "奖杯相框",
       "description": "金色奖杯造型搭配立小麒，把文化节的精彩瞬间放进相框。",
