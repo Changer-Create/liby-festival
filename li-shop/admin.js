@@ -16,7 +16,7 @@ const slots = [
 const defaultImages = {
   "company-logo": "assets/company-logo-kv.webp",
   "culture-logo": "assets/festival-logo-kv.webp",
-  "festival-logo": "assets/festival-title-kv.webp",
+  "festival-logo": "assets/festival-lockup-v1127.webp",
   "shop-logo": "assets/shop-wordmark.svg"
 };
 let state;

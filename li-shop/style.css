@@ -38,29 +38,22 @@ h1, h2, h3, p { margin: 0; }
 .masthead-inner {
   position: relative;
   min-height: var(--masthead-height);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: clamp(12px, 3vw, 45px);
+  gap: clamp(11px, 2vw, 24px);
   padding-block: 8px;
 }
 
-.festival-logo, .festival-slogan {
-  display: block;
-  height: auto;
-  object-fit: contain;
+.masthead-brands {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 22px);
 }
-
-.festival-logo {
-  flex: none;
-  width: clamp(124px, 14vw, 187px);
-  max-height: 96px;
-}
-
-.festival-slogan {
-  min-width: 0;
-  width: min(58%, 395px);
-}
+.masthead-brands img, .festival-logo { display: block; height: auto; object-fit: contain; }
+.masthead-brands .company-logo { width: min(62%, 154px); }
+.masthead-brands .culture-logo { width: min(20%, 44px); }
+.festival-logo { width: clamp(200px, 22vw, 273px); }
 
 .shop-banner:empty { display: none; }
 .shop-banner { margin-bottom: 20px; }
@@ -124,8 +117,10 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 700px) {
-  .festival-logo { width: clamp(89px, 26vw, 126px); max-height: 66px; }
-  .festival-slogan { width: min(63%, 315px); }
+  .masthead-inner { grid-template-columns: 1fr; place-items: center; gap: 6px; }
+  .masthead-brands .company-logo { width: 68px; }
+  .masthead-brands .culture-logo { width: 18px; }
+  .festival-logo { width: min(47vw, 158px); }
   .tracks { width: 29%; height: 16px; }
 }
 
@@ -144,7 +139,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .shop-page {
-  --masthead-height: 114px;
+  --masthead-height: 146px;
   position: relative;
   isolation: isolate;
   min-height: 100vh;
@@ -215,10 +210,10 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 950px) {
-  .shop-page { --masthead-height: 99px; }
+  .shop-page { --masthead-height: 132px; }
 }
 @media (max-width: 700px) {
-  .shop-page { --masthead-height: 80px; }
+  .shop-page { --masthead-height: 116px; }
 }
 @media (max-width: 600px) {
   .page-decoration span:nth-child(-n+2) { top: -7px; }

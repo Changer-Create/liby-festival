@@ -75,20 +75,25 @@ function renderCatalogue(source, catalogue) {
   previous.replaceWith(grid);
   for (const [slot, alt] of [
     ["company-logo", "立白科技集团"], ["culture-logo", "立白文化君"],
-    ["festival-logo", "立白科技集团第一届文化节"], ["shop-logo", "Li物铺"], ["hero-image", ""]
+    ["festival-logo", "立白科技集团第一届文化节 · 麒麟争锋，五Li全开"], ["shop-logo", "Li物铺"], ["hero-image", ""]
   ]) {
-    const existing = doc.querySelector("." + slot);
+    const existing = [...doc.querySelectorAll("." + slot)];
     const imagePath = catalogue.appearance[slot] || defaultImages[slot];
     if (!imagePath) {
-      existing?.remove();
+      existing.forEach(image => image.remove());
       continue;
     }
-    const image = existing || element(doc, "img", slot);
-    image.removeAttribute("width");
-    image.removeAttribute("height");
-    image.setAttribute("src", imagePath);
-    image.alt = alt;
-    if (!existing) doc.querySelector(".shop-banner").append(image);
+    if (!existing.length) {
+      const image = element(doc, "img", slot);
+      doc.querySelector(".shop-banner").append(image);
+      existing.push(image);
+    }
+    for (const image of existing) {
+      image.removeAttribute("width");
+      image.removeAttribute("height");
+      image.setAttribute("src", imagePath);
+      image.alt = alt;
+    }
   }
   return "<!doctype html>\n" + doc.documentElement.outerHTML + "\n";
 }
