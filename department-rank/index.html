@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实Li霸榜 · 立白科技集团第一届文化节</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="score-data.js"></script>
+  <script defer src="standings.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="mast-inner">
+      <div class="brands">
+        <img src="assets/company-logo-kv.webp" width="801" height="206" alt="立白科技集团">
+        <img src="assets/festival-logo-kv.webp" width="205" height="205" alt="立白文化君">
+      </div>
+      <div class="festival-theme">
+        <img src="assets/festival-lockup-v1127.webp" width="1560" height="738" alt="立白科技集团第一届文化节 · 麒麟争锋，五Li全开">
+      </div>
+    </div>
+  </header>
+
+  <main class="paper">
+    <h1 class="title">
+      <img src="assets/rank-wordmark.svg" width="388" height="112" alt="实Li霸榜">
+    </h1>
+
+    <section aria-labelledby="podium-title">
+      <h2 id="podium-title" class="section-heading">目前霸榜中</h2>
+      <span class="estimate-label">积分预估</span>
+      <div class="stage">
+        <ol class="podium" id="podium"></ol>
+      </div>
+    </section>
+
+    <section class="standings" aria-labelledby="standings-title">
+      <h2 id="standings-title" class="section-heading">完整积分榜</h2>
+      <div class="tier-tables" id="tier-tables"></div>
+    </section>
+  </main>
+
+  <template id="podium-card">
+    <li class="podium-card">
+      <svg class="crown" viewBox="0 0 84 52" fill="none" aria-hidden="true">
+        <path d="M8 13l17 12L42 7l17 18 17-12-8 28c-17-4-35-4-52 0L8 13Z" fill="#ffcc45" stroke="#fff8dd" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M8 13l17 12L42 7l17 18 17-12-8 28c-17-4-35-4-52 0L8 13Z" stroke="#d98708" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M19 47c15-3 31-3 46 0" stroke="#bb770b" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="8" cy="13" r="3.5" fill="#fff4b8"/>
+        <circle cx="42" cy="7" r="3.5" fill="#fff4b8"/>
+        <circle cx="76" cy="13" r="3.5" fill="#fff4b8"/>
+      </svg>
+      <p class="place"></p>
+      <ul class="podium-entries"></ul>
+    </li>
+  </template>
+  <template id="podium-entry">
+    <li class="podium-entry">
+      <div class="podium-department">
+        <span class="tier-label"></span>
+        <button type="button" class="department-link"></button>
+      </div>
+      <span class="podium-points"><span class="podium-score"></span><small> 分</small></span>
+    </li>
+  </template>
+  <template id="tier-table">
+    <section class="tier-section">
+      <h3></h3>
+      <div class="table-frame">
+        <table>
+          <thead>
+            <tr><th scope="col">档内预估排名</th><th scope="col">部门</th><th scope="col">预估积分</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </template>
+  <template id="standing-row">
+    <tr>
+      <td><span class="rank"></span></td>
+      <th scope="row"><button type="button" class="department-link"></button></th>
+      <td class="row-points"></td>
+    </tr>
+  </template>
+  <dialog class="score-dialog" aria-labelledby="detail-name">
+    <div class="detail-panel">
+      <form method="dialog">
+        <button class="dialog-close" autofocus aria-label="关闭积分明细">×</button>
+      </form>
+      <header class="detail-header">
+        <div>
+          <p class="detail-position" id="detail-position"></p>
+          <h2 id="detail-name"></h2>
+        </div>
+        <div class="detail-total">
+          <span>已列项目预估</span>
+          <strong id="detail-total"></strong>
+        </div>
+      </header>
+      <p class="detail-summary" id="detail-summary"></p>
+      <div class="breakdowns" id="breakdowns"></div>
+    </div>
+  </dialog>
+</body>
+</html>
