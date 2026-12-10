@@ -62,6 +62,7 @@ function rankDepartments(tier) {
 const byTier = Object.fromEntries(tiers.map(tier => [tier, rankDepartments(tier)]));
 
 const podium = document.querySelector('#podium');
+const podiumSlideTemplate = document.querySelector('#podium-slide');
 const podiumTemplate = document.querySelector('#podium-card');
 const podiumEntryTemplate = document.querySelector('#podium-entry');
 const tierTableTemplate = document.querySelector('#tier-table');
@@ -119,25 +120,56 @@ function attachDepartment(button, department) {
   button.addEventListener('click', () => openDetail(department));
 }
 
-for (const rank of [1, 2, 3]) {
-  const card = podiumTemplate.content.firstElementChild.cloneNode(true);
-  card.dataset.rank = rank;
-  const place = card.querySelector('.place');
-  place.textContent = String(rank).padStart(2, '0');
-  place.setAttribute('aria-label', `第${rank}名`);
-  const entries = card.querySelector('.podium-entries');
-  for (const tier of tiers) {
-    for (const department of byTier[tier].filter(department => department.rank === rank)) {
+for (const tier of tiers) {
+  const slide = podiumSlideTemplate.content.firstElementChild.cloneNode(true);
+  slide.id = `podium-${tier}`;
+  slide.setAttribute('aria-label', `${tier}档前三名`);
+  const medals = slide.querySelector('.podium');
+  for (const rank of [1, 2, 3]) {
+    const departments = byTier[tier].filter(department => department.rank === rank);
+    if (!departments.length) continue;
+
+    const card = podiumTemplate.content.firstElementChild.cloneNode(true);
+    card.dataset.rank = rank;
+    const place = card.querySelector('.place');
+    place.textContent = String(rank).padStart(2, '0');
+    place.setAttribute('aria-label', `第${rank}名`);
+    const entries = card.querySelector('.podium-entries');
+    for (const department of departments) {
       const item = podiumEntryTemplate.content.firstElementChild.cloneNode(true);
-      item.querySelector('.tier-label').textContent = `${tier}档`;
       attachDepartment(item.querySelector('.department-link'), department);
       item.querySelector('.podium-score').textContent = valueText(department.total);
       item.querySelector('.podium-points small').hidden = department.total === 0;
       entries.append(item);
     }
+    medals.append(card);
   }
-  podium.append(card);
+  podium.append(slide);
 }
+
+const tierButtons = [...document.querySelectorAll('.podium-nav button')];
+const activeSlideIndex = () => Math.round(podium.scrollLeft / podium.clientWidth);
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function goToSlide(index) {
+  if (index < 0 || index >= tiers.length) return;
+  podium.scrollTo({ left: index * podium.clientWidth, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}
+
+tierButtons.forEach((button, index) => {
+  button.addEventListener('click', () => goToSlide(index));
+});
+
+podium.addEventListener('scroll', () => {
+  const active = activeSlideIndex();
+  tierButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(active === index)));
+}, { passive: true });
+
+podium.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  goToSlide(activeSlideIndex() + (event.key === 'ArrowRight' ? 1 : -1));
+});
 
 const tables = document.querySelector('#tier-tables');
 for (const tier of tiers) {
