@@ -1,13 +1,10 @@
 const tiers = ['A', 'B', 'C'];
 const number = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
-const percent = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 1 });
 const round = points => Math.round((points + Number.EPSILON) * 100) / 100;
 const sumPoints = rows => round(rows.reduce((sum, row) => sum + (row.points ?? 0), 0));
 const valueText = value => value === 0 ? '暂无' : number.format(value);
 const pointsText = points => points === null || points === 0 ? '暂无' : `${number.format(points)} 分`;
-const rateText = rate => rate === 0 ? '暂无' : percent.format(rate);
-const countText = (count, label) => count === 0 ? `暂无${label}人员` : `${label} ${number.format(count)} 人`;
-const entry = (label, points = null, basis = '') => ({ label, points, basis });
+const entry = (label, points = null) => ({ label, points });
 
 function calculateScore(input, tier) {
   const { name, headcount, activated, unactivated, registered, performers, shows } = input;
@@ -18,27 +15,15 @@ function calculateScore(input, tier) {
   const activityItems = [
     entry('动员会'),
     entry('报名接龙'),
-    entry(
-      '麒麟战纪激活',
-      activationRate === null ? null : round(5 * activationRate),
-      `${countText(activated, '已激活')}，${countText(unactivated, '未激活')}。按可核对人员激活率 × 5 计入当前积分。`
-    ),
-    entry('观演到场', null, '到场率 ≥95% 得 15 分'),
-    entry(
-      '赛事报名',
-      registrationRate >= 0.15 ? 10 : null,
-      registered ? `去重报名 ${registered} 人，占在岗人数 ${percent.format(registrationRate)}。达到 15% 得 10 分。` : '暂无报名人员。'
-    ),
+    entry('麒麟战纪激活', activationRate === null ? null : round(5 * activationRate)),
+    entry('观演到场'),
+    entry('赛事报名', registrationRate >= 0.15 ? 10 : null),
     entry('每日素材'),
     entry('转发战报')
   ];
   const talentItems = [
-    entry('贡献节目', Math.min(12, shows * 3), shows ? `涉及 ${shows} 个计划节目，暂按节目名单计分。` : '暂无计划节目。'),
-    entry(
-      '参与广度',
-      performerRate >= 0.05 ? 10 : null,
-      performers ? `名单参演 ${performers} 人，占在岗人数 ${percent.format(performerRate)}。达到 5% 得 10 分。` : '暂无参演人员。'
-    ),
+    entry('贡献节目', Math.min(12, shows * 3)),
+    entry('参与广度', performerRate >= 0.05 ? 10 : null),
     entry('节目评级')
   ];
   const dimensions = [
@@ -47,7 +32,7 @@ function calculateScore(input, tier) {
     { name: '永做第一', maximum: 20, items: ['金牌', '银牌', '铜牌', '完赛'].map(label => entry(label)) }
   ];
   const total = sumPoints(dimensions.flatMap(dimension => dimension.items));
-  return { name, tier, headcount, covered, activationRate, dimensions, total };
+  return { name, tier, dimensions, total };
 }
 
 function rankDepartments(tier) {
@@ -78,14 +63,9 @@ function breakdown(title, subtotal, items) {
   badge.textContent = subtotal;
   heading.append(badge);
   const list = document.createElement('dl');
-  for (const { label, points, basis } of items) {
+  for (const { label, points } of items) {
     const term = document.createElement('dt');
     term.textContent = label;
-    if (basis) {
-      const detail = document.createElement('small');
-      detail.textContent = basis;
-      term.append(detail);
-    }
     const value = document.createElement('dd');
     value.textContent = pointsText(points);
     list.append(term, value);
@@ -95,13 +75,10 @@ function breakdown(title, subtotal, items) {
 }
 
 function openDetail(department) {
-  const { name, tier, rank, total, headcount, covered, activationRate, dimensions } = department;
+  const { name, tier, rank, total, dimensions } = department;
   document.querySelector('#detail-name').textContent = name;
   document.querySelector('#detail-position').textContent = `${tier}档 · 第${rank}名`;
   document.querySelector('#detail-total').textContent = pointsText(total);
-  document.querySelector('#detail-summary').textContent =
-    `${countText(headcount, '在岗')} · ${countText(covered, '战纪激活可核对')}`
-    + (activationRate === null ? '' : ` · 可核对人员激活率 ${rateText(activationRate)}`);
 
   const cards = dimensions.map(({ name, maximum, items }) => {
     const points = sumPoints(items);
