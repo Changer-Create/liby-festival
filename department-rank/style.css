@@ -179,7 +179,7 @@ img { display: block; max-width: 100%; height: auto; }
 .tier-label {
   flex: none;
   color: var(--rank-ink);
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -258,7 +258,7 @@ tbody th { overflow-wrap: anywhere; font-weight: 650; }
   .podium-entry { padding-block: 4px; }
   .podium-department { gap: 3px; padding-inline: 3px; }
   .podium-department .department-link { font-size: clamp(12px, 3.55vw, 17px); }
-  .tier-label { font-size: 9px; }
+  .tier-label { font-size: 12px; }
   .podium-points { font-size: clamp(15px, 4.45vw, 20px); }
   .standings { margin-top: 16px; }
   .table-frame { border-radius: 13px; }

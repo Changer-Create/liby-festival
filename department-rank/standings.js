@@ -4,7 +4,7 @@ const percent = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFracti
 const round = points => Math.round((points + Number.EPSILON) * 100) / 100;
 const sumPoints = rows => round(rows.reduce((sum, row) => sum + (row.points ?? 0), 0));
 const valueText = value => value === 0 ? '暂无' : number.format(value);
-const pointsText = points => points === null ? '待核' : points === 0 ? '暂无' : `${valueText(points)} 分`;
+const pointsText = points => points === null || points === 0 ? '暂无' : `${number.format(points)} 分`;
 const rateText = rate => rate === 0 ? '暂无' : percent.format(rate);
 const countText = (count, label) => count === 0 ? `暂无${label}人员` : `${label} ${number.format(count)} 人`;
 const entry = (label, points = null, basis = '') => ({ label, points, basis });
@@ -33,7 +33,7 @@ function calculateScore(input, tier) {
     entry('转发战报')
   ];
   const talentItems = [
-    entry('贡献节目', Math.min(12, shows * 3), shows ? `涉及 ${shows} 个计划节目，实际登台及联合节目归属待核。` : '暂无计划节目。'),
+    entry('贡献节目', Math.min(12, shows * 3), shows ? `涉及 ${shows} 个计划节目，暂按节目名单计分。` : '暂无计划节目。'),
     entry(
       '参与广度',
       performerRate >= 0.05 ? 10 : null,
@@ -104,12 +104,10 @@ function openDetail(department) {
 
   const cards = dimensions.map(({ name, maximum, items }) => {
     const points = sumPoints(items);
-    const subtotal = items.some(item => item.points !== null)
-      ? points === 0 ? '暂无' : `${valueText(points)} / ${maximum}`
-      : '待核';
+    const subtotal = points === 0 ? '暂无' : `${number.format(points)} / ${maximum}`;
     return breakdown(name, subtotal, items);
   });
-  const additional = breakdown('额外加扣分', '待核', [entry('额外加分'), entry('保底扣分')]);
+  const additional = breakdown('额外加扣分', '暂无', [entry('额外加分'), entry('保底扣分')]);
   document.querySelector('#breakdowns').replaceChildren(...cards, additional);
   dialog.showModal();
   dialog.querySelector('.detail-panel').scrollTop = 0;
