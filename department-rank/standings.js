@@ -137,7 +137,9 @@ for (const tier of tiers) {
     const entries = card.querySelector('.podium-entries');
     for (const department of departments) {
       const item = podiumEntryTemplate.content.firstElementChild.cloneNode(true);
-      attachDepartment(item.querySelector('.department-link'), department);
+      const link = item.querySelector('.department-link');
+      link.style.setProperty('--department-length', Array.from(department.name).length);
+      attachDepartment(link, department);
       item.querySelector('.podium-score').textContent = valueText(department.total);
       item.querySelector('.podium-points small').hidden = department.total === 0;
       entries.append(item);
