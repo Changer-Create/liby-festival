@@ -204,7 +204,7 @@ img { display: block; max-width: 100%; height: auto; }
   font-weight: 850;
   line-height: 1.2;
 }
-.estimate-label {
+.score-label {
   margin-inline-start: 8px;
   color: #425477;
   font-size: 14px;
