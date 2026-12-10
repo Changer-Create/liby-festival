@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>实Li霸榜 · 立白科技集团第一届文化节</title>
-  <link rel="stylesheet" href="style.css?v=20261210-2">
+  <link rel="stylesheet" href="style.css?v=20261210-3">
   <script defer src="score-data.js"></script>
-  <script defer src="standings.js?v=20261210-2"></script>
+  <script defer src="standings.js?v=20261210-3"></script>
 </head>
 <body>
   <header class="mast">
@@ -27,11 +27,15 @@
     </h1>
 
     <section aria-labelledby="podium-title">
-      <h2 id="podium-title" class="section-heading">目前霸榜中</h2>
-      <span class="score-label">当前积分</span>
-      <div class="stage">
-        <ol class="podium" id="podium"></ol>
+      <div class="podium-header">
+        <h2 id="podium-title" class="section-heading">目前霸榜中</h2>
+        <div class="podium-nav" role="group" aria-label="霸榜档位">
+          <button type="button" aria-pressed="true" aria-controls="podium-A">A档</button>
+          <button type="button" aria-pressed="false" aria-controls="podium-B">B档</button>
+          <button type="button" aria-pressed="false" aria-controls="podium-C">C档</button>
+        </div>
       </div>
+      <div class="podium-carousel" id="podium" tabindex="0" role="region" aria-label="各档前三名，可左右滑动"></div>
     </section>
 
     <section class="standings" aria-labelledby="standings-title">
@@ -40,6 +44,9 @@
     </section>
   </main>
 
+  <template id="podium-slide">
+    <section class="stage"><ol class="podium"></ol></section>
+  </template>
   <template id="podium-card">
     <li class="podium-card">
       <svg class="crown" viewBox="0 0 84 52" fill="none" aria-hidden="true">
@@ -57,7 +64,6 @@
   <template id="podium-entry">
     <li class="podium-entry">
       <div class="podium-department">
-        <span class="tier-label"></span>
         <button type="button" class="department-link"></button>
       </div>
       <span class="podium-points"><span class="podium-score"></span><small> 分</small></span>
