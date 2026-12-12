@@ -1,4 +1,4 @@
-// 来源：实Li霸榜-人员整合与积分预估.xlsx。只公开部门汇总数据。
+// 来源：实Li霸榜-人员整合与积分预估.xlsx（已含歌王争霸）。只公开部门汇总数据。
 const scoreData = {
   "A": [
     {
@@ -15,7 +15,7 @@ const scoreData = {
       "headcount": 945,
       "activated": 673,
       "unactivated": 118,
-      "registered": 14,
+      "registered": 17,
       "performers": 4,
       "shows": 3
     },
@@ -24,7 +24,7 @@ const scoreData = {
       "headcount": 311,
       "activated": 240,
       "unactivated": 51,
-      "registered": 5,
+      "registered": 6,
       "performers": 1,
       "shows": 1
     },
@@ -33,7 +33,7 @@ const scoreData = {
       "headcount": 207,
       "activated": 107,
       "unactivated": 1,
-      "registered": 8,
+      "registered": 14,
       "performers": 2,
       "shows": 2
     },
@@ -42,7 +42,7 @@ const scoreData = {
       "headcount": 112,
       "activated": 97,
       "unactivated": 0,
-      "registered": 21,
+      "registered": 27,
       "performers": 2,
       "shows": 2
     }
@@ -71,7 +71,7 @@ const scoreData = {
       "headcount": 59,
       "activated": 43,
       "unactivated": 0,
-      "registered": 4,
+      "registered": 5,
       "performers": 1,
       "shows": 1
     },
@@ -91,7 +91,7 @@ const scoreData = {
       "headcount": 29,
       "activated": 23,
       "unactivated": 0,
-      "registered": 1,
+      "registered": 2,
       "performers": 0,
       "shows": 0
     },
@@ -109,7 +109,7 @@ const scoreData = {
       "headcount": 12,
       "activated": 11,
       "unactivated": 0,
-      "registered": 0,
+      "registered": 1,
       "performers": 0,
       "shows": 0
     },
@@ -118,7 +118,7 @@ const scoreData = {
       "headcount": 9,
       "activated": 13,
       "unactivated": 0,
-      "registered": 0,
+      "registered": 1,
       "performers": 0,
       "shows": 0
     },
@@ -136,7 +136,7 @@ const scoreData = {
       "headcount": 32,
       "activated": 15,
       "unactivated": 1,
-      "registered": 3,
+      "registered": 5,
       "performers": 0,
       "shows": 0
     },
@@ -163,7 +163,7 @@ const scoreData = {
       "headcount": 41,
       "activated": 34,
       "unactivated": 1,
-      "registered": 3,
+      "registered": 5,
       "performers": 4,
       "shows": 2
     },
@@ -181,7 +181,7 @@ const scoreData = {
       "headcount": 37,
       "activated": 27,
       "unactivated": 0,
-      "registered": 2,
+      "registered": 8,
       "performers": 1,
       "shows": 1
     },
@@ -217,7 +217,7 @@ const scoreData = {
       "headcount": 49,
       "activated": 46,
       "unactivated": 0,
-      "registered": 5,
+      "registered": 6,
       "performers": 4,
       "shows": 2
     },
@@ -226,7 +226,7 @@ const scoreData = {
       "headcount": 35,
       "activated": 35,
       "unactivated": 1,
-      "registered": 0,
+      "registered": 2,
       "performers": 0,
       "shows": 0
     },
