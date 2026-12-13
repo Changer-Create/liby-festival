@@ -10,6 +10,15 @@
       "visible": true
     },
     {
+      "id": "festival-jacket",
+      "name": "立白文化衫",
+      "description": "白色立领卫衣，胸前点缀银色 LIBY 标识，双向拉链方便调整穿法。",
+      "exchange": "1. 文化节开幕式伴手礼\n2. 参与麒麟战纪相关活动获取",
+      "image": "assets/festival-jacket.png",
+      "alt": "白色立领双向拉链卫衣，左胸银色 LIBY 标识",
+      "visible": true
+    },
+    {
       "id": "trophy-frame",
       "name": "奖杯相框",
       "description": "金色奖杯造型搭配立小麒，把文化节的精彩瞬间放进相框。",
