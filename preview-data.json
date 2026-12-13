@@ -546,204 +546,277 @@
   "people": [
     {
       "id": "p0",
-      "name": "曾宇鹏",
-      "department": "四川立白",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p1",
-      "name": "张紫君",
-      "department": "鲲元生活科技",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p2",
-      "name": "罗建刚",
-      "department": "数智中心",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p3",
-      "name": "曾之宙",
-      "department": "财务管理部",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p4",
-      "name": "陈婉琳",
-      "department": "综合管理部",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p5",
-      "name": "陈学怡／江祎琪",
-      "department": "朝云集团／洗衣皂品类事业部",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p6",
-      "name": "谢恒硕",
-      "department": "人力资源经营管理部",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p7",
-      "name": "陈锦生",
-      "department": "数智中心",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p8",
-      "name": "梁雪勤",
-      "department": "天津立网",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p9",
-      "name": "汤卓夫",
-      "department": "采购管理部",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p10",
-      "name": "丁慧琳",
-      "department": "综合管理部",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p11",
-      "name": "郭梓伟",
-      "department": "番禺立白",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p12",
-      "name": "万桂月",
-      "department": "财务管理部",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p13",
-      "name": "欧阳妍",
-      "department": "品牌营销中台",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p14",
-      "name": "刘逸飞",
-      "department": "销售总公司",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     },
     {
       "id": "p15",
-      "name": "潘佳怡／吕乐",
-      "department": "社会事务与党群工作部／品牌营销中台",
+      "name": "待定",
+      "department": "待定",
       "photo": "",
-      "demo": false
+      "demo": true
     }
   ],
   "rounds": [
     {
       "id": "r0",
-      "title": "半决赛 16 强出场顺序",
+      "title": "海选 16 强",
       "order": 1,
       "published": true,
-      "demo": false,
+      "demo": true,
       "entries": [
         {
           "person": "p0",
-          "song": "新贵妃醉酒",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p1",
-          "song": "千千阙歌",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p2",
-          "song": "必杀技",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p3",
-          "song": "叹云兮",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p4",
-          "song": "红豆",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p5",
-          "song": "不醉不会",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p6",
-          "song": "下雨的夜晚",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p7",
-          "song": "异类",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p8",
-          "song": "天天",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p9",
-          "song": "我认",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p10",
-          "song": "当你",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p11",
-          "song": "浮夸",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p12",
-          "song": "慢冷",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p13",
-          "song": "如愿",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p14",
-          "song": "别叫我达芬奇",
+          "song": "",
           "rank": ""
         },
         {
           "person": "p15",
-          "song": "落叶归根",
+          "song": "",
           "rank": ""
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "title": "半决赛 8 强",
+      "order": 2,
+      "published": true,
+      "demo": true,
+      "entries": [
+        {
+          "person": "p0",
+          "song": "",
+          "rank": ""
+        },
+        {
+          "person": "p1",
+          "song": "",
+          "rank": ""
+        },
+        {
+          "person": "p4",
+          "song": "",
+          "rank": ""
+        },
+        {
+          "person": "p5",
+          "song": "",
+          "rank": ""
+        },
+        {
+          "person": "p8",
+          "song": "",
+          "rank": ""
+        },
+        {
+          "person": "p10",
+          "song": "",
+          "rank": ""
+        },
+        {
+          "person": "p12",
+          "song": "",
+          "rank": ""
+        },
+        {
+          "person": "p13",
+          "song": "",
+          "rank": ""
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "title": "决赛前三",
+      "order": 3,
+      "published": true,
+      "demo": true,
+      "entries": [
+        {
+          "person": "p0",
+          "song": "",
+          "rank": "冠军"
+        },
+        {
+          "person": "p4",
+          "song": "",
+          "rank": "亚军"
+        },
+        {
+          "person": "p8",
+          "song": "",
+          "rank": "季军"
         }
       ]
     }
@@ -840,8 +913,8 @@
     ],
     "歌王争霸": [
       [
-        "12 月 14 日",
-        "歌王争霸半决赛"
+        "12 月 9 日",
+        "16 强公布"
       ]
     ]
   }
