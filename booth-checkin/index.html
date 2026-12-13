@@ -2,7 +2,8 @@
 const booth=new URLSearchParams(location.search).get("b");
 const sel=id=>document.getElementById(id);
 const title=sel("status"),stamp=sel("stamp"),pic=sel("mascot"),retry=sel("retry"),note=sel("note"),name=sel("booth");
-const api="https://liby-festival-booth-checkin.cj956151388.chatgpt.site/api/check-in";
+const api="https://bjjralybdcuczwllxbvo.supabase.co/functions/v1/liby-booth-checkin";
+const backup="https://liby-festival-booth-checkin.cj956151388.chatgpt.site/scan";
 const direct=sel("direct-entry");
 const uuid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
 const idKey="liby-festival-booth-visitor-v1";
@@ -35,10 +36,19 @@ async function go(){
   const d=await r.json();if(!d.ok||typeof d.booth!=="string")throw Error();
   stamp.textContent="✓";title.textContent="恭喜你成功打卡";name.textContent="【"+d.booth+"】";name.hidden=false;pic.hidden=false;
   note.textContent=d.already?"这个摊位已打卡，不会重复计数。":"打卡已记录。继续逛逛下一个摊位吧！";
- }catch(e){title.textContent="暂未打卡成功";note.textContent="暂时连不上打卡后台，可重试，或尝试用系统浏览器打开。";retry.hidden=false;direct.href=new URL("/c/"+booth,api).href;direct.hidden=false}
+ }catch(e){title.textContent="打卡待确认";note.textContent="还没收到后台确认，请重试或使用备用打卡入口。";retry.hidden=false;direct.hidden=false}
  finally{clearTimeout(timeout)}
 }
 retry.onclick=go;
+direct.onclick=(event)=>{
+ event.preventDefault();
+ const f=document.createElement("form");
+ f.method="POST";f.action=backup;
+ for(const [key,value] of [["booth",booth],["visitor",v||identify()]]){
+  const i=document.createElement("input");i.type="hidden";i.name=key;i.value=value;f.appendChild(i)
+ }
+ document.body.appendChild(f);f.submit();
+};
 if(!/^[A-Za-z0-9_-]{16}$/.test(booth||"")){title.textContent="文化节游园打卡";note.textContent="请扫摊位现场的二维码，打开对应的打卡页。"}
 else if(document.prerendering)document.addEventListener("prerenderingchange",go,{once:true});else go();
 
