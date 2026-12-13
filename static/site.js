@@ -68,7 +68,11 @@ function render(){
  if(project===projects[4] && !managing && state.reports?.[project] && state.rounds.every(r=>r.demo))el("main").innerHTML=weeklyReport();
  else if(project===projects[4])music();else {ladderObserver?.disconnect();portraitObserver?.disconnect();sports()}
  if(el("rail"))el("rail").scrollLeft=old;
- if(el("detail").open)matchDetail(el("detail").dataset.matchId);
+ const dialog=el("detail");
+ if(dialog.open){
+  if(dialog.dataset.singer)singerDetail(dialog.dataset.singer);
+  else matchDetail(dialog.dataset.matchId);
+ }
 }
 const sloganHeights={"badminton": 255, "football": 261, "basketball": 238, "singer": 253, "esports": 255};
 const mascotWidths={"badminton": 366, "football": 375, "basketball": 366, "singer": 357, "esports": 372};
@@ -125,6 +129,7 @@ function matchDetail(id){
  const match=state.matches.find(m=>m.id===id);
  if(!match){dialog.close();return}
  const upcoming=match.status==="未开始";
+ delete dialog.dataset.singer;
  dialog.dataset.matchId=id;
  el("content").innerHTML=`<div class="detail-meta">${esc(match.project)}${(match.dateLabel||match.date)?" · "+esc(match.dateLabel||match.date.replace("T"," ")):""}</div>
   <h2 id="match-title">${esc(match.title)}</h2>
@@ -135,10 +140,48 @@ function matchDetail(id){
 }
 let portraitObserver;
 const portrait=(p,defer=false)=>imagePath(p.photo)?'<img alt="" '+(defer?'data-src':'src')+'="'+imagePath(p.photo)+'">':'<span class="initial" role="img" aria-label="头像待定">?</span>';
+function singerTree(round,people){
+ ladderObserver?.disconnect();
+ const cards=round.entries.map(entry=>{
+  const person=people.get(entry.person);
+  if(!person)return "";
+  const song=entry.song?'《'+esc(entry.song)+'》':'曲目待公布';
+  return `<button class="vocalist" data-singer="${esc(person.id)}">
+    ${portrait(person)}
+    <span><b>${esc(person.name)}</b><small>${esc(person.department)}</small><em>${song}</em></span>
+   </button>`;
+ }).join("");
+ const seats='<span aria-hidden="true">?</span>'.repeat(8);
+ el("main").innerHTML=`
+  <div class="match-toolbar"><h2 class="sports-heading">${esc(round.title)}</h2>
+   <div>${editButton("people","新增选手")}${editButton("rounds","编辑轮次",round.id)}${editButton("rounds","新增轮次")}</div>
+  </div>
+  <section class="singer-tree" aria-label="歌王争霸晋级图">
+   <div class="singer-grid">${cards}</div>
+   <div class="singer-branches" aria-hidden="true"><i></i><i></i><i></i></div>
+   <aside class="next-eight"><h3>八强虚位以待</h3><div>${seats}</div></aside>
+  </section>`;
+}
+function singerDetail(id){
+ const person=state.people.find(p=>p.id===id);
+ const entry=state.rounds[0]?.entries.find(e=>e.person===id);
+ if(!person||!entry)return;
+ const names=person.name.split(" / ");
+ const departments=person.department.split(" / ");
+ const members=names.map((name,i)=>`<p><b>${esc(name)}</b><br>${esc(departments[i]||person.department)}</p>`).join("");
+ const dialog=el("detail");
+ dialog.dataset.singer=id;
+ el("content").innerHTML=`<div class="singer-detail">${portrait(person)}<div>
+  <h2 id="match-title">${entry.song?"《"+esc(entry.song)+"》":"曲目待公布"}</h2>
+  ${members}${editButton("people","编辑选手",id)}</div></div>`;
+ if(!dialog.open)dialog.showModal();
+}
+
 function music(){
  portraitObserver?.disconnect();
  const defer=innerWidth<700 && 'IntersectionObserver' in window;
  const rs=[...state.rounds].sort((a,b)=>a.order-b.order),people=new Map(state.people.map(p=>[p.id,p]));
+ if(rs.length===1 && rs[0].entries.length===16)return singerTree(rs[0],people);
  if(!people.has(selected))selected=rs.at(-1)?.entries[0]?.person;
 
  el("main").innerHTML=weeklyReport()+(managing?'<div class="music-actions">'+editButton("people","新增选手")+editButton("rounds","新增轮次")+'</div>':'')+'<div class="musicgrid"><div class="ladder">'+rs.map(r=>'<section class="round"><h3>'+esc(r.title)+(managing&&!r.published?" · 草稿":"")+'</h3>'+editButton('rounds','编辑轮次',r.id)+'<div class="roster">'+r.entries.map(e=>{
@@ -221,6 +264,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.project && b.dataset.project!==project){project=b.dataset.project;rememberProject();render();if(el("rail"))el("rail").scrollLeft=0}
  if(b.dataset.slide){const rail=el("rail");rail.scrollBy({left:Number(b.dataset.slide)*((rail.firstElementChild?.offsetWidth||100)+parseFloat(getComputedStyle(rail).columnGap)),behavior:"smooth"})}
+ if(b.dataset.singer)singerDetail(b.dataset.singer);
  if(b.dataset.person){selected=b.dataset.person;document.querySelectorAll(".artist").forEach(card=>card.classList.toggle("chosen",card.dataset.person===selected));updateProfile();if(innerWidth<700)el("profile").scrollIntoView({behavior:"smooth",block:"center"})}
  if(b.dataset.edit && managing)openEditor(b.dataset.edit,b.dataset.record);
  if(b.dataset.match){if(managing)openEditor("matches",b.dataset.match);else matchDetail(b.dataset.match)}
