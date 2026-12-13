@@ -6,14 +6,14 @@ if (grid && typeof dialog?.showModal === "function") {
   const previewName = dialog.querySelector("#preview-name");
   const previewDescription = dialog.querySelector(".preview-description");
   const previewExchange = dialog.querySelector(".preview-exchange");
-  const jacket = grid.querySelector('a[href$="/festival-jacket-pastel.jpg"]');
+  const jacket = grid.querySelector('a[href$="/festival-jacket.webp"]');
   let previewCarousel;
   let restartCarousel;
   if (jacket) {
     const photo = jacket.querySelector("img");
     const photos = [
       { src: jacket.href, alt: photo.alt },
-      { src: new URL("festival-jacket-models.jpg", jacket.href).href, alt: "最新秋冬款文化衫双人试穿" }
+      { src: new URL("festival-jacket-models.webp", jacket.href).href, alt: "最新秋冬款文化衫双人试穿" }
     ];
     const preload = new Image();
     preload.src = photos[1].src;
