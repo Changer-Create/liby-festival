@@ -412,6 +412,18 @@
       "dateLabel": "12/15 19:30"
     },
     {
+      "id": "m3-bronze",
+      "project": "王者荣耀",
+      "title": "季军赛",
+      "date": "",
+      "a": "有请下一队",
+      "b": "广州LBG",
+      "status": "已结束",
+      "score": "",
+      "detail": "有请下一队获得季军。",
+      "demo": false
+    },
+    {
       "id": "m3-final",
       "project": "王者荣耀",
       "title": "决赛",
@@ -534,277 +546,204 @@
   "people": [
     {
       "id": "p0",
-      "name": "待定",
-      "department": "待定",
+      "name": "曾宇鹏",
+      "department": "四川立白",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p1",
-      "name": "待定",
-      "department": "待定",
+      "name": "张紫君",
+      "department": "鲲元生活科技",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p2",
-      "name": "待定",
-      "department": "待定",
+      "name": "罗建刚",
+      "department": "数智中心",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p3",
-      "name": "待定",
-      "department": "待定",
+      "name": "曾之宙",
+      "department": "财务管理部",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p4",
-      "name": "待定",
-      "department": "待定",
+      "name": "陈婉琳",
+      "department": "综合管理部",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p5",
-      "name": "待定",
-      "department": "待定",
+      "name": "陈学怡／江祎琪",
+      "department": "朝云集团／洗衣皂品类事业部",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p6",
-      "name": "待定",
-      "department": "待定",
+      "name": "谢恒硕",
+      "department": "人力资源经营管理部",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p7",
-      "name": "待定",
-      "department": "待定",
+      "name": "陈锦生",
+      "department": "数智中心",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p8",
-      "name": "待定",
-      "department": "待定",
+      "name": "梁雪勤",
+      "department": "天津立网",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p9",
-      "name": "待定",
-      "department": "待定",
+      "name": "汤卓夫",
+      "department": "采购管理部",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p10",
-      "name": "待定",
-      "department": "待定",
+      "name": "丁慧琳",
+      "department": "综合管理部",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p11",
-      "name": "待定",
-      "department": "待定",
+      "name": "郭梓伟",
+      "department": "番禺立白",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p12",
-      "name": "待定",
-      "department": "待定",
+      "name": "万桂月",
+      "department": "财务管理部",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p13",
-      "name": "待定",
-      "department": "待定",
+      "name": "欧阳妍",
+      "department": "品牌营销中台",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p14",
-      "name": "待定",
-      "department": "待定",
+      "name": "刘逸飞",
+      "department": "销售总公司",
       "photo": "",
-      "demo": true
+      "demo": false
     },
     {
       "id": "p15",
-      "name": "待定",
-      "department": "待定",
+      "name": "潘佳怡／吕乐",
+      "department": "社会事务与党群工作部／品牌营销中台",
       "photo": "",
-      "demo": true
+      "demo": false
     }
   ],
   "rounds": [
     {
       "id": "r0",
-      "title": "海选 16 强",
+      "title": "半决赛 16 强出场顺序",
       "order": 1,
       "published": true,
-      "demo": true,
+      "demo": false,
       "entries": [
         {
           "person": "p0",
-          "song": "",
+          "song": "新贵妃醉酒",
           "rank": ""
         },
         {
           "person": "p1",
-          "song": "",
+          "song": "千千阙歌",
           "rank": ""
         },
         {
           "person": "p2",
-          "song": "",
+          "song": "必杀技",
           "rank": ""
         },
         {
           "person": "p3",
-          "song": "",
+          "song": "叹云兮",
           "rank": ""
         },
         {
           "person": "p4",
-          "song": "",
+          "song": "红豆",
           "rank": ""
         },
         {
           "person": "p5",
-          "song": "",
+          "song": "不醉不会",
           "rank": ""
         },
         {
           "person": "p6",
-          "song": "",
+          "song": "下雨的夜晚",
           "rank": ""
         },
         {
           "person": "p7",
-          "song": "",
+          "song": "异类",
           "rank": ""
         },
         {
           "person": "p8",
-          "song": "",
+          "song": "天天",
           "rank": ""
         },
         {
           "person": "p9",
-          "song": "",
+          "song": "我认",
           "rank": ""
         },
         {
           "person": "p10",
-          "song": "",
+          "song": "当你",
           "rank": ""
         },
         {
           "person": "p11",
-          "song": "",
+          "song": "浮夸",
           "rank": ""
         },
         {
           "person": "p12",
-          "song": "",
+          "song": "慢冷",
           "rank": ""
         },
         {
           "person": "p13",
-          "song": "",
+          "song": "如愿",
           "rank": ""
         },
         {
           "person": "p14",
-          "song": "",
+          "song": "别叫我达芬奇",
           "rank": ""
         },
         {
           "person": "p15",
-          "song": "",
+          "song": "落叶归根",
           "rank": ""
-        }
-      ]
-    },
-    {
-      "id": "r1",
-      "title": "半决赛 8 强",
-      "order": 2,
-      "published": true,
-      "demo": true,
-      "entries": [
-        {
-          "person": "p0",
-          "song": "",
-          "rank": ""
-        },
-        {
-          "person": "p1",
-          "song": "",
-          "rank": ""
-        },
-        {
-          "person": "p4",
-          "song": "",
-          "rank": ""
-        },
-        {
-          "person": "p5",
-          "song": "",
-          "rank": ""
-        },
-        {
-          "person": "p8",
-          "song": "",
-          "rank": ""
-        },
-        {
-          "person": "p10",
-          "song": "",
-          "rank": ""
-        },
-        {
-          "person": "p12",
-          "song": "",
-          "rank": ""
-        },
-        {
-          "person": "p13",
-          "song": "",
-          "rank": ""
-        }
-      ]
-    },
-    {
-      "id": "r2",
-      "title": "决赛前三",
-      "order": 3,
-      "published": true,
-      "demo": true,
-      "entries": [
-        {
-          "person": "p0",
-          "song": "",
-          "rank": "冠军"
-        },
-        {
-          "person": "p4",
-          "song": "",
-          "rank": "亚军"
-        },
-        {
-          "person": "p8",
-          "song": "",
-          "rank": "季军"
         }
       ]
     }
@@ -856,56 +795,15 @@
         "诸葛辉战队"
       ]
     ],
-    "王者荣耀": [
-      "王者荣耀晋级战报",
-      [
-        "晋级四强",
-        "有请下一队",
-        "厦门立豆高",
-        "广州LBG",
-        "我爸给我打电话了"
-      ],
-      [
-        "季军",
-        "有请下一队"
-      ]
-    ],
     "歌王争霸": [
-      "歌王争霸半决赛",
+      "海选动态",
       [
-        "两轮演唱",
-        "16 组分两轮，每轮 8 组，轮末集体返场接受评委点评"
+        "海选报名",
+        "70+ 人"
       ],
       [
-        "评分规则",
-        "演唱技巧、舞台表现、情感表达、综合印象各 25 分",
-        "评委团 70% ＋ 现场 30 位大众评委投票 30%"
-      ],
-      [
-        "晋级规则",
-        "两轮结束后按总分公布晋级 8 强，同分依次比较评委分、大众票数"
-      ],
-      [
-        "上半场曲目",
-        "《新贵妃醉酒》",
-        "《千千阙歌》",
-        "《必杀技》",
-        "《叹云兮》",
-        "《红豆》",
-        "《不醉不会》",
-        "《下雨的夜晚》",
-        "《异类》"
-      ],
-      [
-        "下半场曲目",
-        "《天天》",
-        "《我认》",
-        "《当你》",
-        "《浮夸》",
-        "《慢冷》",
-        "《如愿》",
-        "《别叫我达芬奇》",
-        "《落叶归根》"
+        "海选截止",
+        "12 月 7 日 00:00"
       ]
     ]
   },
