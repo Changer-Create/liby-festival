@@ -22,7 +22,7 @@
       "id": "festival-cap",
       "name": "限定鸭舌帽",
       "description": "白色弯檐配彩色文化节标识，赛场应援、日常出门都好搭。",
-      "exchange": "",
+      "exchange": "参与文化节系列活动获取",
       "image": "assets/festival-cap.jpg",
       "alt": "白色文化节限定鸭舌帽，帽前有彩色文化节标识",
       "visible": true
@@ -31,7 +31,7 @@
       "id": "festival-sports-towel",
       "name": "限定运动毛巾",
       "description": "清爽蓝底配跑步、篮球、羽毛球等赛事图案，运动后随手擦汗，把文化节的活力带到下一场。",
-      "exchange": "",
+      "exchange": "参与文化节系列活动获取",
       "image": "assets/festival-sports-towel.jpg",
       "alt": "蓝色文化节限定运动毛巾，印有跑步、篮球、羽毛球等图案",
       "visible": true
