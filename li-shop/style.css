@@ -258,33 +258,41 @@ h1, h2, h3, p { margin: 0; }
   object-fit: contain;
   background: linear-gradient(105deg, #c4cbea, #ebc5d2);
 }
-.photo-picker:not([hidden]) {
-  display: flex;
+.photo-carousel.active {
   position: relative;
-  z-index: 1;
-  width: fit-content;
-  margin: 8px auto 0;
-  padding: 3px;
-  background: #eef2fb;
-  border-radius: 20px;
+  border-radius: inherit;
 }
-.preview-copy .photo-picker { margin-left: 0; }
-.photo-picker button {
+.photo-carousel button { display: none; }
+.photo-carousel.active button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: clamp(28px, 2.6vw, 38px);
+  aspect-ratio: 1;
+  padding: 0;
   border: 0;
-  border-radius: 18px;
-  background: transparent;
+  border-radius: 50%;
+  background: #ffffffd9;
   color: var(--ink);
-  font-size: clamp(12px, 1vw, 15px);
-  font-weight: 600;
-  line-height: 1.4;
-  font-family: inherit;
-  padding: 6px 9px;
+  box-shadow: 0 1px 6px #14284f20;
   cursor: pointer;
 }
-.photo-picker button[aria-pressed="true"] {
-  background: #143eaa;
-  color: white;
+.photo-carousel button:hover { background: white; }
+.photo-carousel .previous { left: 3%; }
+.photo-carousel .next { right: 3%; }
+.photo-carousel button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateX(-15%) rotate(-45deg);
 }
+.photo-carousel .previous::before { transform: translateX(15%) rotate(135deg); }
+.preview-layout .photo-carousel.active img { aspect-ratio: 1; }
+.item .photo-carousel .item-image-link::before { top: 6px; right: 6px; }
 
 .preview-dialog {
   width: min(950px, calc(100% - 28px));

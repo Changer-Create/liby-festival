@@ -7,53 +7,65 @@ if (grid && typeof dialog?.showModal === "function") {
   const previewDescription = dialog.querySelector(".preview-description");
   const previewExchange = dialog.querySelector(".preview-exchange");
   const jacket = grid.querySelector('a[href$="/festival-jacket-pastel.jpg"]');
-  let previewPicker;
+  let previewCarousel;
+  let restartCarousel;
   if (jacket) {
     const photo = jacket.querySelector("img");
     const photos = [
-      { label: "单品", src: jacket.href, alt: photo.alt },
-      { label: "上身效果", src: new URL("festival-jacket-models.jpg", jacket.href).href, alt: "最新秋冬款文化衫双人试穿" }
+      { src: jacket.href, alt: photo.alt },
+      { src: new URL("festival-jacket-models.jpg", jacket.href).href, alt: "最新秋冬款文化衫双人试穿" }
     ];
-    const picker = document.createElement("div");
-    picker.className = "photo-picker";
-    for (const option of photos) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = option.label;
-      picker.append(button);
-    }
-    jacket.after(picker);
-    previewPicker = picker.cloneNode(true);
-    previewName.after(previewPicker);
-    function selectPhoto(index) {
-      const { src, alt } = photos[index];
+    const preload = new Image();
+    preload.src = photos[1].src;
+    let current = 0;
+    let timer;
+    restartCarousel = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => move(1), 3000);
+    };
+
+    function move(direction) {
+      current = (current + direction + photos.length) % photos.length;
+      const { src, alt } = photos[current];
       jacket.href = photo.src = src;
       photo.alt = alt;
       jacket.setAttribute("aria-label", "放大查看" + alt);
-      if (dialog.open) {
+      if (dialog.open && previewCarousel.classList.contains("active")) {
         previewImage.src = src;
         previewImage.alt = alt;
       }
-      for (const group of [picker, previewPicker]) {
-        Array.from(group.children).forEach((button, i) => {
-          button.setAttribute("aria-pressed", String(i === index));
-        });
+      restartCarousel();
+    }
+
+    function addCarousel(element) {
+      const frame = document.createElement("div");
+      frame.className = "photo-carousel";
+      element.before(frame);
+      frame.append(element);
+      for (const direction of [-1, 1]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = direction < 0 ? "previous" : "next";
+        button.setAttribute("aria-label", direction < 0 ? "上一张" : "下一张");
+        button.addEventListener("click", () => move(direction));
+        frame.append(button);
       }
+      return frame;
     }
-    for (const group of [picker, previewPicker]) {
-      Array.from(group.children).forEach((button, i) => {
-        button.addEventListener("click", () => selectPhoto(i));
-      });
-    }
-    selectPhoto(0);
+
+    addCarousel(jacket).classList.add("active");
+    previewCarousel = addCarousel(previewImage);
+    restartCarousel();
   }
 
   grid.addEventListener("click", event => {
-    const link = event.target.closest(".item-image-link");
+    const link = event.target.closest(".item-image-link") ||
+      event.target.closest(".item-copy")?.parentElement.querySelector(".photo-carousel a");
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const card = link.closest(".item");
-    if (previewPicker) previewPicker.hidden = link !== jacket;
+    previewCarousel?.classList.toggle("active", link === jacket);
+    if (link === jacket) restartCarousel();
     previewImage.src = link.href;
     previewImage.alt = link.querySelector("img").alt;
     previewName.textContent = card.querySelector("h3").textContent;
