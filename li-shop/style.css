@@ -254,6 +254,37 @@ h1, h2, h3, p { margin: 0; }
 }
 .item-exchange strong { color: var(--ink); font-weight: 700; }
 .item-exchange span { white-space: pre-line; }
+.item img[src$="/festival-jacket-models.jpg"] {
+  object-fit: contain;
+  background: linear-gradient(105deg, #c4cbea, #ebc5d2);
+}
+.photo-picker:not([hidden]) {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 3px;
+  background: #eef2fb;
+  border-radius: 20px;
+}
+.preview-copy .photo-picker { margin-left: 0; }
+.photo-picker button {
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--ink);
+  font-size: clamp(12px, 1vw, 15px);
+  font-weight: 600;
+  line-height: 1.4;
+  font-family: inherit;
+  padding: 6px 9px;
+  cursor: pointer;
+}
+.photo-picker button[aria-pressed="true"] {
+  background: #143eaa;
+  color: white;
+}
 
 .preview-dialog {
   width: min(950px, calc(100% - 28px));
