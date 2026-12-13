@@ -254,9 +254,14 @@ h1, h2, h3, p { margin: 0; }
 }
 .item-exchange strong { color: var(--ink); font-weight: 700; }
 .item-exchange span { white-space: pre-line; }
-.item img[src$="/festival-jacket-models.jpg"] {
+.photo-carousel.active img {
+  box-sizing: border-box;
+  background: url("assets/shop-gradient.webp") center / cover;
   object-fit: contain;
-  background: linear-gradient(105deg, #c4cbea, #ebc5d2);
+  padding: 13%;
+}
+.photo-carousel.active img[src$="/festival-jacket-models.webp"] {
+  padding: 5%;
 }
 .photo-carousel.active {
   position: relative;
@@ -274,12 +279,13 @@ h1, h2, h3, p { margin: 0; }
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #ffffffd9;
+  background: transparent;
   color: var(--ink);
-  box-shadow: 0 1px 6px #14284f20;
+  opacity: .32;
+  transition: opacity .18s;
   cursor: pointer;
 }
-.photo-carousel button:hover { background: white; }
+.photo-carousel button:is(:hover, :focus-visible, :active) { opacity: .9; }
 .photo-carousel .previous { left: 3%; }
 .photo-carousel .next { right: 3%; }
 .photo-carousel button::before {
