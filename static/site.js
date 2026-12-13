@@ -168,12 +168,21 @@ function singerDetail(id){
  if(!person||!entry)return;
  const names=person.name.split(" / ");
  const departments=person.department.split(" / ");
- const members=names.map((name,i)=>`<p><b>${esc(name)}</b><br>${esc(departments[i]||person.department)}</p>`).join("");
+ const members=names.map((name,i)=>`
+  <span class="singer-member">${esc(name)}<small>${esc(departments[i]||person.department)}</small></span>
+ `).join("");
  const dialog=el("detail");
  dialog.dataset.singer=id;
- el("content").innerHTML=`<div class="singer-detail">${portrait(person)}<div>
-  <h2 id="match-title">${entry.song?"《"+esc(entry.song)+"》":"曲目待公布"}</h2>
-  ${members}${editButton("people","编辑选手",id)}</div></div>`;
+ el("content").innerHTML=`<div class="singer-detail">
+  ${portrait(person)}
+  <div class="singer-info">
+   <div class="singer-round">${esc(state.rounds[0].title)}</div>
+   <h2 id="match-title" class="${names.length>1?"duet":""}">${members}</h2>
+   <div class="singer-song"><span>竞演曲目</span><b>${entry.song?"《"+esc(entry.song)+"》":"曲目待公布"}</b></div>
+   ${editButton("people","编辑选手",id)}
+  </div>
+ </div>`;
+ dialog.scrollTop=0;
  if(!dialog.open)dialog.showModal();
 }
 
