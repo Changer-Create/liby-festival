@@ -8,7 +8,7 @@ if (grid && typeof dialog?.showModal === "function") {
   const previewExchange = dialog.querySelector(".preview-exchange");
   const jacket = grid.querySelector('a[href$="/festival-jacket.webp"]');
   let previewCarousel;
-  let restartCarousel;
+  let syncCarousel;
   if (jacket) {
     const photo = jacket.querySelector("img");
     const photos = [
@@ -19,9 +19,9 @@ if (grid && typeof dialog?.showModal === "function") {
     preload.src = photos[1].src;
     let current = 0;
     let timer;
-    restartCarousel = () => {
+    syncCarousel = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => move(1), 3000);
+      if (!dialog.open) timer = setTimeout(() => move(1), 3000);
     };
 
     function move(direction) {
@@ -34,7 +34,7 @@ if (grid && typeof dialog?.showModal === "function") {
         previewImage.src = src;
         previewImage.alt = alt;
       }
-      restartCarousel();
+      syncCarousel();
     }
 
     function addCarousel(element) {
@@ -55,7 +55,7 @@ if (grid && typeof dialog?.showModal === "function") {
 
     addCarousel(jacket).classList.add("active");
     previewCarousel = addCarousel(previewImage);
-    restartCarousel();
+    syncCarousel();
   }
 
   grid.addEventListener("click", event => {
@@ -65,13 +65,13 @@ if (grid && typeof dialog?.showModal === "function") {
     event.preventDefault();
     const card = link.closest(".item");
     previewCarousel?.classList.toggle("active", link === jacket);
-    if (link === jacket) restartCarousel();
     previewImage.src = link.href;
     previewImage.alt = link.querySelector("img").alt;
     previewName.textContent = card.querySelector("h3").textContent;
     previewDescription.textContent = card.querySelector(".item-description").textContent;
     previewExchange.textContent = card.querySelector(".item-exchange span").textContent;
     dialog.showModal();
+    syncCarousel?.();
   });
 
   dialog.addEventListener("click", event => {
@@ -80,5 +80,6 @@ if (grid && typeof dialog?.showModal === "function") {
 
   dialog.addEventListener("close", () => {
     previewImage.removeAttribute("src");
+    syncCarousel?.();
   });
 }
