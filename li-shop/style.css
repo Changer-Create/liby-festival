@@ -260,7 +260,7 @@ h1, h2, h3, p { margin: 0; }
   object-fit: contain;
   padding: 13%;
 }
-.photo-carousel.active img[src$="/festival-jacket-models.webp"] {
+.photo-carousel.active img[src$="/festival-jacket-denim.webp"] {
   padding: 5%;
 }
 .photo-carousel.active {
