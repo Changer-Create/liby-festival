@@ -13,7 +13,7 @@ if (grid && typeof dialog?.showModal === "function") {
     const photo = jacket.querySelector("img");
     const photos = [
       { src: jacket.href, alt: photo.alt },
-      { src: new URL("festival-jacket-models.webp", jacket.href).href, alt: "最新秋冬款文化衫双人试穿" }
+      { src: new URL("festival-jacket-denim.webp", jacket.href).href, alt: "最新秋冬款文化衫搭配浅蓝色阔腿牛仔裤" }
     ];
     const preload = new Image();
     preload.src = photos[1].src;
