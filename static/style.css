@@ -246,18 +246,31 @@
  position:relative;color:#ffdeb1;filter:drop-shadow(0 1px 4px #ca7dff);
 }
 .singer-branches::before{
- content:"";position:absolute;inset:0 0 50%;border:2px solid;
- border-top:0;border-radius:0 0 10px 10px;
+ content:"";position:absolute;inset:50% 0 0;border:2px solid;
+ border-bottom:0;border-radius:10px 10px 0 0;
 }
 .singer-branches::after{
- content:"";position:absolute;top:50%;bottom:0;left:50%;
+ content:"";position:absolute;top:0;bottom:50%;left:50%;
  border-left:2px solid;transform:translateX(-50%);
 }
 .next-eight{padding:20px 16px 18px;border:1px solid #efd0ff99;border-radius:18px;background:linear-gradient(150deg,#7036a9f5,#321957f5);text-align:center;box-shadow:inset 0 0 28px #c485ff33,0 5px 18px #20083850}
-.next-eight h3{color:#ffe1a7;font-size:clamp(18px,1.68vw,26px);font-style:italic;margin:0 0 18px}
+.next-eight h2{color:#ffe1a7;font-size:clamp(18px,1.68vw,26px);font-style:italic;margin:0 0 18px}
 .next-eight>div{display:grid;gap:clamp(6px,.8vw,12px)}
 .eight-seats{grid-template-columns:repeat(8,1fr);justify-items:center}
 .eight-seats>span{display:grid;place-items:center;width:clamp(40px,4vw,58px);aspect-ratio:1;border-radius:50%;border:1px dashed #f5dbffaf;background:#28174380;color:#ebd9ff;font:bold italic 24px Georgia}
+.singer-finals{
+ width:min(520px,100%);margin-inline:auto;padding:20px 16px 22px;
+ border:1px solid #f4ca85b3;border-radius:20px;text-align:center;
+ background:radial-gradient(ellipse at 50% 0%,#744794,#381951 68%,#271335);
+ box-shadow:inset 0 0 26px #e795ff32,0 6px 20px #20083866;
+}
+.singer-finals h2{margin:0 0 14px;color:#ffdf9f;font-size:clamp(19px,2.2vw,28px);font-style:italic}
+.final-seats{display:flex;justify-content:center;gap:clamp(12px,4vw,40px)}
+.final-seats>span{
+ display:grid;place-items:center;width:clamp(50px,7vw,70px);aspect-ratio:1;
+ border:2px dashed #f4ca85;border-radius:50%;background:#2a163ed9;
+ color:#ffdf9f;font:bold italic clamp(24px,4vw,34px) Georgia;
+}
 .eight-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr}
 .eight-grid .vocalist img{width:clamp(46px,30%,76px)}
 .eight-grid .vocalist small{line-height:1.25;margin-bottom:0}
@@ -269,7 +282,7 @@
  .singer-grid,.eight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .vocalist{padding:8px 4px}.vocalist img{width:88px}.vocalist b{font-size:16px}
  .singer-branches{width:50%}
- .next-eight{width:100%;padding:14px}.next-eight h3{margin-bottom:10px;font-size:23px}
+ .next-eight{width:100%;padding:14px}.next-eight h2{margin-bottom:10px;font-size:23px}
  .eight-seats{grid-template-columns:repeat(4,1fr);gap:8px}
 }
 #detail[data-singer]{
