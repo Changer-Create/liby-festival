@@ -161,18 +161,19 @@ function singerTree(round,nextRound,people){
   ${managing?`<div class="music-actions">${editButton("people","新增选手")}${editButton("rounds","新增轮次")}</div>`:""}
   <section class="singer-tree" aria-label="歌王争霸晋级图">
    <section class="singer-finals">
-    <h2>歌王三强虚位以待</h2>
+    <h2 class="singer-stage-title">歌王三强虚位以待</h2>
     <div class="final-seats">${placeholder.repeat(3)}</div>
    </section>
    ${branches}
    <section class="next-eight">
-    <h2>${esc(nextTitle)}</h2>
+    <h2 class="singer-stage-title">${esc(nextTitle)}</h2>
     ${nextRound?editButton("rounds","编辑轮次",nextRound.id):""}
     ${advanced?`<div class="eight-grid">${singerCards(nextRound,people)}</div>`:`<div class="eight-seats">${placeholder.repeat(8)}</div>`}
    </section>
    ${branches}
    <section class="singer-opening">
-    <div class="match-toolbar"><h2 class="sports-heading">${esc(round.title)}</h2>${editButton("rounds","编辑轮次",round.id)}</div>
+    <h2 class="singer-stage-title">${esc(round.title)}</h2>
+    ${editButton("rounds","编辑轮次",round.id)}
     <div class="singer-grid">${singerCards(round,people)}</div>
    </section>
   </section>`;
