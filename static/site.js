@@ -155,19 +155,26 @@ function singerTree(round,nextRound,people){
  ladderObserver?.disconnect();
  const advanced=nextRound?.entries.length>0;
  const nextTitle=advanced?nextRound.title:"八强虚位以待";
- const seats='<span aria-hidden="true">?</span>'.repeat(8);
+ const placeholder='<span aria-hidden="true">?</span>';
+ const branches='<div class="singer-branches" aria-hidden="true"></div>';
  el("main").innerHTML=`
-  <div class="match-toolbar"><h2 class="sports-heading">${esc(round.title)}</h2>
-   <div>${editButton("people","新增选手")}${editButton("rounds","编辑轮次",round.id)}${editButton("rounds","新增轮次")}</div>
-  </div>
+  ${managing?`<div class="music-actions">${editButton("people","新增选手")}${editButton("rounds","新增轮次")}</div>`:""}
   <section class="singer-tree" aria-label="歌王争霸晋级图">
-   <div class="singer-grid">${singerCards(round,people)}</div>
-   <div class="singer-branches" aria-hidden="true"></div>
-   <aside class="next-eight">
-    <h3>${esc(nextTitle)}</h3>
+   <section class="singer-finals">
+    <h2>歌王三强虚位以待</h2>
+    <div class="final-seats">${placeholder.repeat(3)}</div>
+   </section>
+   ${branches}
+   <section class="next-eight">
+    <h2>${esc(nextTitle)}</h2>
     ${nextRound?editButton("rounds","编辑轮次",nextRound.id):""}
-    ${advanced?`<div class="eight-grid">${singerCards(nextRound,people)}</div>`:`<div class="eight-seats">${seats}</div>`}
-   </aside>
+    ${advanced?`<div class="eight-grid">${singerCards(nextRound,people)}</div>`:`<div class="eight-seats">${placeholder.repeat(8)}</div>`}
+   </section>
+   ${branches}
+   <section class="singer-opening">
+    <div class="match-toolbar"><h2 class="sports-heading">${esc(round.title)}</h2>${editButton("rounds","编辑轮次",round.id)}</div>
+    <div class="singer-grid">${singerCards(round,people)}</div>
+   </section>
   </section>`;
 }
 function singerDetail(id,roundId){
