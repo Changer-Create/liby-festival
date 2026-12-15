@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>歌王争霸赛 · 文化节决赛</title><body style="background:#edf5ff;color:#213c83;text-align:center;padding-top:27vh;font:18px system-ui"><h2>歌王争霸赛</h2><p id="hint">正在载入决赛专场…</p><script>
+(async()=>{
+ const hint=document.getElementById('hint'),keyText=location.hash.slice(1).split('.')[1]
+ if(!keyText||!/^[a-f0-9]{64}$/.test(keyText)){hint.textContent='请使用专属入口或扫描评委二维码';return}
+ try{
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(keyText.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['decrypt'])
+ const pieces=await Promise.all(Array.from({length:11},async(_,i)=>{const res=await fetch('./p'+i+'.txt');if(!res.ok)throw Error('load');return (await res.text()).trim()}))
+ const data=Uint8Array.from(atob(pieces.join('')),x=>x.charCodeAt(0))
+ const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
+ const html=new TextDecoder().decode(raw)
+ document.open()
+ window.FINAL_API='https://bjjralybdcuczwllxbvo.supabase.co/functions/v1/liby-v4-finals'
+ window.FINAL_SUFFIX='.'+keyText
+ document.write(html);document.close()
+ }catch(e){hint.textContent='载入失败，请检查网络或重新扫码'}
+})()
+</script></body></html>
