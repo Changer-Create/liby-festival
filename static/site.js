@@ -176,6 +176,11 @@ function singerTree(round,nextRound,people){
     ${editButton("rounds","编辑轮次",round.id)}
     <div class="singer-grid">${singerCards(round,people)}</div>
    </section>
+   ${branches}
+   <section class="singer-audition">
+    <h2 class="singer-stage-title">超百名选手参与海选</h2>
+    <div class="audition-crowd" aria-hidden="true">${'<span class="audition-singer"><i></i></span>'.repeat(12)}</div>
+   </section>
   </section>`;
 }
 function singerDetail(id,roundId){
