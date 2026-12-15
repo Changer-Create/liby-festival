@@ -70,7 +70,7 @@ function render(){
  if(el("rail"))el("rail").scrollLeft=old;
  const dialog=el("detail");
  if(dialog.open){
-  if(dialog.dataset.singer)singerDetail(dialog.dataset.singer);
+  if(dialog.dataset.singer)singerDetail(dialog.dataset.singer,dialog.dataset.singerRound);
   else matchDetail(dialog.dataset.matchId);
  }
 }
@@ -140,31 +140,40 @@ function matchDetail(id){
 }
 let portraitObserver;
 const portrait=(p,defer=false)=>imagePath(p.photo)?'<img alt="" '+(defer?'data-src':'src')+'="'+imagePath(p.photo)+'">':'<span class="initial" role="img" aria-label="头像待定">?</span>';
-function singerTree(round,people){
- ladderObserver?.disconnect();
- const cards=round.entries.map(entry=>{
+function singerCards(round,people){
+ return round.entries.map(entry=>{
   const person=people.get(entry.person);
   if(!person)return "";
-  const song=entry.song?'《'+esc(entry.song)+'》':'曲目待公布';
-  return `<button class="vocalist" data-singer="${esc(person.id)}">
+  const song=entry.song?.trim();
+  return `<button class="vocalist" data-singer="${esc(person.id)}" data-singer-round="${esc(round.id)}">
     ${portrait(person)}
-    <span><b>${esc(person.name)}</b><small>${esc(person.department)}</small><em>${song}</em></span>
+    <span><b>${esc(person.name)}</b><small>${esc(person.department)}</small>${song?"<em>《"+esc(song)+"》</em>":""}</span>
    </button>`;
  }).join("");
+}
+function singerTree(round,nextRound,people){
+ ladderObserver?.disconnect();
+ const advanced=nextRound?.entries.length>0;
+ const nextTitle=advanced?nextRound.title:"八强虚位以待";
  const seats='<span aria-hidden="true">?</span>'.repeat(8);
  el("main").innerHTML=`
   <div class="match-toolbar"><h2 class="sports-heading">${esc(round.title)}</h2>
    <div>${editButton("people","新增选手")}${editButton("rounds","编辑轮次",round.id)}${editButton("rounds","新增轮次")}</div>
   </div>
-  <section class="singer-tree" aria-label="歌王争霸晋级图">
-   <div class="singer-grid">${cards}</div>
+  <section class="singer-tree${advanced?" singer-tree--advanced":""}" aria-label="歌王争霸晋级图">
+   <div class="singer-grid">${singerCards(round,people)}</div>
    <div class="singer-branches" aria-hidden="true"><i></i><i></i><i></i></div>
-   <aside class="next-eight"><h3>八强虚位以待</h3><div>${seats}</div></aside>
+   <aside class="next-eight">
+    <h3>${esc(nextTitle)}</h3>
+    ${nextRound?editButton("rounds","编辑轮次",nextRound.id):""}
+    ${advanced?`<div class="eight-grid">${singerCards(nextRound,people)}</div>`:`<div class="eight-seats">${seats}</div>`}
+   </aside>
   </section>`;
 }
-function singerDetail(id){
+function singerDetail(id,roundId){
  const person=state.people.find(p=>p.id===id);
- const entry=state.rounds[0]?.entries.find(e=>e.person===id);
+ const round=state.rounds.find(r=>r.id===roundId);
+ const entry=round?.entries.find(e=>e.person===id);
  if(!person||!entry)return;
  const names=person.name.split(" / ");
  const departments=person.department.split(" / ");
@@ -173,12 +182,14 @@ function singerDetail(id){
  `).join("");
  const dialog=el("detail");
  dialog.dataset.singer=id;
+ dialog.dataset.singerRound=roundId;
+ const song=entry.song?.trim();
  el("content").innerHTML=`<div class="singer-detail">
   ${portrait(person)}
   <div class="singer-info">
-   <div class="singer-round">${esc(state.rounds[0].title)}</div>
+   <div class="singer-round">${esc(round.title)}</div>
    <h2 id="match-title" class="${names.length>1?"duet":""}">${members}</h2>
-   <div class="singer-song"><span>竞演曲目</span><b>${entry.song?"《"+esc(entry.song)+"》":"曲目待公布"}</b></div>
+   ${song?`<div class="singer-song"><span>竞演曲目</span><b>《${esc(song)}》</b></div>`:""}
    ${editButton("people","编辑选手",id)}
   </div>
  </div>`;
@@ -190,7 +201,7 @@ function music(){
  portraitObserver?.disconnect();
  const defer=innerWidth<700 && 'IntersectionObserver' in window;
  const rs=[...state.rounds].sort((a,b)=>a.order-b.order),people=new Map(state.people.map(p=>[p.id,p]));
- if(rs.length===1 && rs[0].entries.length===16)return singerTree(rs[0],people);
+ if(rs.length<=2 && rs[0]?.entries.length===16)return singerTree(rs[0],rs[1],people);
  if(!people.has(selected))selected=rs.at(-1)?.entries[0]?.person;
 
  el("main").innerHTML=weeklyReport()+(managing?'<div class="music-actions">'+editButton("people","新增选手")+editButton("rounds","新增轮次")+'</div>':'')+'<div class="musicgrid"><div class="ladder">'+rs.map(r=>'<section class="round"><h3>'+esc(r.title)+(managing&&!r.published?" · 草稿":"")+'</h3>'+editButton('rounds','编辑轮次',r.id)+'<div class="roster">'+r.entries.map(e=>{
@@ -273,7 +284,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.project && b.dataset.project!==project){project=b.dataset.project;rememberProject();render();if(el("rail"))el("rail").scrollLeft=0}
  if(b.dataset.slide){const rail=el("rail");rail.scrollBy({left:Number(b.dataset.slide)*((rail.firstElementChild?.offsetWidth||100)+parseFloat(getComputedStyle(rail).columnGap)),behavior:"smooth"})}
- if(b.dataset.singer)singerDetail(b.dataset.singer);
+ if(b.dataset.singer)singerDetail(b.dataset.singer,b.dataset.singerRound);
  if(b.dataset.person){selected=b.dataset.person;document.querySelectorAll(".artist").forEach(card=>card.classList.toggle("chosen",card.dataset.person===selected));updateProfile();if(innerWidth<700)el("profile").scrollIntoView({behavior:"smooth",block:"center"})}
  if(b.dataset.edit && managing)openEditor(b.dataset.edit,b.dataset.record);
  if(b.dataset.match){if(managing)openEditor("matches",b.dataset.match);else matchDetail(b.dataset.match)}
@@ -291,7 +302,7 @@ async function refresh(){
  }
 }
 if(document.body.dataset.preview==="true"){
- api("./preview-data.json").then(data=>{state=data;brand();render()}).catch(()=>{
+ api("./preview-data.json?v=1215-singers").then(data=>{state=data;brand();render()}).catch(()=>{
   el("main").textContent="赛事数据加载失败，请刷新重试";
  });
 }else{
