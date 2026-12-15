@@ -259,6 +259,38 @@
  font-size:clamp(20px,2.2vw,28px);font-style:italic;font-weight:800;line-height:1.35;
 }
 .singer-opening{text-align:center}
+.singer-audition{
+ overflow:hidden;padding:18px 12px 0;border:1px solid #e8c5f38c;border-radius:18px;
+ background:radial-gradient(ellipse at 50% 115%,#8b56b8 0,transparent 68%),linear-gradient(155deg,#512a77,#29143e);
+}
+.audition-crowd{
+ display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;
+ width:min(94%,780px);height:clamp(58px,10vw,124px);margin:0 auto;
+}
+.audition-singer{
+ --singer-height:83%;--singer-color:#281039;--pose:1;
+ position:relative;width:116%;height:var(--singer-height);margin-left:-8%;
+ color:var(--singer-color);transform:scaleX(var(--pose));
+}
+.audition-singer:nth-child(even){--pose:-1;--singer-height:70%;--singer-color:#3a1d50}
+.audition-singer:nth-child(3n){--singer-height:94%;--singer-color:#301641}
+.audition-singer:nth-child(5n){--singer-height:76%;--singer-color:#492460}
+.audition-singer::before{
+ content:"";position:absolute;top:1%;left:28%;width:43%;height:32%;
+ border-radius:44% 44% 48% 48%;background:currentColor;
+}
+.audition-singer::after{
+ content:"";position:absolute;inset:29% 4% 0 4%;background:currentColor;
+ clip-path:polygon(39% 0,64% 0,75% 10%,84% 34%,91% 1%,100% 4%,96% 45%,86% 60%,73% 47%,80% 100%,12% 100%,17% 65%,7% 90%,0 86%,10% 30%,19% 12%,35% 8%);
+}
+.audition-singer i{
+ position:absolute;z-index:1;top:16%;right:9%;width:8%;height:32%;
+ border-radius:999px;background:currentColor;transform:rotate(-28deg);
+}
+.audition-singer i::before{
+ content:"";position:absolute;top:0;left:50%;width:185%;aspect-ratio:1;
+ background:currentColor;border-radius:50%;transform:translate(-50%,-45%);
+}
 .next-eight>div{display:grid;gap:clamp(6px,.8vw,12px)}
 .eight-seats{grid-template-columns:repeat(8,1fr);justify-items:center}
 .eight-seats>span{display:grid;place-items:center;width:clamp(40px,4vw,58px);aspect-ratio:1;border-radius:50%;border:1px dashed #f5dbffaf;background:#28174380;color:#ebd9ff;font:bold italic 24px Georgia}
