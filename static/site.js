@@ -160,9 +160,9 @@ function singerTree(round,nextRound,people){
   <div class="match-toolbar"><h2 class="sports-heading">${esc(round.title)}</h2>
    <div>${editButton("people","新增选手")}${editButton("rounds","编辑轮次",round.id)}${editButton("rounds","新增轮次")}</div>
   </div>
-  <section class="singer-tree${advanced?" singer-tree--advanced":""}" aria-label="歌王争霸晋级图">
+  <section class="singer-tree" aria-label="歌王争霸晋级图">
    <div class="singer-grid">${singerCards(round,people)}</div>
-   <div class="singer-branches" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="singer-branches" aria-hidden="true"></div>
    <aside class="next-eight">
     <h3>${esc(nextTitle)}</h3>
     ${nextRound?editButton("rounds","编辑轮次",nextRound.id):""}
