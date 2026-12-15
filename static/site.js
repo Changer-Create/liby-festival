@@ -179,7 +179,7 @@ function singerTree(round,nextRound,people){
    ${branches}
    <section class="singer-audition">
     <h2 class="singer-stage-title">超百名选手参与海选</h2>
-    <div class="audition-crowd" aria-hidden="true">${'<span class="audition-singer"><i></i></span>'.repeat(12)}</div>
+    <div class="audition-crowd" aria-hidden="true">${'<span class="audition-singer"></span>'.repeat(12)}</div>
    </section>
   </section>`;
 }
