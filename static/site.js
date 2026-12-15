@@ -179,7 +179,7 @@ function singerTree(round,nextRound,people){
    ${branches}
    <section class="singer-audition">
     <h2 class="singer-stage-title">超百名选手参与海选</h2>
-    <div class="audition-crowd" aria-hidden="true">${'<span class="audition-singer"></span>'.repeat(12)}</div>
+    <img class="audition-mascot" src="./static/festival/singer.webp" width="357" height="400" alt="登台演唱的立小麒">
    </section>
   </section>`;
 }
