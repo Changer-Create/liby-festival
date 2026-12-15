@@ -16,7 +16,7 @@ function calculateScore(input, tier) {
     entry('动员会'),
     entry('报名接龙'),
     entry('麒麟战纪激活', activationRate === null ? null : round(5 * activationRate)),
-    entry('观演到场'),
+    entry('观演到场', 15),
     entry('赛事报名', registrationRate >= 0.15 ? 10 : null),
     entry('每日素材'),
     entry('转发战报')
