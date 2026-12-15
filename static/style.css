@@ -260,28 +260,12 @@
 }
 .singer-opening{text-align:center}
 .singer-audition{
- overflow:hidden;padding:18px 12px 0;border:1px solid #e8c5f38c;border-radius:18px;
- background:radial-gradient(ellipse at 50% 115%,#8b56b8 0,transparent 68%),linear-gradient(155deg,#512a77,#29143e);
+ overflow:hidden;padding:18px 12px 12px;border:1px solid #e8c5f38c;border-radius:18px;
+ background:radial-gradient(ellipse at 50% 100%,#8b56b8 0,transparent 62%),linear-gradient(155deg,#512a77,#29143e);
 }
-.audition-crowd{
- display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;
- width:min(94%,780px);height:clamp(58px,10vw,124px);margin:0 auto;
-}
-.audition-singer{
- --singer-height:83%;--singer-color:#281039;--pose:1;
- position:relative;width:116%;height:var(--singer-height);margin-left:-8%;
- color:var(--singer-color);transform:scaleX(var(--pose));
-}
-.audition-singer:nth-child(even){--pose:-1;--singer-height:70%;--singer-color:#3a1d50}
-.audition-singer:nth-child(3n){--singer-height:94%;--singer-color:#301641}
-.audition-singer:nth-child(5n){--singer-height:76%;--singer-color:#492460}
-.audition-singer::before{
- content:"";position:absolute;top:1%;left:28%;width:43%;height:32%;
- border-radius:44% 44% 48% 48%;background:currentColor;
-}
-.audition-singer::after{
- content:"";position:absolute;inset:29% 4% 0 4%;background:currentColor;
- clip-path:polygon(39% 0,61% 0,67% 9%,82% 17%,90% 33%,98% 95%,87% 100%,77% 58%,80% 100%,19% 100%,23% 56%,11% 100%,1% 96%,10% 34%,18% 18%,32% 10%);
+.audition-mascot{
+ display:block;width:auto;height:clamp(114px,12vw,160px);margin:0 auto;
+ filter:drop-shadow(0 8px 16px #1b0925a8);
 }
 .eight-grid,.eight-seats{display:grid;gap:clamp(6px,.8vw,12px)}
 .eight-seats{grid-template-columns:repeat(8,1fr);justify-items:center}
