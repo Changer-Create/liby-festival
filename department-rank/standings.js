@@ -88,8 +88,8 @@ function calculateScore(input, tier) {
     entry('麒麟战纪激活', activationRate === null ? null : round(5 * activationRate)),
     entry('观演到场', 15),
     entry('赛事报名', registrationRate >= 0.15 ? 10 : null),
-    entry('每日素材'),
-    entry('转发战报')
+    entry('每日素材', 6),
+    entry('转发战报', 4)
   ];
   const talentItems = [
     entry('贡献节目', Math.min(12, shows * 3)),
