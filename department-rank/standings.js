@@ -6,6 +6,32 @@ const valueText = value => value === 0 ? '暂无' : number.format(value);
 const pointsText = points => points === null || points === 0 ? '暂无' : `${number.format(points)} 分`;
 const entry = (label, points = null) => ({ label, points });
 
+// 2026-12-16：本批确认赛果。按队伍、按已纳入榜单的一级部门各记一次；奖牌分与有效完赛分叠加。
+const confirmedFinishes = [
+  ["足球","飞鹰队","金牌",["数智中心","生产管理中心"]],
+  ["足球","闪电队","银牌",["生产管理中心","数智中心"]],
+  ["足球","绿茵队","铜牌",["数智中心","经营管理部"]],
+  ["足球","星火队",null,["中台计划部"]],
+  ["篮球","赢销队","金牌",["数智中心","销售总公司","赢胜策划部","营销经营管理部"]],
+  ["篮球","追风少年队","银牌",["数智中心","营销经营管理部"]],
+  ["篮球","立网联队","铜牌",["采购管理部"]]
+];
+const medals = new Map([['金牌', 5], ['银牌', 3], ['铜牌', 2]]);
+const sportMaximum = 20;
+
+function sportEntries(department) {
+  const scores = new Map([...Array.from(medals.keys(), label => [label, 0]), ['完赛', 0]]);
+  for (const [, , medal, departments] of confirmedFinishes) {
+    if (!departments.includes(department)) continue;
+    if (medal) scores.set(medal, scores.get(medal) + medals.get(medal));
+    scores.set('完赛', scores.get('完赛') + 1);
+  }
+  const items = [...scores].map(([label, points]) => entry(label, points || null));
+  const excess = sumPoints(items) - sportMaximum;
+  if (excess > 0) items.push(entry('超出上限的积分', -excess));
+  return items;
+}
+
 function calculateScore(input, tier) {
   const { name, headcount, activated, unactivated, registered, performers, shows } = input;
   const covered = activated + unactivated;
@@ -29,7 +55,7 @@ function calculateScore(input, tier) {
   const dimensions = [
     { name: '部门活力', maximum: 50, items: activityItems },
     { name: '多才多艺', maximum: 30, items: talentItems },
-    { name: '永做第一', maximum: 20, items: ['金牌', '银牌', '铜牌', '完赛'].map(label => entry(label)) }
+    { name: '永做第一', maximum: sportMaximum, items: sportEntries(name) }
   ];
   const total = sumPoints(dimensions.flatMap(dimension => dimension.items));
   return { name, tier, dimensions, total };
