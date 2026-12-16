@@ -50,7 +50,7 @@ function calculateScore(input, tier) {
   const talentItems = [
     entry('贡献节目', Math.min(12, shows * 3)),
     entry('参与广度', performerRate >= 0.05 ? 10 : null),
-    entry('节目评级')
+    entry('节目评级', shows > 0 ? 8 : null)
   ];
   const dimensions = [
     { name: '部门活力', maximum: 50, items: activityItems },
