@@ -84,7 +84,7 @@ function calculateScore(input, tier) {
   const performerRate = performers / headcount;
   const activityItems = [
     entry('动员会'),
-    entry('报名接龙'),
+    entry('报名接龙', 5),
     entry('麒麟战纪激活', activationRate === null ? null : round(5 * activationRate)),
     entry('观演到场', 15),
     entry('赛事报名', registrationRate >= 0.15 ? 10 : null),
