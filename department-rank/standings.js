@@ -111,8 +111,7 @@ function openDetail(department) {
     const subtotal = points === 0 ? '暂无' : `${number.format(points)} / ${maximum}`;
     return breakdown(name, subtotal, items);
   });
-  const additional = breakdown('额外加扣分', '暂无', [entry('额外加分'), entry('保底扣分')]);
-  document.querySelector('#breakdowns').replaceChildren(...cards, additional);
+  document.querySelector('#breakdowns').replaceChildren(...cards);
   dialog.showModal();
   dialog.querySelector('.detail-panel').scrollTop = 0;
 }
