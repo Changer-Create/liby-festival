@@ -147,7 +147,7 @@ function singerCards(round,people){
   const song=entry.song?.trim();
   return `<button class="vocalist" data-singer="${esc(person.id)}" data-singer-round="${esc(round.id)}">
     ${portrait(person)}
-    <span>${entry.rank?`<strong class="vocalist-rank">${esc(entry.rank)}</strong>`:""}<b>${esc(person.name)}</b><small>${esc(person.department)}</small>${entry.label?`<strong class="vocalist-label">${esc(entry.label)}</strong>`:""}${song?"<em>《"+esc(song)+"》</em>":""}${entry.score?`<strong class="vocalist-score">${esc(entry.score)} 分</strong>`:""}</span>
+    <span>${entry.rank?`<strong class="vocalist-rank">${esc(entry.rank)}</strong>`:""}<b>${esc(person.name)}</b><small>${esc(person.department)}</small>${entry.label?`<strong class="vocalist-label">${esc(entry.label)}</strong>`:""}${song?"<em>《"+esc(song)+"》</em>":""}</span>
    </button>`;
  }).join("");
 }
@@ -317,7 +317,7 @@ async function refresh(){
  }
 }
 if(document.body.dataset.preview==="true"){
- api("./preview-data.json?v=1216-singer-finals").then(data=>{state=data;brand();render()}).catch(()=>{
+ api("./preview-data.json?v=1216-singer-no-scores").then(data=>{state=data;brand();render()}).catch(()=>{
   el("main").textContent="赛事数据加载失败，请刷新重试";
  });
 }else{
