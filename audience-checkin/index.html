@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>歌王争霸赛决赛观众签到</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#162b48;background:#edf5ff}main{width:min(calc(100% - 32px),520px);margin:clamp(32px,10vh,96px) auto;padding:26px;background:#fff;border:1px solid #d6e5f9;border-radius:16px}h1{font-size:clamp(21px,5.4vw,29px);margin:0 0 10px;color:#174a97}p{margin:0 0 20px;color:#526884}label{display:block;font-weight:650;margin:15px 0 6px}input,button{width:100%;font:inherit;border-radius:8px;padding:11px 12px}input{border:1px solid #a9c1e1;color:#162b48}button{border:0;background:#1a5dc5;color:white;font-weight:700;margin-top:20px;cursor:pointer}button:disabled{opacity:.6;cursor:default}input:focus-visible,button:focus-visible{outline:3px solid #83b3ff;outline-offset:2px}#status{margin:16px 0 0;min-height:24px}#status[data-error]{color:#9f3028}#status[data-ok]{color:#166536;font-weight:700}body.admin main{width:min(calc(100% - 32px),880px)}#actions{display:flex;gap:8px}table{width:100%;border-collapse:collapse;margin-top:20px;text-align:left}th,td{padding:8px 5px;border-bottom:1px solid #dae7f9;overflow-wrap:anywhere;font-size:.91rem}th{color:#174a97}td:first-child{width:35%}</style></head>
+<body><main><h1 id="title">歌王争霸赛决赛观众签到</h1>
+<form id="form"><p>请填写你的部门和姓名。</p><label for="department">部门</label><input id="department" required maxlength="80" placeholder="请输入部门"><label for="name">姓名</label><input id="name" autocomplete="name" required maxlength="40" placeholder="请输入姓名"><button id="submit" type="submit">提交签到</button></form>
+<section id="admin" hidden><div id="actions"><button id="refresh">刷新名单</button><button id="download" disabled>导出 CSV</button></div><table hidden id="table"><thead><tr><th>部门</th><th>姓名</th><th>签到时间（北京时间）</th></tr></thead><tbody id="rows"></tbody></table></section><p id="status" role="status" aria-live="polite"></p></main>
+<script>
+const $=id=>document.getElementById(id), key="sb_publishable_QiJNdLR-qykVqPkPrmePFg_x5wW7Owu",base='https://bjjralybdcuczwllxbvo.supabase.co/rest/v1/rpc/';
+function status(msg,type=''){const e=$('status');e.textContent=msg;delete e.dataset.ok;delete e.dataset.error;if(type)e.dataset[type]=''}
+async function rpc(name,body){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
+ try{const r=await fetch(base+'liby_sing_checkin_'+name,{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:JSON.stringify(body),signal:ctl.signal});if(!r.ok){const e=Error('remote');e.status=r.status;throw e}return await r.json()}finally{clearTimeout(timer)}
+}
+const token=new URLSearchParams(location.hash.slice(1)).get('admin');
+if(token!==null){
+ document.body.classList.add('admin');$('title').textContent='歌王争霸赛决赛观众签到 · 管理';$('form').hidden=true;$('admin').hidden=false;
+ let rows=[];const fmt=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+ const display=r=>[r.department,r.name,fmt.format(new Date(r.signed_at))];
+ async function load(){
+  $('refresh').disabled=true;status('正在读取名单…');
+  try{rows=await rpc('list',{p_token:token});$('rows').replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');for(const v of display(r)){const td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}));$('table').hidden=!rows.length;$('download').disabled=!rows.length;status('共 '+rows.length+' 条签到')}
+  catch(e){status(e.status===401||e.status===403?'管理链接无效。':'暂时无法读取，请刷新重试。','error')}finally{$('refresh').disabled=false}
+ }
+ $('refresh').onclick=load;
+ $('download').onclick=()=>{
+  const quote=v=>{v=String(v);if(/^\s*[=+\-@＝＋－＠]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const csv=[['部门','姓名','签到时间（北京时间）'],...rows.map(display)].map(r=>r.map(quote).join(',')).join('\r\n');
+  const file=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=file;a.download='歌王争霸赛决赛观众签到.csv';a.click();setTimeout(()=>URL.revokeObjectURL(file),10000);
+ };load();
+}else{
+ let requestId, lastValues;
+ $('form').onsubmit=async e=>{
+  e.preventDefault();const button=$('submit');if(button.disabled)return;
+  const p_department=$('department').value.trim(),p_name=$('name').value.trim();
+  if(!p_department||!p_name){status('请填写部门和姓名。','error');return}
+  const values=JSON.stringify([p_department,p_name]);
+  if(!requestId||lastValues!==values){requestId=crypto.randomUUID();lastValues=values}
+  button.disabled=true;status('正在提交…');
+  try{const result=await rpc('submit',{p_id:requestId,p_department,p_name});if(result!==true)throw Error('not committed');$('form').hidden=true;status('签到成功，欢迎观看歌王争霸赛决赛！','ok')}
+  catch{status('暂未确认签到，请检查网络后重试。','error');button.disabled=false}
+ };
+}
+</script></body></html>
