@@ -4,18 +4,10 @@
  if(!keyText||!/^[a-f0-9]{64}$/.test(keyText)){hint.textContent='请使用专属入口或扫描评委二维码';return}
  try{
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(keyText.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['decrypt'])
- const pieces=await Promise.all(Array.from({length:11},async(_,i)=>{const res=await fetch('./r2p'+i+'.txt');if(!res.ok)throw Error('load');return (await res.text()).trim()}))
+ const pieces=await Promise.all(Array.from({length:11},async(_,i)=>{const res=await fetch('./r43p'+i+'.txt');if(!res.ok)throw Error('load');return (await res.text()).trim()}))
  const data=Uint8Array.from(atob(pieces.join('')),x=>x.charCodeAt(0))
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
- // Only adjust portrait framing; contestant details stay inside the protected release.
- const originalFrames=[[116,54,69,61],[116,58,58,116],[116,49,57,60],[116,60,49,46],[116,55,67,64],[108,60,70,37],[116,69,70,61],[116,71,45,64],[116,65,68,43],[116,69,55,72]]
- const widerFrames=[[116,54,76,87],[116,58,58,116],[116,49,64,85],[116,60,54,65],[116,55,74,91],[108,60,74,53],[116,69,77,87],[116,70.5,52,91],[116,65,73,61],[116,65,63,102]]
- const html=new TextDecoder().decode(raw).replace(/const frames=\{([^\r\n]*)\}/, (line, fields)=>{
-  const coords=[...fields.matchAll(/:\[([\d.,]+)\]/g)].map(x=>x[1])
-  if(coords.length!==originalFrames.length||coords.some((coord,i)=>coord!==originalFrames[i].join(',')))return line
-  let i=0
-  return line.replace(/:\[([\d.,]+)\]/g,()=>':['+widerFrames[i++].join(',')+']')
- })
+ const html=new TextDecoder().decode(raw)
  document.open()
  window.FINAL_API='https://bjjralybdcuczwllxbvo.supabase.co/functions/v1/liby-v4-finals'
  window.FINAL_SUFFIX='.'+keyText
