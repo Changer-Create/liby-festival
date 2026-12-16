@@ -147,22 +147,23 @@ function singerCards(round,people){
   const song=entry.song?.trim();
   return `<button class="vocalist" data-singer="${esc(person.id)}" data-singer-round="${esc(round.id)}">
     ${portrait(person)}
-    <span><b>${esc(person.name)}</b><small>${esc(person.department)}</small>${song?"<em>《"+esc(song)+"》</em>":""}</span>
+    <span>${entry.rank?`<strong class="vocalist-rank">${esc(entry.rank)}</strong>`:""}<b>${esc(person.name)}</b><small>${esc(person.department)}</small>${entry.label?`<strong class="vocalist-label">${esc(entry.label)}</strong>`:""}${song?"<em>《"+esc(song)+"》</em>":""}${entry.score?`<strong class="vocalist-score">${esc(entry.score)} 分</strong>`:""}</span>
    </button>`;
  }).join("");
 }
-function singerTree(round,nextRound,people){
+function singerTree(round,nextRound,people,result){
  ladderObserver?.disconnect();
  const advanced=nextRound?.entries.length>0;
- const nextTitle=advanced?nextRound.title:"八强虚位以待";
+ const nextTitle=advanced?nextRound.title:"晋级决赛名单";
+ const finished=result?.published && result.entries.length>0;
  const placeholder='<span aria-hidden="true">?</span>';
  const branches='<div class="singer-branches" aria-hidden="true"></div>';
  el("main").innerHTML=`
   ${managing?`<div class="music-actions">${editButton("people","新增选手")}${editButton("rounds","新增轮次")}</div>`:""}
   <section class="singer-tree" aria-label="歌王争霸晋级图">
    <section class="singer-finals">
-    <h2 class="singer-stage-title">歌王三强虚位以待</h2>
-    <div class="final-seats">${placeholder.repeat(3)}</div>
+    <h2 class="singer-stage-title">${finished?esc(result.title):"歌王三强虚位以待"}</h2>
+    ${finished?`<div class="final-seats final-results">${singerCards(result,people)}</div>`:`<div class="final-seats">${placeholder.repeat(3)}</div>`}
    </section>
    ${branches}
    <section class="next-eight">
@@ -214,7 +215,8 @@ function music(){
  portraitObserver?.disconnect();
  const defer=innerWidth<700 && 'IntersectionObserver' in window;
  const rs=[...state.rounds].sort((a,b)=>a.order-b.order),people=new Map(state.people.map(p=>[p.id,p]));
- if(rs.length<=2 && rs[0]?.entries.length===16)return singerTree(rs[0],rs[1],people);
+ const result=rs.find(r=>r.id==="singer-final-results");
+ if((rs.length<=2 || (rs.length===3 && result)) && rs[0]?.entries.length===16)return singerTree(rs[0],rs[1],people,result);
  if(!people.has(selected))selected=rs.at(-1)?.entries[0]?.person;
 
  el("main").innerHTML=weeklyReport()+(managing?'<div class="music-actions">'+editButton("people","新增选手")+editButton("rounds","新增轮次")+'</div>':'')+'<div class="musicgrid"><div class="ladder">'+rs.map(r=>'<section class="round"><h3>'+esc(r.title)+(managing&&!r.published?" · 草稿":"")+'</h3>'+editButton('rounds','编辑轮次',r.id)+'<div class="roster">'+r.entries.map(e=>{
@@ -315,7 +317,7 @@ async function refresh(){
  }
 }
 if(document.body.dataset.preview==="true"){
- api("./preview-data.json?v=1215-singers").then(data=>{state=data;brand();render()}).catch(()=>{
+ api("./preview-data.json?v=1216-singer-finals").then(data=>{state=data;brand();render()}).catch(()=>{
   el("main").textContent="赛事数据加载失败，请刷新重试";
  });
 }else{

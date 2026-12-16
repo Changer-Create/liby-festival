@@ -343,3 +343,14 @@
  .singer-song{padding-top:10px;margin:14px 12px 0;gap:2px}
  .singer-song b{margin:0}
 }
+
+/* Final results within the existing singer progression. */
+.final-seats.final-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.4vw,14px)}
+.final-results>.vocalist{flex-direction:column;text-align:center;justify-content:flex-start;gap:6px;min-width:0}
+.final-results .vocalist img{width:min(62px,80%)}
+.final-results .vocalist em{margin:0}
+.vocalist-rank,.vocalist-label{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;margin-bottom:4px;background:#ffdf9f;color:#632f0b}
+.final-results .vocalist:nth-child(2) .vocalist-rank{background:#e4ebf4;color:#30425a}
+.final-results .vocalist:nth-child(3) .vocalist-rank{background:#f3d1b7;color:#6f3825}
+.vocalist-label{background:#eddef8;color:#6b227e}
+.vocalist-score{display:block;margin-top:4px;font-size:13px;color:#572471;font-variant-numeric:tabular-nums}
