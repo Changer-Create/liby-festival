@@ -43,6 +43,7 @@ const additionalFinishes = [
 ];
 // 歌王按个人或组合各计一次，组合按部门去重。仅保存部门汇总。
 const singerFinishCounts = {
+  "品牌营销中台": 1,
   "人力资源经营管理部": 1,
   "创新研发中心": 1,
   "数智中心": 7,
@@ -60,6 +61,12 @@ const singerFinishCounts = {
   "零售事业部": 1
 };
 const medals = new Map([['金牌', 5], ['银牌', 3], ['铜牌', 2]]);
+// 歌王奖牌单独入账；选手完赛已按合并名单计入上表，不重复加。
+const singerMedals = [
+  ['金牌', '品牌营销中台'],
+  ['银牌', '综合管理部'],
+  ['铜牌', '人力资源经营管理部']
+];
 const sportMaximum = 20;
 
 function sportEntries(department) {
@@ -68,6 +75,9 @@ function sportEntries(department) {
     if (!departments.includes(department)) continue;
     if (medal) scores.set(medal, scores.get(medal) + medals.get(medal));
     scores.set('完赛', scores.get('完赛') + 1);
+  }
+  for (const [medal, awardDepartment] of singerMedals) {
+    if (awardDepartment === department) scores.set(medal, scores.get(medal) + medals.get(medal));
   }
   scores.set('完赛', scores.get('完赛') + (singerFinishCounts[department] ?? 0));
   const items = [...scores].map(([label, points]) => entry(label, points || null));
