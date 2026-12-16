@@ -114,6 +114,11 @@ function weeklyReport(){
  return results+(cards?`<section class="forecast"><h2 class="sports-heading">赛程预告</h2><div>${cards}</div></section>`:"");
 }
 function sports(){
+ const podium=state.podiums?.[project];
+ if(!managing && podium?.length){
+  el("main").innerHTML=`<section class="week-report" aria-label="${esc(project)}决赛成绩"><h2>${esc(project)}冠亚季军</h2><div>${podium.map(([rank,team])=>`<div><b>${esc(rank)}</b><span>${esc(team)}</span></div>`).join("")}</div></section>`;
+  return;
+ }
  const matches=state.matches.filter(m=>m.project===project && (managing || hasBothTeams(m))).sort(compareMatches);
  const onlyReport=!matches.length && state.reports?.[project];
  const stages=state.schedules.filter(s=>s.project===project);
@@ -317,7 +322,7 @@ async function refresh(){
  }
 }
 if(document.body.dataset.preview==="true"){
- api("./preview-data.json?v=1216-singer-no-scores").then(data=>{state=data;brand();render()}).catch(()=>{
+ api("./preview-data.json?v=1216-sport-podiums").then(data=>{state=data;brand();render()}).catch(()=>{
   el("main").textContent="赛事数据加载失败，请刷新重试";
  });
 }else{
