@@ -322,7 +322,7 @@ async function refresh(){
  }
 }
 if(document.body.dataset.preview==="true"){
- api("./preview-data.json?v=1216-sport-podiums").then(data=>{state=data;brand();render()}).catch(()=>{
+ api("./preview-data.json?v=1216-wzry-podium").then(data=>{state=data;brand();render()}).catch(()=>{
   el("main").textContent="赛事数据加载失败，请刷新重试";
  });
 }else{
