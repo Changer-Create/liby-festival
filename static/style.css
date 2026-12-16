@@ -350,7 +350,21 @@
 .final-results .vocalist img{width:min(62px,80%)}
 .final-results .vocalist em{margin:0}
 .vocalist-rank,.vocalist-label{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;margin-bottom:4px;background:#ffdf9f;color:#632f0b}
-.final-results .vocalist:nth-child(2) .vocalist-rank{background:#e4ebf4;color:#30425a}
+.final-results .vocalist:nth-child(1) .vocalist-rank{background:#e4ebf4;color:#30425a}
 .final-results .vocalist:nth-child(3) .vocalist-rank{background:#f3d1b7;color:#6f3825}
 .vocalist-label{background:#eddef8;color:#6b227e}
 .vocalist-score{display:block;margin-top:4px;font-size:13px;color:#572471;font-variant-numeric:tabular-nums}
+
+/* The three medal positions share one layout across all published finals. */
+.final-seats.final-results{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr);align-items:stretch;padding-top:2px}
+.final-results>.vocalist{position:relative;align-items:center;padding:clamp(7px,1.4vw,14px) 4px;min-width:0;color:#291651;cursor:default}
+button.vocalist{cursor:pointer}
+.final-results>.vocalist:nth-child(1){margin-top:18px;border-color:#e2ebfb;background:linear-gradient(150deg,#fff,#e3e9f8)}
+.final-results>.vocalist:nth-child(2){border-color:#ffcf68;background:linear-gradient(150deg,#fffbee,#ffefb3);box-shadow:0 0 20px #f8c96345,0 5px 14px #15052a40}
+.final-results>.vocalist:nth-child(3){margin-top:18px;border-color:#f3c8ad;background:linear-gradient(150deg,#fff,#f9dfd2)}
+.final-results>.vocalist>span:not(.podium-medal):not(.initial){min-width:0;width:100%}
+.final-results>.vocalist b{overflow-wrap:anywhere}
+.sports-podium{margin:12px auto 24px;color:white}
+.podium-medal{width:clamp(38px,8vw,55px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px solid #fff9;background:#d7e2f4;color:#30425a;font:bold italic clamp(20px,4vw,29px) Georgia;box-shadow:0 3px 8px #40276b28}
+.final-results>.vocalist:nth-child(2) .podium-medal{background:#f8cc68;color:#603b10}
+.final-results>.vocalist:nth-child(3) .podium-medal{background:#eac0a5;color:#6f3825}

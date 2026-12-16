@@ -113,10 +113,22 @@ function weeklyReport(){
  const cards=previews.map(([date,event])=>`<article>${date?'<time>'+esc(date)+'</time>':""}<strong>${esc(event)}</strong></article>`).join("");
  return results+(cards?`<section class="forecast"><h2 class="sports-heading">赛程预告</h2><div>${cards}</div></section>`:"");
 }
+const podiumOrder=["亚军","冠军","季军"];
+const medalNumber={"冠军":1,"亚军":2,"季军":3};
+function orderPodium(entries,rankOf){
+ return [...entries].sort((a,b)=>podiumOrder.indexOf(rankOf(a))-podiumOrder.indexOf(rankOf(b)));
+}
 function sports(){
  const podium=state.podiums?.[project];
  if(!managing && podium?.length){
-  el("main").innerHTML=`<section class="week-report" aria-label="${esc(project)}决赛成绩"><h2>${esc(project)}冠亚季军</h2><div>${podium.map(([rank,team])=>`<div><b>${esc(rank)}</b><span>${esc(team)}</span></div>`).join("")}</div></section>`;
+  const cards=orderPodium(podium,([rank])=>rank).map(([rank,team])=>`<article class="vocalist">
+   <span class="podium-medal" aria-hidden="true">${medalNumber[rank]}</span>
+   <span><strong class="vocalist-rank">${esc(rank)}</strong><b>${esc(team)}</b></span>
+  </article>`).join("");
+  el("main").innerHTML=`<section class="singer-finals sports-podium" aria-label="${esc(project)}决赛成绩">
+   <h2 class="singer-stage-title">${esc(project)}冠亚季军</h2>
+   <div class="final-seats final-results">${cards}</div>
+  </section>`;
   return;
  }
  const matches=state.matches.filter(m=>m.project===project && (managing || hasBothTeams(m))).sort(compareMatches);
@@ -168,7 +180,7 @@ function singerTree(round,nextRound,people,result){
   <section class="singer-tree" aria-label="歌王争霸晋级图">
    <section class="singer-finals">
     <h2 class="singer-stage-title">${finished?esc(result.title):"歌王三强虚位以待"}</h2>
-    ${finished?`<div class="final-seats final-results">${singerCards(result,people)}</div>`:`<div class="final-seats">${placeholder.repeat(3)}</div>`}
+    ${finished?`<div class="final-seats final-results">${singerCards({...result,entries:orderPodium(result.entries,entry=>entry.rank)},people)}</div>`:`<div class="final-seats">${placeholder.repeat(3)}</div>`}
    </section>
    ${branches}
    <section class="next-eight">
