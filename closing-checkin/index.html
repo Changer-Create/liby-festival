@@ -8,6 +8,7 @@
 <label for="name">姓名</label><input id="name" required maxlength="60" autocomplete="name">
 <div id="manual" hidden><label for="employee">请补填工号</label><input id="employee" maxlength="32" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
 <button id="submit">确认签到</button>
+<small style="margin-top:12px">如果网络不佳无法签到，请在嘟嘟发消息给【陈锦荣】。</small>
 </form>
 <section id="manage" hidden>
 <p>导入 Excel 名单后，观众扫码填写姓名；系统自动匹配工号，匹配不上或重名时可手填。名单不会在公开签到页显示。</p>
@@ -70,7 +71,7 @@ async function fetchRoster(){
  let result;
  try{result=await call({op:'list',admin})}catch(e){$('liveState').textContent='暂时没能刷新，保留上次数据，稍后会重试。';throw e}
  ready=true;
- rows=result.rows.sort((a,b)=>(b.checked_at||'').localeCompare(a.checked_at||'')||a.employee_no.localeCompare(b.employee_no));
+ rows=result.rows.sort((a,b)=>Number(Boolean(a.checked_at))-Number(Boolean(b.checked_at))||(b.checked_at||'').localeCompare(a.checked_at||'')||a.employee_no.localeCompare(b.employee_no));
  $('liveState').textContent='每 5 秒自动刷新 · 最近更新 '+time(new Date());
  const checked=rows.filter(r=>r.checked_at).length;
  $('summary').textContent='名单 '+rows.length+' 人　已签到 '+checked+' 人　未签到 '+(rows.length-checked)+' 人';
