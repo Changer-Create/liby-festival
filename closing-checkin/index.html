@@ -2,19 +2,19 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>文化节闭幕式签到</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf5ff;color:#142e54;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}main{width:min(520px,calc(100% - 28px));margin:clamp(20px,8vh,80px) auto;padding:clamp(18px,4vw,30px);background:white;border:1px solid #cddff5;border-radius:16px}body.manage main{width:min(840px,calc(100% - 28px))}h1{margin:0 0 8px;color:#164b99;font-size:clamp(22px,5vw,30px)}p{margin:8px 0 15px;color:#4b6482}label{display:block;font-weight:650;margin:12px 0 4px}input,button,a.button{font:inherit;padding:9px 12px;border-radius:8px}input{border:1px solid #9cb9df;color:#142e54;width:100%;background:#fff}button,a.button{background:#175dc5;border:1px solid #175dc5;color:white;font-weight:650;cursor:pointer;text-decoration:none}button:disabled{opacity:.48;cursor:default}button.secondary,a.button{background:#eff6ff;color:#184f9f;border-color:#c2d7f1}#attendee button{width:100%;margin-top:17px}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #83b3ff;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#notice[data-kind=error]{color:#a42823}#notice[data-kind=ok]{color:#176838;font-weight:700}.list{max-height:48vh;overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:7px 5px;border-bottom:1px solid #e0ebf7;overflow-wrap:anywhere}th{position:sticky;top:0;background:white;font-size:.88em}#summary{font-weight:700}small{display:block;color:#526985}
-</style></head><body><main><h1 id="title">文化节闭幕式签到</h1>
+.projection{min-height:100vh;display:grid;place-items:center}.projection main{background:none;border:0;margin:0;text-align:center;padding:12px;width:min(100%,1080px)}#projection img{width:min(54vh,70vw);height:auto;display:block;margin:3vh auto;image-rendering:pixelated}#projection h1{font-size:clamp(26px,5vw,90px)}#projection p{font-size:clamp(19px,2.8vw,50px);font-weight:700;margin:0;color:#194d96}</style></head><body><main><section id="projection" hidden><h1>文化节闭幕式签到</h1><img src="qr.svg" alt="文化节闭幕式签到二维码" loading="lazy"><p>手机扫码，填写姓名后领取抽奖手环</p></section><h1 id="title">文化节闭幕式签到</h1>
 <form id="attendee">
-<p>请填写本人姓名和工号，完成闭幕式签到。</p>
+<p>填写姓名完成签到，签到后领取抽奖手环。</p>
 <label for="name">姓名</label><input id="name" required maxlength="60" autocomplete="name">
-<label for="employee">工号</label><input id="employee" required maxlength="32" autocapitalize="characters" autocomplete="off" spellcheck="false">
+<div id="manual" hidden><label for="employee">请补填工号</label><input id="employee" maxlength="32" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
 <button id="submit">确认签到</button>
 </form>
 <section id="manage" hidden>
-<p>导入 Excel 名单后，观众可扫码填写姓名和工号。名单不会在公开签到页显示。</p>
+<p>导入 Excel 名单后，观众扫码填写姓名；系统自动匹配工号，匹配不上或重名时可手填。名单不会在公开签到页显示。</p>
 <label for="roster">导入签到名单</label><input type="file" id="roster" accept=".xlsx,.xls">
 <small>读取第一个工作表。表头为「姓名」「工号」，工号建议设为文本。重复导入不会覆盖原名单或签到记录。</small>
 <div class="actions"><button id="import" type="button">导入 Excel</button><button class="secondary" id="template" type="button">下载 Excel 模板</button></div>
-<hr><div class="actions"><button class="secondary" id="refresh" type="button">刷新签到</button><button class="secondary" id="export" type="button" disabled>导出签到 Excel</button><a class="button" href="qr.svg" target="_blank" rel="noopener">查看投屏二维码</a></div>
+<hr><div class="actions"><button class="secondary" id="refresh" type="button">刷新签到</button><button class="secondary" id="export" type="button" disabled>导出签到 Excel</button><a class="button" href="?view=screen" target="_blank" rel="noopener">查看投屏二维码</a></div>
 <p id="summary"></p><div class="list"><table><thead><tr><th>姓名</th><th>工号</th><th>签到状态／时间</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section><p id="notice" role="status" aria-live="polite"></p></main>
 <script>
@@ -80,7 +80,9 @@ async function task(fn){
  try{await fn()}catch(e){msg(e.message||'操作未完成，请重试', 'error')}
  finally{busy=false;$('import').disabled=!ready;$('template').disabled=false;$('refresh').disabled=false;$('export').disabled=!ready||!rows.length}
 }
-if(admin){
+if(new URLSearchParams(location.search).get('view')==='screen'){
+ document.body.className='projection';$('projection').hidden=false;$('title').hidden=true;$('attendee').hidden=true;$('notice').hidden=true;
+}else if(admin){
  document.body.className='manage';$('attendee').hidden=true;$('manage').hidden=false;$('title').textContent+=' · 管理';document.title=$('title').textContent;
  $('refresh').onclick=()=>task(async()=>{msg('正在读取名单…');await refresh();msg('')});
  $('template').onclick=()=>task(async()=>saveWorkbook(await excel(),[['姓名','工号']],'闭幕式签到名单模板'));
@@ -104,12 +106,17 @@ if(admin){
  });
  $('refresh').click()
 }else{
+ function manual(on){$('manual').hidden=!on;$('employee').required=on;if(!on)$('employee').value=''}
+ $('name').addEventListener('input',()=>{manual(false);msg('')});
  $('attendee').onsubmit=async e=>{
   e.preventDefault();if(busy)return;busy=true;$('submit').disabled=true;msg('正在确认…');
   try{
    const r=await call({op:'check',name:$('name').value,employee_no:$('employee').value});
+   if(r.result==='need_employee'){
+    manual(true);$('employee').focus();msg(r.reason==='duplicate_name'?'名单中有重名，请填写本人工号。':'未匹配到工号，请填写本人工号。');return;
+   }
    if(!['ok','already'].includes(r.result))throw Error('暂未收到服务器确认，请重试。');
-   msg(r.result==='already'?'你已经完成签到，无需重复提交。':'签到成功！','ok');$('attendee').reset()
+   msg(r.result==='already'?'你已经完成签到，无需重复提交。':(r.matched?'已自动匹配工号，签到成功！请领取抽奖手环。':'签到成功！请领取抽奖手环。'),'ok');$('attendee').reset();manual(false)
   }catch(err){msg(err.message,'error')}
   finally{busy=false;$('submit').disabled=false}
  }
