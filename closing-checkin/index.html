@@ -15,14 +15,14 @@
 <small>读取第一个工作表。表头为「姓名」「工号」，工号建议设为文本。重复导入不会覆盖原名单或签到记录。</small>
 <div class="actions"><button id="import" type="button">导入 Excel</button><button class="secondary" id="template" type="button">下载 Excel 模板</button></div>
 <hr><div class="actions"><button class="secondary" id="refresh" type="button">刷新签到</button><button class="secondary" id="export" type="button" disabled>导出签到 Excel</button><a class="button" href="?view=screen" target="_blank" rel="noopener">查看投屏二维码</a></div>
-<p id="summary"></p><div class="list"><table><thead><tr><th>姓名</th><th>工号</th><th>签到状态／时间</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="summary"></p><small id="liveState" aria-live="off">正在读取签到记录…</small><div class="list"><table><thead><tr><th>姓名</th><th>工号</th><th>签到状态／时间</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section><p id="notice" role="status" aria-live="polite"></p></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const api='https://bjjralybdcuczwllxbvo.supabase.co/functions/v1/liby-closing-checkin';
 const admin=new URLSearchParams(location.hash.slice(1)).get('admin');
-let ready=false,rows=[],busy=false,excelPromise;
+let ready=false,rows=[],busy=false,excelPromise,refreshing=null,rowSignature='';
 function msg(t,kind=''){$('notice').textContent=t;$('notice').dataset.kind=kind}
 async function call(p){
  let r;try{r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal:AbortSignal.timeout(15000),cache:'no-store'})}
@@ -62,10 +62,21 @@ function saveWorkbook(X,data,label){
  s['!cols']=[{wch:19},{wch:23},{wch:28}];X.utils.book_append_sheet(w,s,'闭幕式签到');X.writeFile(w,label+'.xlsx')
 }
 async function refresh(){
- const result=await call({op:'list',admin});
- ready=true;rows=result.rows;
+ if(refreshing)return refreshing;
+ refreshing=fetchRoster();
+ try{return await refreshing}finally{refreshing=null}
+}
+async function fetchRoster(){
+ let result;
+ try{result=await call({op:'list',admin})}catch(e){$('liveState').textContent='暂时没能刷新，保留上次数据，稍后会重试。';throw e}
+ ready=true;
+ rows=result.rows.sort((a,b)=>(b.checked_at||'').localeCompare(a.checked_at||'')||a.employee_no.localeCompare(b.employee_no));
+ $('liveState').textContent='每 5 秒自动刷新 · 最近更新 '+time(new Date());
  const checked=rows.filter(r=>r.checked_at).length;
  $('summary').textContent='名单 '+rows.length+' 人　已签到 '+checked+' 人　未签到 '+(rows.length-checked)+' 人';
+ const signature=JSON.stringify(rows);
+ if(signature===rowSignature)return;
+ rowSignature=signature;
  const fragment=document.createDocumentFragment();
  for(const r of rows){
   const tr=document.createElement('tr');
@@ -104,7 +115,10 @@ if(new URLSearchParams(location.search).get('view')==='screen'){
   try{await refresh()}catch{msg('已导入 '+added+' 人，跳过 '+skipped+' 人。名单刷新失败，请点「刷新签到」。','ok');return}
   msg('已导入 '+added+' 人，跳过已有工号 '+skipped+' 人。','ok')
  });
- $('refresh').click()
+ $('refresh').click();
+ const tick=()=>{if(!busy&&!document.hidden)refresh().then(()=>{$('import').disabled=false;$('export').disabled=!rows.length}).catch(()=>{})};
+ window.setInterval(tick,5000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 }else{
  function manual(on){$('manual').hidden=!on;$('employee').required=on;if(!on)$('employee').value=''}
  $('name').addEventListener('input',()=>{manual(false);msg('')});
