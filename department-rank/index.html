@@ -5,8 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>实Li霸榜 · 立白科技集团第一届文化节</title>
   <link rel="stylesheet" href="style.css?v=20261210-5">
+  <style>
+    .podium-nav { flex-wrap: wrap; max-width: 100%; }
+    .podium-nav button { white-space: nowrap; }
+    .podium-department span.department-link:hover { text-decoration: none; }
+    @media (max-width: 540px) { .podium-nav button { padding-inline: 6px; font-size: 13px; } }
+  </style>
   <script defer src="score-data.js?v=20261212-singer"></script>
-  <script defer src="standings.js?v=1216-badminton-final"></script>
+  <script defer src="standings-company-podium.js"></script>
 </head>
 <body>
   <header class="mast">
@@ -29,13 +35,15 @@
     <section aria-labelledby="podium-title">
       <div class="podium-header">
         <h2 id="podium-title" class="section-heading">目前霸榜中</h2>
-        <div class="podium-nav" role="group" aria-label="霸榜档位">
+        <div class="podium-nav" role="group" aria-label="霸榜分组">
           <button type="button" aria-pressed="true" aria-controls="podium-A">A档</button>
           <button type="button" aria-pressed="false" aria-controls="podium-B">B档</button>
           <button type="button" aria-pressed="false" aria-controls="podium-C">C档</button>
+          <button type="button" aria-pressed="false" aria-controls="podium-affiliate">旗下企业</button>
+          <button type="button" aria-pressed="false" aria-controls="podium-subsidiary">生产型分子公司</button>
         </div>
       </div>
-      <div class="podium-carousel" id="podium" tabindex="0" role="region" aria-label="各档前三名，可左右滑动"></div>
+      <div class="podium-carousel" id="podium" tabindex="0" role="region" aria-label="各组前三名，可左右滑动"></div>
     </section>
 
     <section class="standings" aria-labelledby="standings-title">
@@ -45,7 +53,7 @@
         <section class="tier-section" id="affiliate-rank" aria-labelledby="affiliate-rank-title">
           <h3 id="affiliate-rank-title">旗下企业积分榜</h3>
           <div class="table-frame"><table aria-labelledby="affiliate-rank-title">
-            <thead><tr><th scope="col">组内排名</th><th scope="col">单位</th><th scope="col">试算积分</th></tr></thead>
+            <thead><tr><th scope="col">组内排名</th><th scope="col">单位</th><th scope="col">当前积分</th></tr></thead>
             <tbody>
               <tr data-rank="1"><td><span class="rank">1</span></td><th scope="row">天津立网</th><td class="row-points">74.81 分</td></tr>
               <tr data-rank="2"><td><span class="rank">2</span></td><th scope="row">鲲元生活科技</th><td class="row-points">62 分</td></tr>
@@ -60,7 +68,7 @@
         <section class="tier-section" id="subsidiary-rank" aria-labelledby="subsidiary-rank-title">
           <h3 id="subsidiary-rank-title">生产型分子公司积分榜</h3>
           <div class="table-frame"><table aria-labelledby="subsidiary-rank-title">
-            <thead><tr><th scope="col">组内排名</th><th scope="col">单位</th><th scope="col">试算积分</th></tr></thead>
+            <thead><tr><th scope="col">组内排名</th><th scope="col">单位</th><th scope="col">当前积分</th></tr></thead>
             <tbody>
               <tr data-rank="1"><td><span class="rank">1</span></td><th scope="row">新乡立白</th><td class="row-points">44 分</td></tr>
               <tr data-rank="2"><td><span class="rank">2</span></td><th scope="row">昆明立白</th><td class="row-points">39 分</td></tr>
