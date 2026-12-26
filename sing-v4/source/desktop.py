@@ -8,7 +8,9 @@ dest.mkdir(parents=True,exist_ok=True)
 for f in ['main.js','package.json','preload.js','smoke.js','Guide.html']:
  shutil.copy2(src/f,dest/f)
 shutil.copytree(src/'live',dest/'live',dirs_exist_ok=True)
-base=compose()
+shutil.copytree(src.parent/'console'/'fonts',dest/'fonts',dirs_exist_ok=True)
+shutil.copy2(src.parent/'console'/'FONT-LICENSE.txt',dest/'FONT-LICENSE.txt')
+base=compose(external_fonts=True)
 def patch(l,r):
  global base
  if base.count(l)!=1:raise Exception('原型版本不匹配 '+l)
@@ -30,9 +32,9 @@ patch("if(k==='Escape'){if(digits){digits='';$('pageNo').value=''}return}", "if(
 patch('new ResizeObserver(layout).observe(stage)',(src/'桌面控台.js').read_text()+'\nnew ResizeObserver(layout).observe(stage)')
 metadata=json.loads((dest/'package.json' if (dest/'package.json').exists() else src/'package.json').read_text())
 patch('{{desktopVersion}}',metadata['version'].split('-')[0]+(' 编辑预览' if metadata.get('editorPreview') else ''))
-patch('<head>', '''<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; frame-src http://127.0.0.1:* https://changer-create.github.io/liby-festival/sing-v4/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">''')
+patch('<head>', '''<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src 'self' data:; frame-src http://127.0.0.1:* https://changer-create.github.io/liby-festival/sing-v4/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">''')
 (dest/'Console.html').write_text(base)
-(dest/'Screen.html').write_text('''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; frame-src http://127.0.0.1:* https://changer-create.github.io/liby-festival/sing-v4/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'"><style>'''+css+'''
+(dest/'Screen.html').write_text('''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src 'self' data:; frame-src http://127.0.0.1:* https://changer-create.github.io/liby-festival/sing-v4/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'"><style>'''+css+'''
 body{margin:0;background:#000;overflow:hidden}#slot{position:relative;width:100vw;height:100vh;display:grid;place-items:center}
 #emergency{width:100vw;height:100vh;display:grid;place-items:center;background:linear-gradient(137deg,#0c2e75,#102055);font:600 5vh/1.35 sans-serif;color:#fff;letter-spacing:.24em}
 #slot>#stage{position:absolute;border-radius:0;box-shadow:none}*{cursor:none!important;-webkit-user-select:none;pointer-events:none}

@@ -1,6 +1,11 @@
 
 const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s)),clone=structuredClone,defaultBG=$('bg').src
 const icons={ticket:'<path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4Z"/><path d="M15 5v2m0 4v2m0 4v2M6 12h5"/>',
+score:'<path d="M8 20V5h8v15M2 20h20M3 20V10h5m8 3h5v7"/><path d="M11 9l1-1v4"/>',
+draw:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13m0-13C5 8 5 3 8 3c2 0 4 3 4 5 0-2 2-5 4-5 3 0 3 5-4 5Z"/>',
+checkin:'<circle cx="9" cy="7" r="4"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 3 1m1 3 2.5 2.5L22 14"/>',
+phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/>',
+cloud:'<path d="M7 18a5 5 0 0 1-1-9.9A6.5 6.5 0 0 1 18.6 10a4.1 4.1 0 0 1-.6 8z"/>',
 history:'<path d="M3 11a9 9 0 1 1 2.4 7.4M3 5v6h6"/><path d="M12 7v5l3 2"/>',
 settings:'<path d="M3 6h4m4 0h10M3 18h10m4 0h4M3 12h10m4 0h4"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="15" cy="18" r="2"/>',
 screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>',
@@ -272,16 +277,30 @@ function viewQueued(){
 function previewPage(i){if(blackout)return;pauseTimer('选页预览 · 已暂停');manual=true;queued=i;viewQueued()}
 function updateOutput(){
  if(!pub||pub.closed)return
- const d=pub.document
+ const d=pub.document,ticket=++pub.renderCount
  d.body.classList.toggle('dark',blackout)
  if(blackout)return
+ // A font finishing in the editor may cause a second layout of this same page.
+ if(pub.fontPage!==a.index){pub.fontPage=a.index;pub.fontDeadline=performance.now()+2000}
  const slot=d.getElementById('slot'),frame=publicSlide()
  frame.style.width='min(100vw, '+(100*a.w/a.h)+'vh)'
- const ticket=++pub.renderCount
- const photos=Array.from(frame.querySelectorAll('img'))
- const show=()=>{if(pub&&!pub.closed&&pub.document===d&&pub.renderCount===ticket)slot.replaceChildren(frame)}
- Promise.all(photos.map(img=>img.decode())).then(show).catch(()=>{if(pub&&!pub.closed&&pub.document===d&&pub.renderCount===ticket)notify('公屏图片未就绪，请重新切页')})
-
+ const current=()=>pub&&!pub.closed&&pub.document===d&&pub.renderCount===ticket
+ const photos=Array.from(frame.querySelectorAll('img'),img=>img.decode())
+ // Keep the previous slide while a new typeface loads. A slow connection must not block the show.
+ const faces=[]
+ if(!isRealtime(item()))for(const el of frame.querySelectorAll('[style]')){
+  if(el.style.fontFamily&&el.textContent&&!el.closest('[hidden]'))faces.push(d.fonts.load('16px '+el.style.fontFamily,el.textContent))
+ }
+ let timer
+ const ready=faces.length?Promise.race([
+  Promise.all(faces).then(()=>true,()=>false),
+  new Promise(resolve=>{timer=setTimeout(()=>resolve(false),Math.max(0,pub.fontDeadline-performance.now()))})
+ ]):true
+ Promise.all([ready,...photos]).then(([loaded])=>{
+  if(!current())return
+  slot.replaceChildren(frame)
+  if(!loaded)notify('公屏字体未就绪，暂用替代字体。请检查网络。')
+ }).catch(()=>{if(current())notify('公屏图片未就绪，请重新切页')}).finally(()=>clearTimeout(timer))
 }
 function updateStatus(){
  const linked=pub&&!pub.closed
@@ -433,11 +452,21 @@ $('pages').onchange=async e=>{
   notify('已插入 '+pages.length+' 页'+(failed?'，跳过 '+failed+' 个不支持的文件':''))
  }finally{$('batch').disabled=false}
 }
-const bundled={sans:['Noto Sans SC · 黑体','Noto Sans SC'],wei:['站酷小薇体','ZCOOL XiaoWei'],fun:['站酷快乐体','ZCOOL KuaiLe'],ma:['马善政毛笔楷书','Ma Shan Zheng']}
+const bundled={
+ sans:['Noto Sans SC · 黑体','Noto Sans SC'],
+ serifSC:['Noto Serif SC · 宋体','Noto Serif SC'],
+ smiley:['得意黑','Smiley Sans'],
+ butter:['站酷庆科黄油体','ZCOOL QingKe HuangYou'],
+ wei:['站酷小薇体','ZCOOL XiaoWei'],
+ fun:['站酷快乐体','ZCOOL KuaiLe'],
+ wenkai:['霞鹜文楷 · 轻便版','LXGW WenKai Lite'],
+ ma:['马善政毛笔楷书','Ma Shan Zheng'],
+ zhimang:['志莽行书','Zhi Mang Xing']
+}
 const localFonts={ali:['阿里巴巴普惠体','Alibaba PuHuiTi'],king:['创客贴金刚体','CKTKingKong'],ping:['苹方','PingFang SC'],song:['宋体','Songti SC'],kai:['楷体','Kaiti SC'],fang:['仿宋','STFangsong'],ya:['微软雅黑','Microsoft YaHei'],wk:['楷体 · Windows','KaiTi'],ws:['宋体 · Windows','SimSun'],wh:['黑体 · Windows','SimHei'],arial:['Arial','Arial'],times:['Times New Roman','Times New Roman']}
 const fonts={...bundled,...localFonts}
 $('family').add(new Option('默认字体',''))
-for(const [name,group] of [['离线字体 · 随控台携带',bundled],['本机字体 · 依赖系统安装',localFonts]]){
+for(const [name,group] of [['内置字体 · 随控台提供',bundled],['本机字体 · 依赖系统安装',localFonts]]){
  const node=document.createElement('optgroup');node.label=name
  for(const [key,[label,family]] of Object.entries(group)){
   const option=new Option(label,key);option.style.fontFamily='"'+family+'", sans-serif';node.append(option)
@@ -487,7 +516,7 @@ function previewFont(){
  $('fontValue').textContent=$('fontScale').value+'%'
  $('sample').textContent=document.querySelector(fields[target][2])?.textContent.trim()||'活动文字预览'
  $('sample').style.fontFamily=familyOf(key);$('sample').style.fontWeight=$('heavy').checked?800:400
- $('fontSource').textContent=!key?'跟随系统默认字体':Object.hasOwn(bundled,key)?'可跨平台离线使用':installed(key)?'本机字体 · 换机需安装':'未检测到字体 · 已用 Noto 替代'
+ $('fontSource').textContent=!key?'跟随系统默认字体':Object.hasOwn(bundled,key)?(window.eventStageFonts?'内置字体 · 网页按需加载':'内置字体 · 离线可用'):installed(key)?'本机字体 · 换机需安装':'未检测到字体 · 使用替代字体'
 }
 function editText(style){
  titleFocus=true
@@ -1327,30 +1356,43 @@ function mount(frame,q){
  channel.src=src
  frame.append(channel)
 }
-function relevantKinds(){
- const kinds=new Set(a.items.filter(isBusiness).map(q=>q.k))
- for(const g of business?.groups||[])kinds.add(g.kind)
- if(business?.hasDraw)kinds.add(2)
- if(business?.usedScore||business?.cloud)kinds.add(1)
- if(business?.hasAttendance||business?.open)kinds.add(4)
- return kinds
-}
+const groupsFor=k=>(business?.groups||[]).filter(g=>g.kind===k)
 function workButtons(){
  if(!desktop||!business)return
- const kinds=relevantKinds(),sealed=!!business.sealedAt
- $('allGroups').hidden=!kinds.size&&!sealed&&!business.network
- $('allGroups').textContent=sealed?'已封存 · 查看记录':'现场管理'
- $('cloudMode').hidden=!kinds.has(1)||business.practice||sealed
- $('lan').hidden=true
+ const {practice,cloud,network,open,rolling,complete,count,won,signed}=business
+ const sealed=!!business.sealedAt
+ $('liveState').hidden=!sealed
  $('createGroup').disabled=sealed
- const allProjects=$('groupDialog').dataset.mode==='all'
- $('connectionTools').hidden=!allProjects||($('lan').hidden&&($('cloudMode').hidden||showing))
- $('archiveTools').hidden=!allProjects||business.practice||business.cloud||showing
- $('sealEvent').disabled=!!business.rolling
- const notices=[business.cloud&&'已连接 V4 云端',business.network&&'手机连接已开启',business.open&&'签到开放中',business.rolling&&'抽奖滚号中'].filter(Boolean)
- $('liveState').hidden=!notices.length
- $('liveState').textContent=notices.join(' · ')
- all('[data-work]').forEach(b=>b.hidden=!showing||item().k!==+b.dataset.work)
+ $('sealEvent').hidden=$('archiveDivider').hidden=!!(practice||cloud||showing)
+ $('sealEvent').textContent=sealed?'解除封存并重发入口':'封存本场记录'
+ $('sealEvent').disabled=!!rolling
+ $('lan').hidden=sealed||document.body.classList.contains('webEdition')
+ $('lan').setAttribute('aria-pressed',!!network)
+ $('lan').querySelector('span').textContent=network?'手机连接已开':'手机连接'
+ $('lan').title=network?'关闭手机连接':'开启手机连接，供局域网评委打分和手机签到'
+ $('cloudMode').hidden=!!(practice||sealed||(showing&&!cloud))
+ $('cloudMode').disabled=showing
+ $('cloudMode').setAttribute('aria-pressed',!!cloud)
+ $('cloudMode').querySelector('span').textContent=cloud?'V4 已连接':'V4 云端'
+ $('cloudMode').title=cloud?(showing?'正在使用原 V4 云端评分':'返回本地评分'):'连接原 V4 云端场次'
+ // A new event already owns a default score, raffle and attendance workspace.
+ // Slides control what is projected, not which workspaces can be opened.
+ for(const b of all('[data-work]')){
+  const k=+b.dataset.work,n=groupsFor(k).length+1
+  const summary=k===1?(n>1?n+' 项':cloud?'云端':complete+'/'+count)
+   :k===2?(rolling?'滚号中':n>1?n+' 池':won+' 人')
+   :signed+' 人'+(open?' · 开放':'')
+  const status=k===1?(n>1?n+' 个评分项目':cloud?'原 V4 云端':complete+' / '+count+' 组完成')
+   :k===2?(rolling?'正在滚号':n>1?n+' 个奖池':won+' 人中奖')
+   :signed+' 人已签到'+(open?'，签到开放中':'')
+  b.querySelector('small').textContent=summary
+  b.classList.toggle('current',item().k===k)
+  b.classList.toggle('running',!!(k===2&&rolling||k===4&&open))
+  if(n>1)b.setAttribute('aria-haspopup','dialog')
+  else b.removeAttribute('aria-haspopup')
+  b.title=names[k]+'管理 · '+status
+  b.setAttribute('aria-label',b.title)
+ }
 }
 function livePanel(q){
  const isModule=isBusiness(q),active=isRealtime(q)
@@ -1385,7 +1427,6 @@ function updateBar(data){
  if(Object.hasOwn(data,'practice')){
   document.body.classList.toggle('practice',data.practice)
   $('practice').textContent=data.practice?'返回正式场次':'独立彩排'
-  $('cloudMode').hidden=data.practice
   $('practice').disabled=data.cloud
   $('importPlan').disabled=$('new').disabled=data.practice
  }
@@ -1395,17 +1436,10 @@ function updateBar(data){
    const latest=data.groups?.find(t=>t.uid===g.uid)
    if(latest)Object.assign(g,latest)
   }
-  for(const key of ['complete','count','won','signed','open','network','primaryRolling','sealedAt','usedScore','hasDraw','hasAttendance'])business[key]=data[key]
+  for(const key of ['complete','count','won','signed','open','network','primaryRolling','sealedAt','practice','cloud'])if(Object.hasOwn(data,key))business[key]=data[key]
  }
  workButtons()
  if(data.rolling&&item()?.k===2)pauseTimer('正在滚号 · 已暂停')
- $('lan').textContent=data.network?'手机连接已开启':'开启手机连接'
- $('lan').setAttribute('aria-pressed',data.network)
- const scores=data.groups?.filter(g=>g.kind===1)||[],draws=data.groups?.filter(g=>g.kind===2)||[]
- $('scored').textContent=scores.length?(1+scores.length)+' 项':data.cloud?'原版云端':data.complete+' / '+data.count
- $('checked').textContent=data.signed+' 人'+(data.open?' · 开放':'')
- $('drawn').textContent=data.rolling?'滚号中':draws.length?(1+draws.length)+' 池':data.won+' 人'
- $('cloudMode').textContent=data.cloud?'返回本地评分':'连接原 V4 云端'
 }
 async function switchActivity(plan,snapshot,silent=false){
  if(binding)return
@@ -1445,44 +1479,33 @@ async function collectCast(){
  }
  return cast
 }
-function chooseGroup(k=0){
+function chooseGroup(k){
  pauseTimer('选择管理项目 · 已暂停')
- $('groupDialog').dataset.mode=k?'kind':'all'
- workButtons()
  $('groupCreate').hidden=true
  $('manageChoices').replaceChildren()
- $('projectTitle').textContent=k?names[k]+'管理':'现场管理'
- const available=relevantKinds()
- for(const type of k?[k]:[1,4,2].filter(v=>available.has(v))){
-  const title=document.createElement('h3')
-  title.textContent=names[type]+'管理'
-  $('manageChoices').append(title)
-  const first={...business,uid:'',name:type===4?'活动签到':type===1&&business.cloud?'原版云端':'默认'+groupWord(type),rolling:business.primaryRolling}
-  for(const g of [first,...(business.groups||[]).filter(q=>q.kind===type)]){
-   const b=document.createElement('button'),n=document.createElement('small')
-   b.type='button';b.className='soft';b.textContent=g.name
-   n.textContent=type===4?g.signed+' 人已签到':type===1?(!g.uid&&business.cloud?'已连接':g.complete+' / '+g.count+' 组完成'):g.rolling?'滚号中':g.won+' 人中奖'
-   b.append(n);b.onclick=()=>{$('groupDialog').close();manage(type,g.uid)}
-   $('manageChoices').append(b)
-  }
- }
- if(!k&&!business.practice&&!business.cloud&&!showing){
-  const b=$('sealEvent')
-  $('archiveTools').open=!!business.sealedAt
-  b.textContent=business.sealedAt?'解除封存并重发入口':'封存本场记录'
-  b.onclick=async()=>{
-   const value=!business.sealedAt
-   if(!confirm(value?'封存后将关闭手机连接和各管理窗口，原入口失效。仍可查看、导出成绩、签到及中奖记录。确认封存？':'解除封存后可继续修改记录。请重新开启手机连接，重新发放入口。'))return
-   b.disabled=true
-   try{
-    business=await invoke('seal',{value,plan:a})
-    $('groupDialog').close();updateBar(business);render()
-    notify(value?'业务已封存，可查看和导出。请另存最终活动文件。':'已解除封存，请重发手机入口。')
-   }catch(err){$('projectTitle').textContent=err.message}
-   finally{b.disabled=false}
-  }
+ $('projectTitle').textContent='选择'+groupWord(k)
+ const first={...business,uid:'',name:k===1&&business.cloud?'原版云端':'默认'+groupWord(k),rolling:business.primaryRolling}
+ for(const g of [first,...groupsFor(k)]){
+  const b=document.createElement('button'),n=document.createElement('small')
+  b.type='button';b.className='soft';b.textContent=g.name
+  if(item().k===k&&(item().group||'')===g.uid)b.setAttribute('aria-current','true')
+  n.textContent=k===1?(!g.uid&&business.cloud?'已连接':g.complete+' / '+g.count+' 组完成'):g.rolling?'滚号中':g.won+' 人中奖'
+  b.append(n);b.onclick=()=>{$('groupDialog').close();manage(k,g.uid)}
+  $('manageChoices').append(b)
  }
  $('groupDialog').showModal()
+}
+async function toggleSeal(){
+ if(showing||business.practice||business.cloud||business.rolling)return
+ const value=!business.sealedAt
+ if(!confirm(value?'封存后将关闭手机连接和各管理窗口，原入口失效。仍可查看、导出成绩、签到及中奖记录。确认封存？':'解除封存后可继续修改记录。请重新开启手机连接，重新发放入口。'))return
+ $('sealEvent').disabled=true
+ try{
+  business=await invoke('seal',{value,plan:a})
+  updateBar(business);render()
+  notify(value?'业务已封存，可查看和导出。请另存最终活动文件。':'已解除封存，请重发手机入口。')
+ }catch{ /* invoke already displayed the failure */ }
+ finally{workButtons()}
 }
 function selectGroup(uid){
  if(showing||![1,2].includes(item().k))return
@@ -1493,24 +1516,19 @@ function selectGroup(uid){
 }
 async function manage(k,uid){
  pauseTimer('进入业务操作 · 已暂停')
- if(uid===undefined){
-  if(item().k===k)uid=item().group||''
-  else if(business?.groups?.some(g=>g.kind===k))return chooseGroup(k)
-  else uid=''
- }
+ if(uid===undefined&&groupsFor(k).length)return chooseGroup(k)
+ uid??=''
  const cast=k===1&&(uid||!business?.cloud)?await collectCast():[]
  updateBar(await invoke('manage',{k,uid,cast,name:a.name}))
 }
 async function bootDesktop(){
  document.body.classList.add('desktop')
  $('businessBar').hidden=false;$('addCheck').hidden=false
- $('allGroups').onclick=()=>chooseGroup()
+ $('sealEvent').onclick=toggleSeal
  $('closeGroup').onclick=()=>$('groupDialog').close()
  $('groupChoice').onchange=e=>selectGroup(e.target.value)
  $('createGroup').onclick=()=>{
   const k=item().k
-  $('groupDialog').dataset.mode='create'
-  workButtons()
   $('manageChoices').replaceChildren()
   $('groupCreate').hidden=false
   $('projectTitle').textContent='新建独立'+groupWord(k)
@@ -1541,7 +1559,7 @@ async function bootDesktop(){
    notify(business.practice?'已进入彩排，手机连接和扫码签到默认关闭。':'已返回正式场次，请重新开启需要的手机连接。')
   }finally{binding=false;document.body.inert=false}
  }
- $('workLaunch').onclick=()=>manage(item().k)
+ $('workLaunch').onclick=()=>manage(item().k,item().group||'')
  all('[data-work]').forEach(b=>b.onclick=()=>manage(+b.dataset.work))
  $('markOff').onchange=e=>{item().hideMark=e.target.checked;mount(stage,item())}
  $('sourceMode').onchange=e=>{item().poster=e.target.value==='poster';openTab(0);render()}
@@ -1551,9 +1569,8 @@ async function bootDesktop(){
   business=await invoke('network',{on});updateBar(business)
  }
  $('cloudMode').onclick=async()=>{
-  const wasCloud=business.cloud
+  if(showing||business.practice||business.sealedAt)return
   business=await invoke('cloud');updateBar(business);render()
-  if(wasCloud!==business.cloud)$('groupDialog').close()
  }
  for(const type of ['click','input','change','pointerup','keydown'])document.addEventListener(type,e=>{
   if(showing)return

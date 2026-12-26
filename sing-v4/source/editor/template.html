@@ -7,22 +7,27 @@
   <button id="importPlan" data-ico="upload">打开活动</button>
   <hr>
   <button id="userGuide">使用说明</button>
+  <hr id="archiveDivider" hidden>
+  <button id="sealEvent" hidden>封存本场记录</button>
  </div>
  <button id="save" data-ico="download">保存副本</button>
  <span id="backupState">本机保存</span>
 </div>
 <p id="screenState" role="status"></p>
 <div id="businessBar" hidden>
- <span id="liveState" hidden></span>
- <button id="allGroups" aria-haspopup="dialog" title="管理评分、签到、抽奖及现场连接">现场管理</button>
- <div class="workspaces">
-  <button data-work="1" hidden><i></i>评分管理 <span id="scored"></span></button>
-  <button data-work="4" hidden><i></i>签到管理 <span id="checked"></span></button>
-  <button data-work="2" hidden><i></i>抽奖管理 <span id="drawn"></span></button>
+ <div class="workspaces" role="group" aria-label="现场系统">
+  <button data-work="1" data-ico="score" title="评分管理"><span>评分</span><small id="scored"></small></button>
+  <button data-work="2" data-ico="draw" title="抽奖管理"><span>抽奖</span><small id="drawn"></small></button>
+  <button data-work="4" data-ico="checkin" title="签到管理"><span>签到</span><small id="checked"></small></button>
  </div>
- <button id="practice" class="editonly" title="使用独立记录试走流程，彩排修改不会合并到正式场次">独立彩排</button>
+ <div id="connectionTools" role="group" aria-label="现场连接">
+  <button id="lan" data-ico="phone" aria-pressed="false" hidden><span>手机连接</span></button>
+  <button id="cloudMode" data-ico="cloud" aria-pressed="false" hidden><span>V4 云端</span></button>
+ </div>
+ <span id="liveState" role="status" hidden>已封存 · 只读</span>
 </div>
 <div class="tools" id="edittools">
+ <button id="practice" title="使用独立记录试走流程，彩排修改不会合并到正式场次">独立彩排</button>
  <div class="startGroup">
   <button id="start" class="blue" data-ico="screen">从头放映</button>
   <button id="showOptionsButton" class="blue disclosure" aria-expanded="false" aria-controls="showOptions" aria-label="放映选项" title="从当前页放映、自动演示"></button>
@@ -233,16 +238,6 @@
 <dialog id="groupDialog" aria-labelledby="projectTitle"><form id="groupForm">
 <div class="bar"><h2 id="projectTitle">现场管理</h2><button id="closeGroup" type="button" aria-label="关闭" data-ico="close"></button></div>
 <div id="manageChoices"></div>
-<div id="connectionTools" hidden>
- <h3>现场连接</h3>
- <button type="button" id="lan" hidden>开启手机连接</button>
- <button type="button" id="cloudMode" class="editonly" hidden>连接原 V4 云端</button>
-</div>
-<details id="archiveTools" hidden>
- <summary>场次封存</summary>
- <p class="fine">封存后仍可核对和导出记录，手机入口将失效。</p>
- <button type="button" id="sealEvent">封存本场记录</button>
-</details>
 <div id="groupCreate" hidden>
 <p class="fine" id="groupTip"></p><label class="field">名称<input id="newGroupName" maxlength="24" autocomplete="off" required></label>
 <button id="submitGroup" class="blue">创建并关联本页</button></div>

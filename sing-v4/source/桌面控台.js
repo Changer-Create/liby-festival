@@ -4,7 +4,6 @@ const device=document.createElement('select')
 device.id='device'
 device.onchange=()=>{device.dataset.manual='yes';device.title=device.selectedOptions[0]?.textContent||''}
 device.setAttribute('aria-label','放映屏幕')
-device.style.cssText='width:auto;max-width:240px'
 let outputProblem='',liveOutput=false,liveDisplayId='',displayName='',frameSerial=0,renderedPage=-1
 const displayHint=document.createElement('div')
 displayHint.id='displayHint';displayHint.className='editonly'
@@ -137,7 +136,7 @@ async function readPlan(text,silent=false){
  }catch{notify('无法读取活动，请选择本控台保存的 JSON 或网页编排副本。')}
 }
 function hostUI(){
- $('edittools').prepend(device)
+ $('edittools').insertBefore(device,$('start').parentElement)
  $('importPlan').onclick=()=>{if(confirm('打开其他活动会替换当前编排，请先保存需要保留的修改。'))sendHost('open')}
  $('save').lastChild.textContent='保存活动'
  $('save').onclick=()=>sendHost('save',{json:JSON.stringify(a),name:a.name})

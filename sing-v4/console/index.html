@@ -127,11 +127,29 @@ header button{font-size:14px}
 #screenState{display:none}
 .inshow #screenState{display:block;margin:0 auto 0 0;flex:1 1 160px;overflow-wrap:anywhere}
 .inshow .editonly{display:none!important}
-#businessBar,.workspaces{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-#businessBar{margin-left:auto}
-#businessBar:not(:has(button:not([hidden]))),.workspaces:not(:has(button:not([hidden]))){display:none}
-#liveState{color:#955008;font-size:12px;font-weight:600}
-#businessBar button{padding-inline:10px}
+#businessBar,.workspaces,#connectionTools{display:flex;align-items:center;gap:5px}
+#businessBar{margin-inline:auto;flex-wrap:wrap}
+#businessBar button{padding:9px 11px;gap:6px}
+#businessBar svg{flex:none}
+#businessBar small{font-size:12px;line-height:1.5;font-weight:500;color:#536a90;font-variant-numeric:tabular-nums}
+.workspaces button{--ink:#1557d7;--tint:#eaf2ff;color:#1f3b6c;background:#f3f6fc}
+.workspaces [data-work="2"]{--ink:#bb550e;--tint:#fff2df}
+.workspaces [data-work="4"]{--ink:#087859;--tint:#e2f7f0}
+.workspaces button svg{color:var(--ink)}
+#businessBar .workspaces button:is(:hover,.current,.running){background:var(--tint);color:var(--ink)}
+.workspaces button.current{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 38%,white)}
+#businessBar .running small{color:var(--ink);font-weight:650}
+.workspaces [aria-haspopup]:after{content:'';width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 1px 0 0}
+#connectionTools{position:relative;padding-left:10px;margin-left:5px}
+#connectionTools:before{content:'';position:absolute;left:0;width:1px;height:24px;background:#dbe4f2}
+#connectionTools:not(:has(button:not([hidden]))){display:none}
+#connectionTools button{color:#3d577e;padding-inline:7px}
+#connectionTools button[aria-pressed=true]{color:#046749;background:#e2f8f0}
+#liveState{font-size:12px;font-weight:600;color:#905109;margin-inline:5px}
+#backupState{color:#637998;font-size:12px}
+#fileOptions #sealEvent{color:#8f4c21}
+#fileOptions #sealEvent:hover{background:#fff3e9}
+body:not(.desktop) #practice{display:none}
 .startGroup{display:inline-flex;align-items:stretch}
 #start{border-radius:10px 0 0 10px}
 #showOptionsButton{border-radius:0 10px 10px 0;min-width:34px;border-left:1px solid #ffffff69}
@@ -151,24 +169,69 @@ summary:hover{color:#1359cc}
 #timingSummary{float:right;font-weight:400}
 #artPosition,#position{padding:12px 14px}
 :is(#artPosition,#position) .bar{justify-content:flex-end}
-#connectionTools{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #e4ecf7;margin-top:18px;padding-top:14px}
-#connectionTools h3{width:100%}
-#archiveTools,#layerSettings{margin-top:16px;padding-top:14px;border-top:1px solid #e4ecf7}
-#sealEvent{margin-top:10px;color:#804526;background:#fcf4ec}
-#archiveTools summary{color:#68513f}
+#layerSettings{margin-top:16px;padding-top:14px;border-top:1px solid #e4ecf7}
 #flow{min-width:0}
 #flowToggle{display:none}
 #workHint{margin-bottom:12px}
 #liveaside summary{font-size:14px}
-#businessBar .workspaces button{background:#eaf2ff;color:#174caa}
+#device{width:auto;max-width:240px;text-overflow:ellipsis}
+@media(max-width:1740px){
+ body:not(.webEdition) header{gap:10px;padding-inline:16px}
+ body:not(.webEdition) #businessBar button{padding-inline:8px}
+ #device{max-width:190px;padding-inline:5px;font-size:13px}
+}
+@media(max-width:1450px){
+ body:not(.webEdition) header{gap:8px;padding-inline:12px}
+ body:not(.webEdition) header button{font-size:13px;padding-inline:8px}
+ body:not(.webEdition) #businessBar button{padding-inline:6px;gap:4px}
+ body:not(.webEdition) #connectionTools button{padding-inline:4px}
+ body:not(.webEdition) #fileTools{padding-left:4px;gap:2px}
+ #device{max-width:178px}
+}
+/* Leave room for the display selector even with long monitor names and live counters. */
+@media(min-width:1240px){
+ .desktop:not(.webEdition):not(.inshow) #businessBar{flex:1 1 0;justify-content:center;container:systems / inline-size}
+}
+@container systems (max-width:650px){
+ .workspaces:has(.running,[aria-haspopup]) button:not(.running) small{display:none}
+}
+@container systems (max-width:600px){
+ .workspaces:has(+ #connectionTools [aria-pressed=true]) button:not(.running) small{display:none}
+ .workspaces:has(.running) small{display:none}
+ .workspaces .running:before{content:'';height:6px;width:6px;background:var(--ink);border-radius:50%}
+ .workspaces .running svg{display:none}
+}
+@container systems (max-width:470px){
+ #connectionTools button svg{display:none}
+}
+@container systems (max-width:430px){
+ .workspaces button small{display:none}
+}
+@media(max-width:1239px){
+ .desktop:not(.webEdition):not(.inshow) #businessBar{flex-basis:100%;order:3;justify-content:center}
+}
+@media(max-width:1200px){
+ header{padding-inline:14px;gap:8px}
+ #businessBar button:not(.running) small{display:none}
+ #businessBar button{padding-inline:8px}
+ #connectionTools button[aria-pressed=false] svg{display:none}
+}
 @media(max-width:1150px){
  header{padding:9px 14px;gap:8px}
  header button,#businessBar button{padding-inline:8px;font-size:13px}
  #fileTools{padding-left:4px}
- #device{max-width:168px!important}
+}
+@media(max-width:1100px){
+ .desktop:not(.webEdition) #businessBar{flex-basis:100%;order:3;justify-content:center}
 }
 @media(max-width:969px){
- #businessBar{margin-left:0}
+ .desktop:not(.webEdition) header>.group{display:block}
+ .desktop:not(.webEdition) header .symbol,.desktop:not(.webEdition) #save svg{display:none}
+ .desktop:not(.webEdition) header h1{font-size:16px}
+ .desktop.practice:not(.webEdition) header h1:after{display:table;margin:2px 0 0;padding:2px 6px}
+ .desktop.practice:not(.webEdition) header>.group small{display:none}
+ #businessBar{flex-basis:100%;order:3}
+ #businessBar{margin:0;justify-content:center}
  #fileTools{margin-left:auto;margin-right:0}
  #edittools,#showtools{margin-left:auto}
  #flow{align-self:stretch}
@@ -186,11 +249,20 @@ summary:hover{color:#1359cc}
  #fileTools #save svg{display:none}
  #fileTools{position:relative;padding-bottom:12px}
  #fileTools #backupState{position:absolute;right:8px;bottom:-2px;font-size:11px}
- #businessBar{gap:4px}
+ #businessBar{gap:4px;justify-content:space-between}
+ .workspaces{flex:1;gap:5px}
+ #businessBar button{gap:4px;font-size:14px}
+ .workspaces button{flex:1}
+ #connectionTools{margin-left:3px;padding-left:6px}
+ #connectionTools button{padding-inline:4px}
+ #edittools{flex:1;justify-content:space-between}
+ #showtools{flex-wrap:nowrap}
+ .inshow #showtools{flex:1}
  .inshow #screenState{font-size:12px}
  .inshow #businessBar{order:3}
- .inshow #showtools{order:2;justify-content:flex-end}
- .inshow #showtools button{padding:9px 10px}
+ .inshow #showtools{flex-basis:100%;justify-content:space-between}
+ .inshow #showtools button{flex:1;padding-inline:5px}
+ .inshow #showtools{order:2}
  #list{max-height:280px}
  body:not(.inshow) #flow{order:-2;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;padding:6px}
  body:not(.inshow) #flow>.bar{display:none}
@@ -214,17 +286,21 @@ summary:hover{color:#1359cc}
  #pageTiming{margin-top:12px;padding-top:12px}
  .pane{padding:14px 17px}
 }
+@media(max-width:560px){
+ #edittools{flex-basis:100%}
+ #businessBar{flex-wrap:nowrap}
+ #businessBar .workspaces small{display:none}
+ #businessBar .running:before{content:'';height:6px;width:6px;background:var(--ink);border-radius:50%}
+ #businessBar .running svg{display:none}
+}
 @media(max-width:355px){
  header>.group{display:block}
  header .symbol{display:none}
- #businessBar button,#edittools button{font-size:12px;padding:8px 5px}
+ #businessBar button,#edittools button{font-size:13px;padding:8px 5px}
+ #businessBar svg{width:16px;height:16px}
+ #businessBar .workspaces [aria-haspopup] svg{display:none}
 }
 
-.workspaces button{color:#133976}.workspaces span{color:#5a7093;font-variant-numeric:tabular-nums;font-weight:500}
-.workspaces i{display:block;width:8px;height:8px;border-radius:50%;background:#2061fa}
-.workspaces button[data-work="4"] i{background:#00a981}.workspaces button:last-child i{background:#f28b13}
-#lan{color:#1257d9;background:#edf4ff}#lan[aria-pressed=true]{color:#04785b;background:#e2f8f0}
-#cloudMode{color:#305797}#backupState{color:#637998;font-size:12px}
 #displayHint{padding:4px 10px;font-size:12px}
 #offlineMode{background:#e9f2ff;color:#345d99;padding:5px 3vw;text-align:center;font-size:12px}
 .desktop #offlineMode{display:none}
@@ -291,7 +367,8 @@ iframe.channel{pointer-events:none;position:absolute;inset:0;width:100%;height:1
 #groupBox label{flex:1;min-width:110px;margin:0}#groupBox select{width:100%;min-width:0}
 #groupBox button{font-size:13px;padding-inline:9px;min-height:42px}
 #allGroups{font-weight:600;color:#38527d;background:#f1f5fb}
-#manageChoices h3{margin-top:18px}
+#manageChoices:not(:empty){margin-top:12px}
+#manageChoices button[aria-current]{box-shadow:inset 0 0 0 1px #6e9dfa}
 #manageChoices button{width:100%;margin-top:6px;justify-content:space-between;text-align:left;overflow-wrap:anywhere;white-space:normal;gap:12px}
 #manageChoices small{flex:none;font-size:12px;font-weight:500}
 #submitGroup{margin-top:8px}
@@ -487,6 +564,12 @@ iframe.channel{pointer-events:none;position:absolute;inset:0;width:100%;height:1
  #artPosition,#position{margin-top:5px}
 }
 
+/* The font files and their individual OFL notices ship in the adjacent fonts directory. */
+@font-face{font-family:'Noto Serif SC';src:url('./fonts/noto-serif-sc.woff2') format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:'Smiley Sans';src:url('./fonts/smiley-sans.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'ZCOOL QingKe HuangYou';src:url('./fonts/zcool-qingke-huangyou.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'LXGW WenKai Lite';src:url('./fonts/lxgw-wenkai-lite.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Zhi Mang Xing';src:url('./fonts/zhi-mang-xing.woff2') format('woff2');font-display:swap}
 /* Public web controller, using the native editor's typography and accents. */
 .webEdition header small{color:#55749c}
 #downloadApp{color:#1454c1;background:#eef5ff}
@@ -511,22 +594,27 @@ body:has(#businessWindow[open]){overflow:hidden}
   <button id="importPlan" data-ico="upload">打开活动</button>
   <hr>
   <button id="downloadApp" class="soft">下载桌面版</button><button id="userGuide">使用说明</button>
+  <hr id="archiveDivider" hidden>
+  <button id="sealEvent" hidden>封存本场记录</button>
  </div>
  <button id="save" data-ico="download">保存副本</button>
  <span id="backupState">本机保存</span>
 </div>
 <p id="screenState" role="status"></p>
 <div id="businessBar" hidden>
- <span id="liveState" hidden></span>
- <button id="allGroups" aria-haspopup="dialog" title="管理评分、签到、抽奖及现场连接">现场管理</button>
- <div class="workspaces">
-  <button data-work="1" hidden><i></i>评分管理 <span id="scored"></span></button>
-  <button data-work="4" hidden><i></i>签到管理 <span id="checked"></span></button>
-  <button data-work="2" hidden><i></i>抽奖管理 <span id="drawn"></span></button>
+ <div class="workspaces" role="group" aria-label="现场系统">
+  <button data-work="1" data-ico="score" title="评分管理"><span>评分</span><small id="scored"></small></button>
+  <button data-work="2" data-ico="draw" title="抽奖管理"><span>抽奖</span><small id="drawn"></small></button>
+  <button data-work="4" data-ico="checkin" title="签到管理"><span>签到</span><small id="checked"></small></button>
  </div>
- <button id="practice" class="editonly" title="使用独立记录试走流程，彩排修改不会合并到正式场次">独立彩排</button>
+ <div id="connectionTools" role="group" aria-label="现场连接">
+  <button id="lan" data-ico="phone" aria-pressed="false" hidden><span>手机连接</span></button>
+  <button id="cloudMode" data-ico="cloud" aria-pressed="false" hidden><span>V4 云端</span></button>
+ </div>
+ <span id="liveState" role="status" hidden>已封存 · 只读</span>
 </div>
 <div class="tools" id="edittools">
+ <button id="practice" title="使用独立记录试走流程，彩排修改不会合并到正式场次">独立彩排</button>
  <div class="startGroup">
   <button id="start" class="blue" data-ico="screen">从头放映</button>
   <button id="showOptionsButton" class="blue disclosure" aria-expanded="false" aria-controls="showOptions" aria-label="放映选项" title="从当前页放映、自动演示"></button>
@@ -743,16 +831,6 @@ body:has(#businessWindow[open]){overflow:hidden}
 <dialog id="groupDialog" aria-labelledby="projectTitle"><form id="groupForm">
 <div class="bar"><h2 id="projectTitle">现场管理</h2><button id="closeGroup" type="button" aria-label="关闭" data-ico="close"></button></div>
 <div id="manageChoices"></div>
-<div id="connectionTools" hidden>
- <h3>现场连接</h3>
- <button type="button" id="lan" hidden>开启手机连接</button>
- <button type="button" id="cloudMode" class="editonly" hidden>连接原 V4 云端</button>
-</div>
-<details id="archiveTools" hidden>
- <summary>场次封存</summary>
- <p class="fine">封存后仍可核对和导出记录，手机入口将失效。</p>
- <button type="button" id="sealEvent">封存本场记录</button>
-</details>
 <div id="groupCreate" hidden>
 <p class="fine" id="groupTip"></p><label class="field">名称<input id="newGroupName" maxlength="24" autocomplete="off" required></label>
 <button id="submitGroup" class="blue">创建并关联本页</button></div>
