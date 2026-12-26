@@ -78,6 +78,10 @@ async function readPlan(text,silent=false){
   const items=data.items.map(raw=>{
    if(!raw||![0,1,2,3,4].includes(raw.k))throw Error()
    const q=make(raw.k,textOf(raw.t),textOf(raw.u))
+   if(raw.k===0&&Number.isSafeInteger(raw.pptPage)&&raw.pptPage>0){
+    q.pptPage=raw.pptPage
+    if(raw.pptWarning)q.pptWarning=textOf(raw.pptWarning).slice(0,260)
+   }
    if([1,2].includes(q.k)&&/^[a-f0-9]{32}$/.test(raw.group))q.group=raw.group
    q.solid=solid(raw.solid);q.poster=!!raw.poster;q.hideMark=!!raw.hideMark
    q.seconds=Number.isInteger(raw.seconds)&&raw.seconds>0?clamp(raw.seconds,1,3600):0
@@ -102,21 +106,35 @@ async function readPlan(text,silent=false){
     const src=photo(art.src),poses={}
     const shape=art.kind==='shape',label=art.kind==='text'
     if(!shape&&!label&&(!src||!Number.isFinite(art.aspect)||art.aspect<=0))throw Error()
+    const bleed=art.pptBleed
+    const edge=bleed&&[bleed.x,bleed.y].every(n=>Number.isFinite(n)&&n>=0&&n<50)
+    const max=edge?500:100
     for(const [size,p] of Object.entries(art.poses||{})){
      if(/^\d+\/\d+$/.test(size)&&p&&[p.x,p.y,p.w].every(Number.isFinite))poses[size]={
-      x:clamp(p.x,0,100),y:clamp(p.y,0,100),w:clamp(p.w,0,100),
-      h:Number.isFinite(p.h)?clamp(p.h,.3,100):18,angle:Number.isFinite(p.angle)?normAngle(p.angle):0
+      x:clamp(p.x,100-max,max),y:clamp(p.y,100-max,max),w:clamp(p.w,0,max),
+      h:Number.isFinite(p.h)?clamp(p.h,.3,max):18,angle:Number.isFinite(p.angle)?normAngle(p.angle):0
      }
     }
     const props={poses,back:!!art.back,lock:!!art.lock,hidden:!!art.hidden,alpha:Number.isFinite(art.alpha)?clamp(art.alpha,0,100):100}
+    if(edge)props.pptBleed={x:bleed.x,y:bleed.y}
     if(typeof art.cluster==='string'&&/^[a-z0-9_-]{1,64}$/i.test(art.cluster))props.cluster=art.cluster
+    if(label&&Number.isFinite(art.pptText?.line)){
+     const st=art.pptText
+     props.pptText={line:clamp(st.line,.8,3),italic:!!st.italic,underline:!!st.underline,strike:!!st.strike}
+    }
+    if(!shape&&!label&&Number.isFinite(art.frame)&&art.frame>0){
+     props.frame=clamp(art.frame,.0001,10000)
+     if(art.stretch)props.stretch=true
+     const {l,r,t,b}=art.pptCrop||{}
+     if([l,r,t,b].every(n=>Number.isFinite(n)&&n>=0)&&l+r<.9999&&t+b<.9999)props.pptCrop={l,r,t,b}
+    }
     if(label)return {...props,kind:'text',text:textOf(art.text).slice(0,1500),font:Object.hasOwn(fonts,art.font)?art.font:'',
      size:Number.isFinite(art.size)?clamp(art.size,8,400):64,color:solid(art.color)||'#ffffff',shadow:!!art.shadow,bold:!!art.bold,
      align:['left','center','right'].includes(art.align)?art.align:'center',fill:solid(art.fill)||'#132860',bg:!!art.bg}
     if(shape)return {...props,kind:'shape',shape:Object.hasOwn(shapeTypes,art.shape)?art.shape:'rect',fill:solid(art.fill)||'#165df5',
      stroke:solid(art.stroke)||'#123b8c',weight:strokeWeights.includes(art.weight)?art.weight:0}
     return {...props,src,name:textOf(art.name),aspect:art.aspect,
-     crop:Object.hasOwn(cropTypes,art.crop)?art.crop:'original',flip:!!art.flip,
+     crop:art.crop==='frame'&&props.frame?'frame':Object.hasOwn(cropTypes,art.crop)?art.crop:'original',flip:!!art.flip,
      cropX:Number.isFinite(art.cropX)?clamp(art.cropX,0,100):50,cropY:Number.isFinite(art.cropY)?clamp(art.cropY,0,100):50}
    })
    q.gift=!!raw.gift;q.logo=!!raw.logo;q.skip=!!raw.skip

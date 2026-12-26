@@ -168,7 +168,7 @@ function beginArtDrag(e,art){
    x+=smartSnap('guideX',[box.cx+x,box.l+x,box.r+x],xs,range)
    y+=smartSnap('guideY',[box.cy+y,box.t+y,box.b+y],ys,range)
   }else clearGuides()
-  const mx=clamp(x,-box.l,a.w-box.r),my=clamp(y,-box.t,a.h-box.b)
+  const [mx,my]=moveDelta(arts,box,x,y)
   if(mx!==x)$('guideX').hidden=true
   if(my!==y)$('guideY').hidden=true
   for(const entry of origin)Object.assign(artPose(entry.art),{x:entry.p.x+mx*100/a.w,y:entry.p.y+my*100/a.h})
@@ -199,12 +199,12 @@ function beginTransform(e,direction){
   if(proportional){
    const k=(b.w*b.w*fx+b.h*b.h*fy)/(b.w*b.w+b.h*b.h)
    const min=Math.max(.01,...entries.map(({art,p,size})=>art.kind==='text'?Math.max(3/p.w,8/size):art.kind==='shape'?Math.max(1/p.w,.3/p.h):Math.min(1,widthLimit(art))/p.w))
-   const max=Math.min(...entries.map(({art,p,size})=>Math.min(widthLimit(art)/p.w,art.kind==='text'?400/size:art.kind==='shape'?100/p.h:Infinity)))
-   const pageLimit=many?Math.min((sx>0?a.w-b.l:b.r)/b.w,(sy>0?a.h-b.t:b.b)/b.h):Infinity
+   const max=Math.min(...entries.map(({art,p,size})=>Math.min(widthLimit(art)/p.w,art.kind==='text'?400/size:art.kind==='shape'?extentLimit(art)/p.h:Infinity)))
+   const pageLimit=many?Math.max(1,Math.min((sx>0?a.w-b.l:b.r)/b.w,(sy>0?a.h-b.t:b.b)/b.h)):Infinity
    fx=fy=clamp(k,min,Math.min(max,pageLimit))
   }else{
-   fx=clamp(fx,(first.art.kind==='text'?3:1)/first.p.w,100/first.p.w)
-   if(first.art.kind==='shape')fy=clamp(fy,.3/first.p.h,100/first.p.h)
+   fx=clamp(fx,(first.art.kind==='text'?3:1)/first.p.w,extentLimit(first.art)/first.p.w)
+   if(first.art.kind==='shape')fy=clamp(fy,.3/first.p.h,extentLimit(first.art)/first.p.h)
   }
   const shift=turnVector(sx*b.w*(fx-1)/2,sy*b.h*(fy-1)/2,b.angle)
   for(const {art,p,box,size} of entries){

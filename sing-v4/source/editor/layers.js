@@ -126,9 +126,9 @@ function assetPanel(){
   $('strokeColor').disabled=$('strokeWidth').disabled=art.shape==='line'
  }
  if(!art.kind){
-  $('cropMode').value=art.crop||'original'
+  selectCrop('cropMode',art)
   const ratio=pictureRatio(art)
-  $('cropPosition').hidden=!cropTypes[art.crop]?.[1]||Math.abs(art.aspect-ratio)<.0001
+  $('cropPosition').hidden=(art.crop==='frame'?!!(art.stretch||art.pptCrop):!cropTypes[art.crop]?.[1])||Math.abs(art.aspect-ratio)<.0001
   $('cropX').parentElement.hidden=art.aspect<=ratio
   $('cropY').parentElement.hidden=art.aspect>=ratio
   $('cropX').value=art.cropX??50;$('cropY').value=art.cropY??50
@@ -166,7 +166,8 @@ $('replacement').onchange=async e=>{
  try{
   const data=await readImage(f)
   if(art!==activeArt()||showing)return
-  remember();Object.assign(art,data,{name:f.name,cropX:50,cropY:50});redrawAssets([art])
+  remember();delete art.stretch;delete art.pptCrop
+  Object.assign(art,data,{name:f.name,cropX:50,cropY:50});redrawAssets([art]);scheduleDraft()
  }catch{notify('图片读取失败')}
 }
 $('freeFamily').replaceChildren(...Array.from($('family').children,n=>n.cloneNode(true)))

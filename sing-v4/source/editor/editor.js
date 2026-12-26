@@ -169,7 +169,7 @@ function renderFlowList(){
  $('addAfter').textContent='在第 '+(a.index+1)+' 个环节后添加'
  $('flowTarget').textContent=(a.index+1)+' · '+printable(a.index)
  $('sortHint').hidden=a.items.length<2
- a.items.forEach((q,i)=>{let b=document.createElement('button');b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span></span>';let s=b.lastChild;s.textContent=printable(i);let sm=document.createElement('small');sm.textContent=names[q.k]+(q.group?' · '+(projectOf(q)?.name||'未关联'):'')+(q.skip?' · 跳过':'')+(showing&&i===a.index?' · 当前页':'');b.classList.toggle('dim',!!q.skip&&i!==a.index);b.classList.toggle('on',showing&&i===a.index);s.append(sm);b.setAttribute('aria-pressed',i===a.index);attachSort(b,i);b.onclick=()=>showing?previewPage(i):go(i);$('list').append(b)})
+ a.items.forEach((q,i)=>{let b=document.createElement('button');b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span></span>';let s=b.lastChild;s.textContent=printable(i);let sm=document.createElement('small');const label=q.pptPage?'PPT '+q.pptPage+(q.pptWarning?' · 请检查':''):names[q.k];sm.textContent=label+(q.group?' · '+(projectOf(q)?.name||'未关联'):'')+(q.skip?' · 跳过':'')+(showing&&i===a.index?' · 当前页':'');b.classList.toggle('dim',!!q.skip&&i!==a.index);b.classList.toggle('on',showing&&i===a.index);s.append(sm);b.setAttribute('aria-pressed',i===a.index);attachSort(b,i);b.onclick=()=>showing?previewPage(i):go(i);$('list').append(b)})
  $('up').disabled=a.index===0;$('down').disabled=a.index===a.items.length-1;$('del').disabled=a.items.length===1
  if(!showing)revealFlowRow()
 }
@@ -202,7 +202,7 @@ function render(){
  personEditor(q)
  $('skip').checked=!!q.skip;$('note').value=q.notes||'';$('event').value=a.name;$('title').value=q.t;$('sub').value=q.u;$('heading').value=q.heading;$('logo').checked=q.logo;$('gift').checked=q.gift;$('giftLabel').hidden=q.k!==2
  $('w').value=a.w;$('h').value=a.h;$('size').value=a.w+'x'+a.h;if(!$('size').value)$('size').value='custom';$('custom').hidden=$('size').value!=='custom'
- renderFlowList();livePanel(q);paint();openTab(tab,false);renderTimeSettings()
+ renderFlowList();livePanel(q);showPptInfo(q);paint();openTab(tab,false);renderTimeSettings()
 }
 function paint(){
  let q=item()
@@ -239,6 +239,10 @@ $('reset').onclick=()=>{titleFocus=true;pos()[layer]=defaults(item().k)[layer];l
 let showing=false,blackout=false,queued=-1,pub=null,digits='',digitTimer,manual=false
 function printable(i){
  const q=a.items[i]
+ if(q?.pptPage){
+  const title=q.assets?.reduce((best,x)=>x.kind==='text'&&!x.hidden&&x.text.trim()&&x.size>(best?.size||0)?x:best,null)
+  return title?.text.trim().split('\n')[0].slice(0,24)||q.label
+ }
  if(q?.k!==3)return q?.t||q?.assets?.find(x=>x.kind==='text'&&!x.hidden)?.text.trim().slice(0,24)||q?.label||'无标题'
  const performers=q.people.map(p=>p.name.trim()).filter(Boolean).join('、')
  return [q.t.trim(),performers].filter(Boolean).join(' · ')||'节目展示'
@@ -366,7 +370,7 @@ function toggleBlack(){
 }
 function jump(n){if(!Number.isInteger(n)||n<1||n>a.items.length){notify('请输入 1 到 '+a.items.length+' 之间的页码');return}$('pageNo').blur();project(n-1)}
 function keys(e){
- if(e.defaultPrevented||!menu.hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||$('autoDialog').open||$('groupDialog').open)return
+ if(e.defaultPrevented||!menu.hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||document.querySelector('dialog[open]'))return
  const k=e.key
  if(!showing){
   if(k==='F5'){e.preventDefault();if(!e.repeat)begin(!e.shiftKey,true);return}
@@ -596,9 +600,15 @@ $('artFiles').onchange=e=>{const files=Array.from(e.target.files);e.target.value
 window.addEventListener('dragover',e=>e.preventDefault())
 window.addEventListener('drop',e=>{
  e.preventDefault()
- if(!canvasFrame.contains(e.target)||showing||document.fullscreenElement)return
+ if(showing||document.fullscreenElement||document.querySelector('dialog[open]'))return
+ const files=Array.from(e.dataTransfer.files)
+ if(files.some(f=>/\.pptx?$/i.test(f.name))){
+  if(files.length!==1)return notify('请一次拖入一份 PPT。')
+  return importPpt(files[0])
+ }
+ if(!canvasFrame.contains(e.target))return
  const r=stage.getBoundingClientRect()
- addArt(Array.from(e.dataTransfer.files),{x:(e.clientX-r.left)*100/r.width,y:(e.clientY-r.top)*100/r.height})
+ addArt(files,{x:(e.clientX-r.left)*100/r.width,y:(e.clientY-r.top)*100/r.height})
 })
 
 /* Include autoplay.js */
@@ -606,6 +616,8 @@ window.addEventListener('drop',e=>{
 /* Include canvas.js */
 /* Include ribbon.js */
 /* Include shortcuts.js */
+/* Include pptworker.js */
+/* Include powerpoint.js */
 document.fonts.addEventListener('loadingdone',()=>{layout();if(showing){viewQueued();if(!isRealtime(item()))updateOutput()}})
 $('save').onclick=()=>{
  const data=JSON.stringify(a).replaceAll('<','\\u003c')

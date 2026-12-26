@@ -175,7 +175,7 @@ function nudgeObjects(axis,delta){
  const arts=chosen(),b=unionBounds(arts)
  if(!b||arts.some(x=>x.lock||x.hidden))return
  remember(stage)
- moveObjects(arts,axis?0:clamp(delta*a.w/100,-b.l,a.w-b.r),axis?clamp(delta*a.h/100,-b.t,a.h-b.b):0)
+ moveObjects(arts,...moveDelta(arts,b,axis?0:delta*a.w/100,axis?delta*a.h/100:0))
  arrangeArt();scheduleDraft()
 }
 function alignObjects(command){

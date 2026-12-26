@@ -106,6 +106,7 @@ write(modules/'draw.html',draw)
 for i in range(1,6):
     shutil.copy2(editor/f'art{i}.webp',app/'art'/f'art{i}.webp')
 shutil.copytree(src.parent/'console'/'fonts',app/'fonts',dirs_exist_ok=True)
+shutil.copytree(src.parent/'console'/'ppt',app/'ppt',dirs_exist_ok=True)
 fonts=''.join(p.read_text() for p in sorted((src.parent/'console').glob('type-*.css')))
 # Group embedded font declarations by typeface; browsers load the custom faces on demand.
 fontsets={}
@@ -135,7 +136,7 @@ body=replace(body,'</main>','''</main>
 write(app/'index.html','''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow"><title>活动运营控台 · 编排与放映</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'">
 <style>'''+sheet+'''</style></head><body>'''+body+'''
 <script src="type.js"></script><script src="host.js?v={{buildVersion}}"></script><script src="console.js?v={{buildVersion}}"></script></body></html>''')
 script=re.sub(r'/\* Include ([a-z]+\.js) \*/',lambda match:read(editor/match[1]),read(editor/'editor.js'))
