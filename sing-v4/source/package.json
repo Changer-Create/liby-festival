@@ -1,7 +1,7 @@
 {
  "name": "event-stage",
  "productName": "活动运营控台-编辑预览",
- "version": "0.8.0-preview.2",
+ "version": "0.8.1-preview.1",
  "main": "main.js",
  "private": true,
  "editorPreview": true

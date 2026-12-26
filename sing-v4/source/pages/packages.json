@@ -1,37 +1,57 @@
 {
   "mac": {
-    "name": "EventStage-0.8.0-preview.2-macOS-arm64.zip",
-    "size": 152385876,
+    "name": "EventStage-0.8.1-preview.1-macOS-arm64.zip",
+    "size": 174592125,
     "parts": [
       {
-        "name": "mac-000-7957024442c9.bin",
+        "name": "mac-0.8.1-preview.1-000-088f6a45d748.bin",
         "size": 5760000,
-        "sha256": "7957024442c99912d12b5ae3489ad7bee76926df002e64704d8028f048eebcd0"
+        "sha256": "088f6a45d748b75a23fae5d1a4032fae214322a70253838524a81ee709647127"
       },
       {
-        "name": "mac-001-5306e8f11baa.bin",
+        "name": "mac-0.8.1-preview.1-001-de02489ac111.bin",
         "size": 5760000,
-        "sha256": "5306e8f11baa7527dc1d1bc0cdf3a9ef43156ab941629156c178abd62cf438d5"
+        "sha256": "de02489ac1114a75ac786d6caf62324adec122684c3ce1d820afe7309270649e"
       },
       {
-        "name": "mac-002-bb9abb42361a.bin",
+        "name": "mac-0.8.1-preview.1-002-35ade8e8812a.bin",
         "size": 5760000,
-        "sha256": "bb9abb42361a9d4c59d9e1a0e4436eef4d3f6fb362eb73f5fbb908c7b8572188"
+        "sha256": "35ade8e8812a4fc33c2e28cd320fcd3855d881397a422573e7f74742c16a6854"
       },
       {
-        "name": "mac-003-d67c1db1d96c.bin",
+        "name": "mac-0.8.1-preview.1-003-03248cdcbe38.bin",
         "size": 5760000,
-        "sha256": "d67c1db1d96c62f0479b954ede1741248f6f4f8c838b81320d04582dc037ae45"
+        "sha256": "03248cdcbe38bcffa58c71ad03765ff1f8f8a89ba15ae080aa93641dc9f4b2e2"
       },
       {
-        "name": "mac-004-fcb3d84f3736.bin",
+        "name": "mac-0.8.1-preview.1-004-08030083ef02.bin",
         "size": 5760000,
-        "sha256": "fcb3d84f373634e2c79e3e6ab76a60b42c9998b834d40cba57ef74d36153cc6d"
+        "sha256": "08030083ef02c558e79df54f3ed4de77493d1f0b48049979b1adfb8f1d3183b9"
       },
       {
-        "name": "mac-005-e83a93986a09.bin",
+        "name": "mac-0.8.1-preview.1-005-13c0ea6be77e.bin",
         "size": 5760000,
-        "sha256": "e83a93986a097031e1a403c30857171076d75c4511668a34dc47d1cbe676ef86"
+        "sha256": "13c0ea6be77e26854c173f42123883a6c5e2dc15c8304c1e9dcead0d97a3fcb6"
+      },
+      {
+        "name": "mac-0.8.1-preview.1-006-b78004582d59.bin",
+        "size": 5760000,
+        "sha256": "b78004582d59a39f3a25e1ba97cf0c6a0f91cc59c9999e9b8a67e7e4de935026"
+      },
+      {
+        "name": "mac-0.8.1-preview.1-007-775aa5e4a706.bin",
+        "size": 5760000,
+        "sha256": "775aa5e4a706616fe6b7c5c3fd00b3b1e9aaad94e5bbb0f3c1fce928c4278d2b"
+      },
+      {
+        "name": "mac-0.8.1-preview.1-008-24ae5791c7d0.bin",
+        "size": 5760000,
+        "sha256": "24ae5791c7d03a2bcaba358002fc8791a94241767fafd1bf3be36909574fb2f1"
+      },
+      {
+        "name": "mac-0.8.1-preview.1-009-a8869cee4a56.bin",
+        "size": 4925021,
+        "sha256": "a8869cee4a5690b79f6bf7605e6715c6ee13e230c5cbd64a5ccace6dc38efe78"
       },
       {
         "name": "mac-006-cecdd0199f89.bin",
@@ -109,14 +129,14 @@
         "sha256": "453c45bf0b72fbf900a40752af22bb27e95dd309ebd35ce71bce7062c89c634a"
       },
       {
-        "name": "mac-021-0646d5973479.bin",
+        "name": "mac-0.8.1-preview.1-025-7a2fcf6c7e7b.bin",
         "size": 5760000,
-        "sha256": "0646d5973479f989d8cb61439a614733041a3c065bbfc3ad700bcf732724de93"
+        "sha256": "7a2fcf6c7e7bfb84371c7a73855ffe531260008152721a3acaf68b0a510f6269"
       },
       {
-        "name": "mac-022-e3c41fe3407f.bin",
+        "name": "mac-0.8.1-preview.1-026-4207c3bac7d3.bin",
         "size": 5760000,
-        "sha256": "e3c41fe3407fd463b52fff03ff5f86c64c96624a50e00604d07bbcaeaa5ea08f"
+        "sha256": "4207c3bac7d33c56d83b38b3f06792f3637ceccb9fa588941e6c0eae5efcc5cb"
       },
       {
         "name": "mac-023-f9e9cf1f9d48.bin",
@@ -124,9 +144,9 @@
         "sha256": "f9e9cf1f9d48ab81ed542583a44b527e268a2114d99e1482f805ffaca312768d"
       },
       {
-        "name": "mac-024-2e61c3a5ad7a.bin",
+        "name": "mac-0.8.1-preview.1-028-7bb5f1db3327.bin",
         "size": 5760000,
-        "sha256": "2e61c3a5ad7a4a73b5527f8e47c67cc67bd2ed48b4173b04bce25a257159fe1a"
+        "sha256": "7bb5f1db3327707ec393f29de05628e3a8ca398e67026ac9c6988f22bc05d52b"
       },
       {
         "name": "mac-025-a687a4c5e927.bin",
@@ -134,16 +154,16 @@
         "sha256": "a687a4c5e927fc5695f0880d7c520407b5b9f098ac899561d336cc4ee96eddb2"
       },
       {
-        "name": "mac-026-8879ab97c8f2.bin",
-        "size": 2625876,
-        "sha256": "8879ab97c8f2bf76dbd2fe767f9f34f855cd6208128dadeb67625ac5374740e4"
+        "name": "mac-0.8.1-preview.1-030-992ef1bb9375.bin",
+        "size": 2627104,
+        "sha256": "992ef1bb9375e2db2859c29df8a3a8eb258605289b1cd58e26766a618eba2b1b"
       }
     ],
-    "sha256": "6ce89e49b846b90153e8e12b554a08f92e70cf7240124e499ff0a023205ec030"
+    "sha256": "c3f97930cd2dddfd6fb46faf766cd1d33801d23ebe4c787b9e71d64692fc6b99"
   },
   "win": {
-    "name": "EventStage-0.8.0-preview.2-Windows-x64.zip",
-    "size": 194517847,
+    "name": "EventStage-0.8.1-preview.1-Windows-x64.zip",
+    "size": 216723594,
     "parts": [
       {
         "name": "win-000-21830f1f8493.bin",
@@ -286,36 +306,56 @@
         "sha256": "e5db7b805184336b871b8d21bc3cd7014c629075ec689237100aa4d6411cef22"
       },
       {
-        "name": "win-028-35dddf6bc494.bin",
+        "name": "win-0.8.1-preview.1-028-1329301ad259.bin",
         "size": 5760000,
-        "sha256": "35dddf6bc49480ee0f2e7d1323d08a5432bb20982b8fc7ca648a385bf066432b"
+        "sha256": "1329301ad2597559783a9007a3476f636ef7a6cb9381301cb6b740ef9c9a3e80"
       },
       {
-        "name": "win-029-86ca5542323d.bin",
+        "name": "win-0.8.1-preview.1-029-55edfc56fcc5.bin",
         "size": 5760000,
-        "sha256": "86ca5542323dac80c000f9991a08044f693fc759b0ffac3506eee020164fa075"
+        "sha256": "55edfc56fcc54e76d15306bdb0b272b7528dd299c58b2b54f1bc2bd957049540"
       },
       {
-        "name": "win-030-73a7f808189e.bin",
+        "name": "win-0.8.1-preview.1-030-9548ca64de7a.bin",
         "size": 5760000,
-        "sha256": "73a7f808189eed18ae68af40a3e944cb816c97bfe40dcdc3af0ebfe995a6cab2"
+        "sha256": "9548ca64de7afb789da76ba71e5a214804d4f421a5d47884cbf9ab67ceca2296"
       },
       {
-        "name": "win-031-7db2892a43a7.bin",
+        "name": "win-0.8.1-preview.1-031-55ce4122758d.bin",
         "size": 5760000,
-        "sha256": "7db2892a43a7520d523d1140ec18a1d288eb0aad4060e1466e256cf1fe5b891d"
+        "sha256": "55ce4122758d1a26e4f589b5ee53fd8570b905bc33557bd8cefe9823a123941c"
       },
       {
-        "name": "win-032-9d9a0934365e.bin",
+        "name": "win-0.8.1-preview.1-032-d1989e148d10.bin",
         "size": 5760000,
-        "sha256": "9d9a0934365ea1b65bda97dafb7cb73f36569f4caadc1bcea7c69cf02813eae6"
+        "sha256": "d1989e148d106d2d533b3fd662d38b4ae79889a18683d6f11c11985a9e1fce34"
       },
       {
-        "name": "win-033-40a3128d63d4.bin",
-        "size": 4437847,
-        "sha256": "40a3128d63d428a9bc6481c3f4d50a43e411353d5ecb62006ac24cbf392dac26"
+        "name": "win-0.8.1-preview.1-033-79e1f61f9070.bin",
+        "size": 5760000,
+        "sha256": "79e1f61f907078522d4023d1badedf92c93751a7f6b8e80f2bd10a47699346e2"
+      },
+      {
+        "name": "win-0.8.1-preview.1-034-8f154db492be.bin",
+        "size": 5760000,
+        "sha256": "8f154db492be3c5ef3bddbd867d260e26fceff8d4c4ff608295dec93c8ab4cd0"
+      },
+      {
+        "name": "win-0.8.1-preview.1-035-13cdfb1bdf2f.bin",
+        "size": 5760000,
+        "sha256": "13cdfb1bdf2f7c1f6c279496284fcddced437722dcbbaa72a5eb73880eb8f746"
+      },
+      {
+        "name": "win-0.8.1-preview.1-036-4ece11ca1a24.bin",
+        "size": 5760000,
+        "sha256": "4ece11ca1a24b52ac82e0eed317df1ec010ef925b1de60d99912342d59185f00"
+      },
+      {
+        "name": "win-0.8.1-preview.1-037-95f60bd395ba.bin",
+        "size": 3603594,
+        "sha256": "95f60bd395ba71d168e066ddc3be130e0fccc94013906e0d38fe52934bb00161"
       }
     ],
-    "sha256": "f6bf7b84b47c1f4e3875735603656ea04e3fd6d185f5bf971f584b316cc459d9"
+    "sha256": "3ca89dc703124c8494e5ef1c945e69f0e0271eaa1830fcbdd9a1dd4db97ab086"
   }
 }

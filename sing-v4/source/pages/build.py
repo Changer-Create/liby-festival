@@ -12,11 +12,14 @@ web=live/'web'
 app=out/'console'
 modules=app/'live'
 downloads=app/'download'
+version=json.loads((src/'package.json').read_text(encoding='utf-8'))['version']
 for p in [app,downloads,modules/'assets',app/'art']:
     p.mkdir(parents=True,exist_ok=True)
 
 def read(file):return file.read_text()
-def write(file,content):file.write_text(content)
+def write(file,content):
+    # Keep each HTML entry and its scripts on the same release across Pages cache refreshes.
+    file.write_text(content.replace('{{buildVersion}}',version).replace('{{appVersion}}',version.split('-')[0]))
 def replace(s,old,new):
     if s.count(old)!=1:raise ValueError('无法合并源码 '+old[:65])
     return s.replace(old,new,1)
@@ -26,7 +29,11 @@ def part(s,first,last):
 def block(s,first,last,new):
     return replace(s,part(s,first,last),new+'\n')
 manifest=json.loads((here/'packages.json').read_text())
-shutil.copy2(here/'download.html',downloads/'index.html')
+for key,platform in [('mac','macOS-arm64'),('win','Windows-x64')]:
+    meta=manifest[key]
+    if meta['name']!=f'EventStage-{version}-{platform}.zip' or sum(p['size'] for p in meta['parts'])!=meta['size']:
+        raise ValueError(f'请先同步 {platform} 下载包和 packages.json')
+write(downloads/'index.html',read(here/'download.html'))
 write(downloads/'download.js',replace(read(here/'download.js'),'/* manifest */{}',json.dumps(manifest,separators=(',',':'))))
 shutil.copy2(src/'Guide.html',app/'guide.html')
 shutil.copy2(here/'publicLink.js',modules/'local.js')
@@ -66,7 +73,7 @@ function openJudgeAccess(){
   const button=document.createElement('button')
   button.textContent='打开 · '+s.judges[i]
   button.onclick=()=>{
-   const judge=window.open('./index.html#'+key,'_blank','popup,width=520,height=810')
+   const judge=window.open('./index.html?v={{buildVersion}}#'+key,'_blank','popup,width=520,height=810')
    if(!judge)alert('请允许控台打开本机评委窗口')
   }
   codes.append(button)
@@ -75,7 +82,9 @@ function openJudgeAccess(){
 """)
 score=score.replace('评委入口</button>','本机评委录入</button>')
 write(modules/'app.js',score)
-write(modules/'index.html',local_page(read(web/'index.html')).replace('歌王争霸赛 · 立白科技集团文化节','现场评分 · 活动运营控台'))
+score_page=local_page(read(web/'index.html')).replace('歌王争霸赛 · 立白科技集团文化节','现场评分 · 活动运营控台')
+score_page=replace(score_page,'href="style.css"','href="style.css?v={{buildVersion}}"')
+write(modules/'index.html',replace(score_page,'src="app.js"','src="app.js?v={{buildVersion}}"'))
 attendance=calls(local_page(read(web/'check.html')),'attendance')
 attendance=attendance.replace('src="/assets/','src="./assets/')
 attendance=attendance.replace('扫码入口','本机登记').replace('未开放扫码时','未开放签到时')
@@ -84,7 +93,7 @@ attendance=replace(attendance,'<label>局域网地址','<label hidden>局域网�
 attendance=replace(attendance,'<button id="rotate">更换二维码</button>','<button id="rotate" hidden>更换二维码</button><button id="registerLocal">登记签到</button>')
 attendance=replace(attendance,"$('admin').hidden=false;",r"""$('registerLocal').disabled=!s.open||!!s.sealedAt
  $('registerLocal').onclick=()=>{
-  if(!window.open('./check.html#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
+  if(!window.open('./check.html?v={{buildVersion}}#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
  }
  $('admin').hidden=false;""")
 write(modules/'check.html',attendance)
@@ -128,7 +137,7 @@ write(app/'index.html','''<!doctype html><html lang="zh-CN"><head><meta charset=
 <meta name="robots" content="noindex,nofollow"><title>活动运营控台 · 编排与放映</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'">
 <style>'''+sheet+'''</style></head><body>'''+body+'''
-<script src="type.js"></script><script src="host.js"></script><script src="console.js"></script></body></html>''')
+<script src="type.js"></script><script src="host.js?v={{buildVersion}}"></script><script src="console.js?v={{buildVersion}}"></script></body></html>''')
 script=re.sub(r'/\* Include ([a-z]+\.js) \*/',lambda match:read(editor/match[1]),read(editor/'editor.js'))
 script=replace(script,'original=document.documentElement.outerHTML,','')
 script=replace(script,"frame.querySelectorAll('img').forEach(el=>{if(el.hidden)el.remove()})","frame.querySelectorAll('img').forEach(el=>{if(el.hidden)el.remove();else if(el.hasAttribute('src'))el.src=el.src})")
