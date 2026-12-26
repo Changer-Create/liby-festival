@@ -1,18 +1,194 @@
 /* Shared editor, program output and slideshow UI */
 body{font-size:14px}
-body.practice #businessBar{background:#fff7e5;border-color:#f8d89f}
 body.practice h1:after{content:'彩排中';font-size:12px;background:#ffeaac;color:#824700;padding:4px 8px;border-radius:7px;margin-left:8px;vertical-align:middle}
 #practice{background:#edf3ff;color:#1752be}
 .practice #practice{background:#854700;color:white}
-#businessBar,.workspaces,.connections,.toolgroup{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-#businessBar{justify-content:space-between;padding:6px 2vw;background:#fff;border-bottom:1px solid #dde6f4}
-#businessBar button{font-size:13px;padding:7px 10px}
-.workspaces button{color:#133976}.workspaces span{color:#5a7093;font-variant-numeric:tabular-nums;font-weight:500}
-.workspaces i{display:block;width:8px;height:8px;border-radius:50%;background:#2061fa}
-.workspaces button[data-work="4"] i{background:#00a981}.workspaces button:last-child i{background:#f28b13}
-.workspaces button.active{background:#eaf2ff;box-shadow:inset 0 0 0 1px #b3d0ff}
-#lan{color:#1257d9;background:#edf4ff}#lan[aria-pressed=true]{color:#04785b;background:#e2f8f0}
-#cloudMode{color:#305797}#backupState{color:#637998;font-size:12px}
+header{gap:10px 16px;padding:12px 2vw}
+header>.group{gap:4px 10px;display:grid;grid-template-columns:auto 1fr;line-height:1.18}
+header .symbol{grid-row:1/3;margin:0}
+header h1{font-size:18px}
+header small{font-size:12px}
+header .tools{gap:5px}
+header button{font-size:14px}
+#fileTools{padding-left:10px;border-left:1px solid #dde6f4;margin-right:auto}
+#fileButton[aria-expanded=true],#flowMenuButton[aria-expanded=true]{background:#e9f1ff;color:#1354c0}
+#screenState{display:none}
+.inshow #screenState{display:block;margin:0 auto 0 0;flex:1 1 160px;overflow-wrap:anywhere}
+.inshow .editonly{display:none!important}
+#businessBar,.workspaces,#connectionTools{display:flex;align-items:center;gap:5px}
+#businessBar{margin-inline:auto;flex-wrap:wrap}
+#businessBar button{padding:9px 11px;gap:6px}
+#businessBar svg{flex:none}
+#businessBar small{font-size:12px;line-height:1.5;font-weight:500;color:#536a90;font-variant-numeric:tabular-nums}
+.workspaces button{--ink:#1557d7;--tint:#eaf2ff;color:#1f3b6c;background:#f3f6fc}
+.workspaces [data-work="2"]{--ink:#bb550e;--tint:#fff2df}
+.workspaces [data-work="4"]{--ink:#087859;--tint:#e2f7f0}
+.workspaces button svg{color:var(--ink)}
+#businessBar .workspaces button:is(:hover,.current,.running){background:var(--tint);color:var(--ink)}
+.workspaces button.current{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 38%,white)}
+#businessBar .running small{color:var(--ink);font-weight:650}
+.workspaces [aria-haspopup]:after{content:'';width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 1px 0 0}
+#connectionTools{position:relative;padding-left:10px;margin-left:5px}
+#connectionTools:before{content:'';position:absolute;left:0;width:1px;height:24px;background:#dbe4f2}
+#connectionTools:not(:has(button:not([hidden]))){display:none}
+#connectionTools button{color:#3d577e;padding-inline:7px}
+#connectionTools button[aria-pressed=true]{color:#046749;background:#e2f8f0}
+#liveState{font-size:12px;font-weight:600;color:#905109;margin-inline:5px}
+#backupState{color:#637998;font-size:12px}
+#fileOptions #sealEvent{color:#8f4c21}
+#fileOptions #sealEvent:hover{background:#fff3e9}
+body:not(.desktop) #practice{display:none}
+.startGroup{display:inline-flex;align-items:stretch}
+#start{border-radius:10px 0 0 10px}
+#showOptionsButton{border-radius:0 10px 10px 0;min-width:34px;border-left:1px solid #ffffff69}
+#showOptionsButton:after{margin-inline:2px;width:6px;height:6px}
+#showOptionsButton[aria-expanded=true]{background:#114dcb}
+#autoconfig.active{color:#1454cf;background:#edf3ff}
+#flowActions{margin-top:14px}
+#addMenuButton{flex:1;padding-inline:5px}
+#flowMenuButton{padding:9px;background:#f3f6fb;color:#375582}
+#flowMenuButton:hover{background:#e6eefc}
+#list{margin-bottom:0;align-content:start}
+body:not(.desktop) #fileOptions :is(hr,#importPlan,#userGuide),body:not(.desktop) #backupState{display:none}
+#sortHint{border-top:1px solid #e4ecf7;margin-top:12px;padding-top:12px;text-align:center}
+details>summary{cursor:pointer;font-size:14px;font-weight:600;color:#264779}
+summary:hover{color:#1359cc}
+#pageTiming{margin-top:16px;border-top:1px solid #e4ecf7;padding-top:15px}
+#timingSummary{float:right;font-weight:400}
+#artPosition,#position{padding:12px 14px}
+:is(#artPosition,#position) .bar{justify-content:flex-end}
+#layerSettings{margin-top:16px;padding-top:14px;border-top:1px solid #e4ecf7}
+#flow{min-width:0}
+#flowToggle{display:none}
+#workHint{margin-bottom:12px}
+#liveaside summary{font-size:14px}
+#device{width:auto;max-width:240px;text-overflow:ellipsis}
+@media(max-width:1740px){
+ body:not(.webEdition) header{gap:10px;padding-inline:16px}
+ body:not(.webEdition) #businessBar button{padding-inline:8px}
+ #device{max-width:190px;padding-inline:5px;font-size:13px}
+}
+@media(max-width:1450px){
+ body:not(.webEdition) header{gap:8px;padding-inline:12px}
+ body:not(.webEdition) header button{font-size:13px;padding-inline:8px}
+ body:not(.webEdition) #businessBar button{padding-inline:6px;gap:4px}
+ body:not(.webEdition) #connectionTools button{padding-inline:4px}
+ body:not(.webEdition) #fileTools{padding-left:4px;gap:2px}
+ #device{max-width:178px}
+}
+/* Leave room for the display selector even with long monitor names and live counters. */
+@media(min-width:1240px){
+ .desktop:not(.webEdition):not(.inshow) #businessBar{flex:1 1 0;justify-content:center;container:systems / inline-size}
+}
+@container systems (max-width:650px){
+ .workspaces:has(.running,[aria-haspopup]) button:not(.running) small{display:none}
+}
+@container systems (max-width:600px){
+ .workspaces:has(+ #connectionTools [aria-pressed=true]) button:not(.running) small{display:none}
+ .workspaces:has(.running) small{display:none}
+ .workspaces .running:before{content:'';height:6px;width:6px;background:var(--ink);border-radius:50%}
+ .workspaces .running svg{display:none}
+}
+@container systems (max-width:470px){
+ #connectionTools button svg{display:none}
+}
+@container systems (max-width:430px){
+ .workspaces button small{display:none}
+}
+@media(max-width:1239px){
+ .desktop:not(.webEdition):not(.inshow) #businessBar{flex-basis:100%;order:3;justify-content:center}
+}
+@media(max-width:1200px){
+ header{padding-inline:14px;gap:8px}
+ #businessBar button:not(.running) small{display:none}
+ #businessBar button{padding-inline:8px}
+ #connectionTools button[aria-pressed=false] svg{display:none}
+}
+@media(max-width:1150px){
+ header{padding:9px 14px;gap:8px}
+ header button,#businessBar button{padding-inline:8px;font-size:13px}
+ #fileTools{padding-left:4px}
+}
+@media(max-width:1100px){
+ .desktop:not(.webEdition) #businessBar{flex-basis:100%;order:3;justify-content:center}
+}
+@media(max-width:969px){
+ .desktop:not(.webEdition) header>.group{display:block}
+ .desktop:not(.webEdition) header .symbol,.desktop:not(.webEdition) #save svg{display:none}
+ .desktop:not(.webEdition) header h1{font-size:16px}
+ .desktop.practice:not(.webEdition) header h1:after{display:table;margin:2px 0 0;padding:2px 6px}
+ .desktop.practice:not(.webEdition) header>.group small{display:none}
+ #businessBar{flex-basis:100%;order:3}
+ #businessBar{margin:0;justify-content:center}
+ #fileTools{margin-left:auto;margin-right:0}
+ #edittools,#showtools{margin-left:auto}
+ #flow{align-self:stretch}
+ .inshow #screenState{flex:1 1 50%;text-align:right}
+}
+@media(max-width:760px){
+ header{gap:8px;padding:10px 12px}
+ header .symbol{width:32px;height:32px;border-radius:9px}
+ header h1{font-size:16px}
+ header small{font-size:11px}
+ header>.group{column-gap:7px}
+ header .tools{gap:3px}
+ #fileTools{border-left:0;padding:0;gap:1px}
+ #fileTools>button,#businessBar button,#edittools button,#showtools button{font-size:13px;padding:8px}
+ #fileTools #save svg{display:none}
+ #fileTools{position:relative;padding-bottom:12px}
+ #fileTools #backupState{position:absolute;right:8px;bottom:-2px;font-size:11px}
+ #businessBar{gap:4px;justify-content:space-between}
+ .workspaces{flex:1;gap:5px}
+ #businessBar button{gap:4px;font-size:14px}
+ .workspaces button{flex:1}
+ #connectionTools{margin-left:3px;padding-left:6px}
+ #connectionTools button{padding-inline:4px}
+ #edittools{flex:1;justify-content:space-between}
+ #showtools{flex-wrap:nowrap}
+ .inshow #showtools{flex:1}
+ .inshow #screenState{font-size:12px}
+ .inshow #businessBar{order:3}
+ .inshow #showtools{flex-basis:100%;justify-content:space-between}
+ .inshow #showtools button{flex:1;padding-inline:5px}
+ .inshow #showtools{order:2}
+ #list{max-height:280px}
+ body:not(.inshow) #flow{order:-2;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;padding:6px}
+ body:not(.inshow) #flow>.bar{display:none}
+ #flowToggle{display:flex;justify-content:space-between;min-width:0;gap:3px;font-size:13px;padding-inline:7px}
+ #flowToggle span{overflow:hidden;text-overflow:ellipsis}
+ #flowToggle:after{flex:none}
+ #flowToggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:4px}
+ #flowActions{grid-area:1/2;gap:4px;margin-top:0}
+ #flowActions button{font-size:13px}
+ #flowActions>button{padding:8px}
+ #flowActions>button svg{width:15px}
+ #flow>.field,body:not(.inshow) #flow #list{margin:6px;grid-column:1/-1}
+ body:not(.inshow) #flowToggle[aria-expanded=false]~:is(.field,#list){display:none}
+ #flow .field{margin-top:10px}
+ #sortHint{display:none}
+}
+@media(min-width:970px){
+ .pane hr{margin:14px 0}
+ #peopleEditor .member{padding:9px 10px;margin-top:10px}
+ #peopleEditor .member .field{margin-top:5px}
+ #pageTiming{margin-top:12px;padding-top:12px}
+ .pane{padding:14px 17px}
+}
+@media(max-width:560px){
+ #edittools{flex-basis:100%}
+ #businessBar{flex-wrap:nowrap}
+ #businessBar .workspaces small{display:none}
+ #businessBar .running:before{content:'';height:6px;width:6px;background:var(--ink);border-radius:50%}
+ #businessBar .running svg{display:none}
+}
+@media(max-width:355px){
+ header>.group{display:block}
+ header .symbol{display:none}
+ #businessBar button,#edittools button{font-size:13px;padding:8px 5px}
+ #businessBar svg{width:16px;height:16px}
+ #businessBar .workspaces [aria-haspopup] svg{display:none}
+}
+
 #displayHint{padding:4px 10px;font-size:12px}
 #offlineMode{background:#e9f2ff;color:#345d99;padding:5px 3vw;text-align:center;font-size:12px}
 .desktop #offlineMode{display:none}
@@ -30,7 +206,7 @@ body.practice h1:after{content:'彩排中';font-size:12px;background:#ffeaac;col
 #artList{max-height:132px}
 #artList .layerIcon{flex:0 0 38px;background:#e5edfc;color:#1659d6;font-size:18px;border-radius:6px}
 #artList small{font-size:11px}
-#replaceArt,#setSolid{margin-top:10px;width:100%}
+#setSolid{margin-top:10px;width:100%}
 .art.textBox{line-height:1.3;padding:0;min-height:.5cqh}
 .art .textbox{display:block;overflow-wrap:anywhere;word-break:normal;white-space:pre-wrap;letter-spacing:.01em;font-style:normal;line-height:1.3;outline:0;min-height:1.3em;font-synthesis-style:none}
 .art .textbox[contenteditable]{user-select:text;cursor:text;touch-action:auto}
@@ -59,30 +235,28 @@ iframe.channel{pointer-events:none;position:absolute;inset:0;width:100%;height:1
 .inshow #notice{font-size:14px}
 @media(min-width:1121px){
  main{margin-top:14px}
- body.desktop .detail{max-height:calc(100dvh - 175px)}
- body.desktop #list{max-height:calc(100dvh - 560px);min-height:150px}
- body.desktop.inshow #list{max-height:calc(100dvh - 220px)}
- .topline{margin-bottom:8px}
+ body.desktop .detail{max-height:calc(100dvh - 123px)}
+ body.desktop #list{max-height:max(150px,calc(100dvh - 359px))}
+ body.desktop.inshow #list{max-height:calc(100dvh - 170px)}
  .panel{padding:14px}
  .stage-area{top:8px}
- #slidesHint{font-size:11px}
 }
 @media(min-width:970px) and (max-width:1120px){
  main:not(.off){grid-template-columns:180px minmax(0,1fr) 270px}
  .detail{grid-column:auto;max-height:calc(100dvh - 165px);overflow-y:auto}
  .inshow #liveaside{grid-column:auto;display:block}
- .toolgroup{gap:0}
  .panel{padding:10px}.panel.detail{padding:0}
  .pane{padding:13px}
  .sliders{grid-template-columns:1fr;gap:12px}
 }
-@media(max-width:760px){#businessBar{padding:6px}#businessBar button{padding:7px;font-size:12px}.toolgroup{gap:0}.topline select{max-width:70%}#autoDialog .bar:last-child button{padding:9px}.connections{gap:2px}.connections span{margin-right:4px}#notice{width:max-content}}
+@media(max-width:760px){#autoDialog .bar:last-child button{padding:9px}#notice{width:max-content}}
 
 #groupBox{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;align-items:flex-end}
 #groupBox label{flex:1;min-width:110px;margin:0}#groupBox select{width:100%;min-width:0}
 #groupBox button{font-size:13px;padding-inline:9px;min-height:42px}
 #allGroups{font-weight:600;color:#38527d;background:#f1f5fb}
-#manageChoices h3{margin-top:18px}
-#manageChoices button{width:100%;margin-top:6px;justify-content:space-between;text-align:left;overflow-wrap:anywhere}
-#manageChoices small{font-size:12px;font-weight:500}
+#manageChoices:not(:empty){margin-top:12px}
+#manageChoices button[aria-current]{box-shadow:inset 0 0 0 1px #6e9dfa}
+#manageChoices button{width:100%;margin-top:6px;justify-content:space-between;text-align:left;overflow-wrap:anywhere;white-space:normal;gap:12px}
+#manageChoices small{flex:none;font-size:12px;font-weight:500}
 #submitGroup{margin-top:8px}

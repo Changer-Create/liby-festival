@@ -1,43 +1,101 @@
 
 <header><div class="group"><div class="symbol"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M8 21h8M12 17v4M7 12V8m5 4V6m5 6v-2"/></svg></div><h1>活动运营控台</h1><small>编排与放映</small></div>
-<div class="tools" id="edittools"><button id="new" data-ico="plus">新建活动</button><button id="save" data-ico="download">保存副本</button><button id="current" class="soft">从当前页放映</button><button id="start" class="blue" data-ico="screen">从头放映</button></div>
+<div class="tools editonly" id="fileTools">
+ <button id="fileButton" class="disclosure" aria-expanded="false" aria-controls="fileOptions">活动文件</button>
+ <div id="fileOptions" class="controlMenu" role="group" aria-label="活动文件与帮助" hidden>
+  <button id="new" data-ico="plus">新建活动</button>
+  <button id="importPlan" data-ico="upload">打开活动</button>
+  <hr>
+  <button id="userGuide">使用说明</button>
+  <hr id="archiveDivider" hidden>
+  <button id="sealEvent" hidden>封存本场记录</button>
+ </div>
+ <button id="save" data-ico="download">保存副本</button>
+ <span id="backupState">本机保存</span>
+</div>
+<p id="screenState" role="status"></p>
+<div id="businessBar" hidden>
+ <div class="workspaces" role="group" aria-label="现场系统">
+  <button data-work="1" data-ico="score" title="评分管理"><span>评分</span><small id="scored"></small></button>
+  <button data-work="2" data-ico="draw" title="抽奖管理"><span>抽奖</span><small id="drawn"></small></button>
+  <button data-work="4" data-ico="checkin" title="签到管理"><span>签到</span><small id="checked"></small></button>
+ </div>
+ <div id="connectionTools" role="group" aria-label="现场连接">
+  <button id="lan" data-ico="phone" aria-pressed="false" hidden><span>手机连接</span></button>
+  <button id="cloudMode" data-ico="cloud" aria-pressed="false" hidden><span>V4 云端</span></button>
+ </div>
+ <span id="liveState" role="status" hidden>已封存 · 只读</span>
+</div>
+<div class="tools" id="edittools">
+ <button id="practice" title="使用独立记录试走流程，彩排修改不会合并到正式场次">独立彩排</button>
+ <div class="startGroup">
+  <button id="start" class="blue" data-ico="screen">从头放映</button>
+  <button id="showOptionsButton" class="blue disclosure" aria-expanded="false" aria-controls="showOptions" aria-label="放映选项" title="从当前页放映、自动演示"></button>
+ </div>
+ <div id="showOptions" class="controlMenu" role="group" aria-label="放映选项" hidden>
+  <button id="current" data-ico="screen">从当前页放映</button>
+  <button id="autoconfig" data-ico="play" aria-haspopup="dialog">自动演示<small>间隔、范围与循环</small></button>
+ </div>
+</div>
 <div class="tools" id="showtools"><button id="finish">结束放映</button><button id="full" class="soft" data-ico="screen">本机全屏</button><button id="external" class="blue" data-ico="screen">打开公屏</button></div></header>
 <div id="offlineMode" class="editonly">网页编排版 · 评分与抽奖为静态示意。正式评分、签到和抽奖请使用桌面版。</div>
-<div id="businessBar" hidden>
-<div class="workspaces"><button id="allGroups" title="包括暂未添加到流程中的项目">现场管理</button><button data-work="1"><i></i>评分管理 <span id="scored"></span></button>
-<button data-work="4"><i></i>签到管理 <span id="checked"></span></button>
-<button data-work="2"><i></i>抽奖管理 <span id="drawn"></span></button></div>
-<div class="connections"><span id="backupState">本机保存</span><button id="userGuide">说明书</button><button id="practice" class="editonly">独立彩排</button><button id="cloudMode" class="editonly">连接原 V4 云端</button><button id="lan">开启手机连接</button></div>
-</div>
 <main>
-<section class="panel"><h2>活动流程</h2><label class="field editonly">活动名称<input id="event" maxlength="32"></label><hr><div class="bar"><h3>环节列表</h3><small id="sum"></small></div><div id="list"></div>
-<div class="group manage"><button id="up" aria-label="上移" title="上移" data-ico="up"></button><button id="down" aria-label="下移" title="下移" data-ico="down"></button><button id="copy" title="复制" aria-label="复制" data-ico="copy"></button><button id="del" class="del" title="移除" aria-label="移除" data-ico="del"></button></div>
-<hr class="flowhr"><h3 class="editonly">在当前环节后添加</h3><div class="add"><button data-add="0" data-ico="plus" class="soft">画面</button><button data-add="3" data-ico="plus" class="soft" title="添加节目，可单独展示节目和参与人员">节目</button><button data-add="1" data-ico="plus" class="soft">评分</button><button data-add="2" data-ico="plus" class="soft">抽奖</button><button data-add="4" data-ico="plus" class="soft" id="addCheck" hidden>签到</button><button id="blank" data-ico="plus" class="soft">空白页</button>
-<button class="soft" data-ico="upload" id="batch">批量导入图片页</button></div><input type="file" id="pages" multiple accept="image/png,image/webp,image/jpeg" hidden>
-<p class="editonly" id="slidesHint">PPT 导出为图片后可多选导入，按文件名中的数字排序。</p></section>
+<section class="panel" id="flow">
+ <div class="bar"><h2>活动流程</h2><small id="sum"></small></div>
+ <button id="flowToggle" class="editonly disclosure" aria-expanded="false" aria-controls="list event"><span></span></button>
+ <label class="field editonly">活动名称<input id="event" maxlength="32"></label>
+ <div class="group editonly" id="flowActions">
+  <button id="addMenuButton" class="soft disclosure" data-ico="plus" aria-controls="addOptions" aria-expanded="false">添加环节</button>
+  <div id="addOptions" class="controlMenu" role="group" aria-labelledby="addAfter" hidden>
+   <h3 id="addAfter">在当前环节后添加</h3>
+   <button data-add="0">画面<small>欢迎、过场或合影</small></button>
+   <button data-add="3">节目<small>节目名和参与人员</small></button>
+   <button id="blank">空白页<small>从空白画布开始</small></button>
+   <button id="batch">批量导入图片页<small>每张图片一页</small></button>
+   <hr><h3>现场互动</h3>
+   <button data-add="4" id="addCheck" hidden>签到<small>名单与到场人数</small></button>
+   <button data-add="1">评分<small>评委打分与成绩揭晓</small></button>
+   <button data-add="2">抽奖<small>奖池与中奖结果</small></button>
+  </div>
+  <input type="file" id="pages" multiple accept="image/png,image/webp,image/jpeg" hidden>
+  <button id="flowMenuButton" aria-expanded="false" aria-controls="flowOptions" aria-label="当前环节操作" title="移动、复制或移除当前环节"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button>
+  <div id="flowOptions" class="controlMenu" role="group" aria-labelledby="flowTarget" hidden>
+   <h3 id="flowTarget">当前环节</h3>
+   <button id="up" data-ico="up">上移</button><button id="down" data-ico="down">下移</button>
+   <button id="copy" data-ico="copy">复制环节</button><hr><button id="del" class="del" data-ico="del">移除环节</button>
+  </div>
+ </div>
+ <div id="list"></div>
+ <p class="fine editonly" id="sortHint">拖动环节可调整顺序</p>
+</section>
 <div class="stage-area">
 <div id="playline" aria-live="polite"><h2 id="playing"></h2><span id="count"></span></div>
-<div class="bar topline"><div class="headingTools"><h2>画面编排</h2>
-<button id="undo" title="撤销 · ⌘ / Ctrl + Z" aria-label="撤销"><svg viewBox="0 0 24 24"><path d="M10 5 4 11l6 6M4 11h11q6 0 6 8"/></svg></button>
-<button id="redo" title="重做 · ⌘ / Ctrl + Shift + Z" aria-label="重做"><svg viewBox="0 0 24 24"><path d="m14 5 6 6-6 6m6-6H9q-6 0-6 8"/></svg></button></div><select id="size" aria-label="大屏尺寸"><option value="1920x1080">1920 × 1080　标准屏</option><option value="3840x2160">3840 × 2160　4K</option><option value="1920x896">1920 × 896　开幕式宽屏</option><option value="1561x744">1561 × 744　歌王宽屏</option><option value="custom">自定义宽高</option></select></div>
-<div class="group" id="custom" hidden><input aria-label="宽度" type="number" id="w">×<input aria-label="高度" type="number" id="h"><button id="applySize" class="soft">应用</button></div>
 <div class="editonly" id="insertBar" role="group" aria-label="画布编辑">
  <div class="ribbonTop">
+  <div class="headingTools">
+<button id="undo" title="撤销 · ⌘ / Ctrl + Z" aria-label="撤销"><svg viewBox="0 0 24 24"><path d="M10 5 4 11l6 6M4 11h11q6 0 6 8"/></svg></button>
+<button id="redo" title="重做 · ⌘ / Ctrl + Shift + Z" aria-label="重做"><svg viewBox="0 0 24 24"><path d="m14 5 6 6-6 6m6-6H9q-6 0-6 8"/></svg></button></div>
   <div class="insertTools" role="group" aria-label="插入对象">
    <button id="insertImage" title="插入图片，可多选或直接拖到画布"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="4.5" width="27" height="23" rx="3.5" fill="#e5f1ff" stroke="#2068dd"/><circle cx="10.5" cy="11.5" r="3" fill="#ffb531" stroke="none"/><path d="m3.5 22 7-6 5.5 5.5 6.5-9 6 7V24a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 24Z" fill="#377bf6" stroke="none"/><path d="m3.5 22 7-6 11 10.5H6A2.5 2.5 0 0 1 3.5 24Z" fill="#14b8aa" stroke="none"/></svg>插入图片</button>
    <button id="insertText" title="插入文本框，直接输入文字"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="5" width="24" height="22" rx="1" stroke="#73a4f8" fill="#f1f7ff" stroke-dasharray="3 3"/><path d="M10 13v-2h12v2m-6-2v11m-3 0h6" stroke="#1458cc" stroke-width="2.5"/><path d="M2 3h4v4H2zm24 0h4v4h-4zM2 25h4v4H2zm24 0h4v4h-4z" stroke="none" fill="#4282ed"/></svg>文本框</button>
    <button id="insertShape" class="dropTool" aria-haspopup="true" aria-expanded="false" aria-controls="canvasMenu" title="选择要插入的形状"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="3" width="18" height="18" rx="3" fill="#8ebdff" stroke="#276ee7"/><circle cx="21.5" cy="20.5" r="9" fill="#7866ef" stroke="#fff" stroke-width="1.5"/><path d="m3 28 7-12 7 12Z" fill="#1bbbaa" stroke="white" stroke-width="1.5"/></svg><span>形状</span></button>
   </div>
-  <div class="layoutTools" role="group" aria-label="排列对象">
-   <button id="arrangeMenu" class="dropTool" aria-haspopup="true" aria-expanded="false" aria-controls="canvasMenu" title="层级、组合和锁定"><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Z" fill="#dbe9ff" stroke="#2364d9"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg><span>排列</span></button>
-   <button id="alignMenu" class="dropTool" aria-haspopup="true" aria-expanded="false" aria-controls="canvasMenu" title="对齐和平均分布"><svg viewBox="0 0 24 24"><path d="M4 2v20"/><rect x="7.5" y="5" width="13" height="5" rx="1" fill="#cbdfff" stroke="#3571db"/><rect x="7.5" y="14" width="8" height="5" rx="1" fill="#cbdfff" stroke="#3571db"/></svg><span>对齐</span></button>
-  </div>
-  <div class="objectTools" role="group" aria-label="对象操作">
-   <button id="quickCopy" data-ico="copy" title="复制所选对象 · ⌘ / Ctrl + D" aria-label="复制所选对象"><span>复制</span></button>
-   <button id="quickDelete" data-ico="del" title="删除所选对象 · Delete" aria-label="删除所选对象"><span>删除</span></button>
-  </div>
-  <button id="autoconfig" data-ico="play" title="设置放映间隔、起止页和循环">自动演示</button>
+  <select id="size" aria-label="大屏尺寸"><option value="1920x1080">1920 × 1080　标准屏</option><option value="3840x2160">3840 × 2160　4K</option><option value="1920x896">1920 × 896　开幕式宽屏</option><option value="1561x744">1561 × 744　歌王宽屏</option><option value="custom">自定义宽高</option></select>
  </div>
+ <div class="group" id="custom" hidden><input aria-label="宽度" type="number" id="w">×<input aria-label="高度" type="number" id="h"><button id="applySize" class="soft">应用</button></div>
+</div>
+<div id="wrap"><div id="canvasFrame"><div id="stage"><img id="bg" alt="" src="{{art1.webp}}">
+<div class="logos"><img src="{{art2.webp}}" alt="立白科技集团"><i></i><img src="{{art3.webp}}" alt="立白文化"></div>
+<div id="banner" data-layer="0"><img class="mark" src="{{art4.webp}}" alt="第一届立白科技集团文化节，麒麟争锋，五Li全开"><div id="customTitle"></div></div>
+<div class="heading" data-layer="1"><div id="badge" hidden></div><i class="burst"></i><div id="theme"></div><i class="burst"></i></div>
+<div class="summary" data-layer="2"><img id="photo" alt="" src="{{art5.webp}}"><span id="prize"></span><div id="credits" hidden></div></div>
+<div id="board"></div><div id="scores"></div></div>
+<div class="editonly" id="editOverlay" aria-hidden="true">
+ <div id="canvasGrid" hidden></div><div id="outlines"></div><div id="selectionBox" hidden></div>
+ <div id="marquee" hidden></div><div class="guide" id="guideX" hidden></div><div class="guide" id="guideY" hidden></div>
+ <output id="dragReadout" hidden></output>
+</div></div></div>
+<div id="contextTools" class="editonly" hidden>
  <div id="formatBar" role="group" aria-label="所选对象格式">
   <strong id="formatKind"></strong>
   <div id="textFormat" class="formatSet" hidden>
@@ -64,27 +122,28 @@
    <button id="quickFlip" aria-pressed="false" title="水平翻转" aria-label="水平翻转"><svg viewBox="0 0 24 24"><path d="M12 2v3m0 3v3m0 3v3m0 3v2M8 5 2 19h6Zm8 0 6 14h-6Z"/></svg><span>翻转</span></button>
   </div>
   <div id="batchFormat" class="formatSet" hidden><button id="joinAssets">组合</button><button id="splitAssets">取消组合</button><button id="evenX">横向分布</button><button id="evenY">纵向分布</button></div>
-  <div id="pageFormat" class="formatSet" hidden><button id="quickBlank" data-ico="plus">空白页</button><button id="quickPageCopy" data-ico="copy">复制本页</button><button id="quickBackground">页面背景</button></div>
   <label id="alphaTool" hidden>不透明度<input id="quickAlpha" type="range" min="0" max="100"><output id="qAlphaNum"></output></label>
   <button id="quickLock" aria-label="锁定位置" aria-pressed="false" title="锁定位置" hidden><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg></button>
  </div>
 </div>
-<div id="wrap"><div id="canvasFrame"><div id="stage"><img id="bg" alt="" src="{{art1.webp}}">
-<div class="logos"><img src="{{art2.webp}}" alt="立白科技集团"><i></i><img src="{{art3.webp}}" alt="立白文化"></div>
-<div id="banner" data-layer="0"><img class="mark" src="{{art4.webp}}" alt="第一届立白科技集团文化节，麒麟争锋，五Li全开"><div id="customTitle"></div></div>
-<div class="heading" data-layer="1"><div id="badge" hidden></div><i class="burst"></i><div id="theme"></div><i class="burst"></i></div>
-<div class="summary" data-layer="2"><img id="photo" alt="" src="{{art5.webp}}"><span id="prize"></span><div id="credits" hidden></div></div>
-<div id="board"></div><div id="scores"></div></div>
-<div class="editonly" id="editOverlay" aria-hidden="true">
- <div id="canvasGrid" hidden></div><div id="outlines"></div><div id="selectionBox" hidden></div>
- <div id="marquee" hidden></div><div class="guide" id="guideX" hidden></div><div class="guide" id="guideY" hidden></div>
- <output id="dragReadout" hidden></output>
-</div></div></div>
 <div class="editonly" id="viewBar">
  <span id="objectInfo"></span>
+ <div id="selectionActions" hidden>
+  <div class="layoutTools" role="group" aria-label="排列对象">
+   <button id="arrangeMenu" class="dropTool" aria-haspopup="true" aria-expanded="false" aria-controls="canvasMenu" title="层级、组合和锁定"><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Z" fill="#dbe9ff" stroke="#2364d9"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg><span>排列</span></button>
+   <button id="alignMenu" class="dropTool" aria-haspopup="true" aria-expanded="false" aria-controls="canvasMenu" title="对齐和平均分布"><svg viewBox="0 0 24 24"><path d="M4 2v20"/><rect x="7.5" y="5" width="13" height="5" rx="1" fill="#cbdfff" stroke="#3571db"/><rect x="7.5" y="14" width="8" height="5" rx="1" fill="#cbdfff" stroke="#3571db"/></svg><span>对齐</span></button>
+  </div>
+  <div class="objectTools" role="group" aria-label="对象操作">
+   <button id="quickCopy" data-ico="copy" title="复制所选对象 · ⌘ / Ctrl + D" aria-label="复制所选对象"><span>复制</span></button>
+   <button id="quickDelete" data-ico="del" title="删除所选对象 · Delete" aria-label="删除所选对象"><span>删除</span></button>
+  </div>
+ </div>
+ <button id="viewMenuButton" class="disclosure" aria-controls="viewOptions" aria-expanded="false" aria-label="画布视图" title="网格、吸附与缩放">视图 <span id="viewScale">100%</span></button>
+ <div id="viewOptions" class="controlMenu" role="group" aria-label="画布视图" hidden>
  <button id="gridTool" aria-pressed="false" title="显示网格，仅编辑时可见"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>网格</button>
  <button id="snapTool" aria-pressed="true" title="吸附到画布和其他对象，按住 Alt 临时关闭">吸附</button>
  <div class="zoomTools"><button id="zoomLess" aria-label="缩小" title="缩小">−</button><button id="zoomValue" title="恢复适应窗口">100%</button><button id="zoomMore" aria-label="放大" title="放大">＋</button><button id="zoomFit" title="适应窗口" aria-label="适应窗口"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg></button></div>
+ </div>
 </div>
 <section class="panel" id="desk">
 <div class="tools"><div class="navkeys"><button class="soft" id="prev">‹　上一页</button><button class="blue" id="next">下一页　›</button><button id="black" aria-pressed="false">黑屏</button></div>
@@ -92,19 +151,19 @@
 <div id="autoTools" class="bar"><button id="pauseAuto" class="soft" data-ico="play">自动演示</button><span id="remaining" role="status"></span><button id="adjustAuto" class="mini">演示设置</button></div>
 <p class="fine">按翻页键顺播。点左侧列表只预览，确认后再切到公屏。翻页不会触发评分、开奖或公布。</p>
 </section>
-<section class="panel editonly" id="artPosition" hidden><div class="bar"><h2>图层位置</h2><button class="mini" id="centerArt">居中</button></div>
+<details class="panel editonly" id="artPosition" hidden><summary>微调图层位置</summary><div class="bar"><button class="mini" id="centerArt">居中</button></div>
 <div class="sliders"><label>水平<input id="artx" type="range" step=".1"><output id="artOx"></output></label><label>垂直<input id="arty" type="range" step=".1"><output id="artOy"></output></label></div>
-<p class="fine">拖动控制点缩放，拖顶部圆点旋转。按住 Shift 加选，按住 Alt 暂停吸附。</p></section>
-<section class="panel" id="position"><div class="bar"><h2>标题位置</h2><button class="mini" id="reset">恢复所选标题</button></div>
+<p class="fine">拖动控制点缩放，拖顶部圆点旋转。按住 Shift 加选，按住 Alt 暂停吸附。</p></details>
+<details class="panel editonly" id="position" hidden><summary>微调标题位置</summary><div class="bar"><button class="mini" id="reset">恢复所选标题</button></div>
 <div class="sw" id="layer"><button>活动标题</button><button>环节主标题</button><button>副标题</button></div>
 <div class="sliders"><label>水平<input aria-label="水平" id="x" type="range" step=".1"><output id="ox"></output></label><label>垂直<input aria-label="垂直" id="y" type="range" step=".1"><output id="oy"></output></label></div>
-<p class="fine" id="help"></p></section>
+<p class="fine" id="help"></p></details>
 <p class="muted tip">直接拖动画面中的标题，或用方向键微调。F5 从头全屏放映，Shift + F5 从当前页放映。示例画面不执行计分或开奖。</p></div>
 <section class="panel" id="liveaside">
 <div><h2 id="peekLabel">下一页</h2><div id="preview"></div><p id="queued"></p><button id="take" class="blue">切到所选页</button></div>
 <hr><div><h3>当前页备注 · 仅控台</h3><p id="notes" class="noteText"></p>
-<hr><h3>放映快捷键</h3><div id="helpkeys"><span>下一页<b>→ / PgDn / 空格</b></span><span>上一页<b>← / PgUp</b></span><span>首尾页<b>Home / End</b></span><span>跳转<b>数字 + 回车</b></span><span>自动演示 / 暂停<b>P</b></span><span>黑屏或恢复<b>B</b></span><span>退出全屏<b>Esc</b></span></div>
-<p id="screenState"></p></div></section>
+<hr><details><summary>放映快捷键</summary><div id="helpkeys"><span>下一页<b>→ / PgDn / 空格</b></span><span>上一页<b>← / PgUp</b></span><span>首尾页<b>Home / End</b></span><span>跳转<b>数字 + 回车</b></span><span>自动演示 / 暂停<b>P</b></span><span>黑屏或恢复<b>B</b></span><span>退出全屏<b>Esc</b></span></div>
+</details></div></section>
 <section class="panel detail">
 <nav id="tabs" aria-label="环节设置"><button>内容</button><button>文字</button><button>图层</button><button>背景</button></nav>
 <div class="pane">
@@ -118,10 +177,11 @@
 <hr><h2>参与人员</h2>
 <div id="peopleEditor"></div><button class="soft" id="appendPerson" data-ico="plus">添加人员</button>
 </div>
-<hr><h2>放映设置</h2>
+<hr><label class="field">备注 · 仅控台可见<textarea id="note" rows="2" placeholder="主持提示、音乐或灯光口令"></textarea></label>
+<details id="pageTiming"><summary>本页放映设置 <small id="timingSummary"></small></summary>
 <label class="field">本页自动停留（秒）<input id="duration" type="number" min="1" max="3600" placeholder="使用全场间隔"></label>
 <div class="group"><label><input id="hold" type="checkbox">到本页暂停，等待手动切换</label></div>
-<label class="field">备注 · 仅控台可见<textarea id="note" rows="2" placeholder="主持提示、音乐或灯光口令"></textarea></label><div class="group"><label><input id="skip" type="checkbox">顺播时跳过本页</label></div>
+<div class="group"><label><input id="skip" type="checkbox">顺播时跳过本页</label></div></details>
 </div>
 <div class="pane" hidden>
 <h2>文字样式</h2><div id="targets"></div>
@@ -134,16 +194,13 @@
 <p class="fine">仅修改本页所选文字。过长的文字会自动缩小以适应画面。</p>
 </div>
 <div class="pane" hidden>
-<div class="bar"><h2>本页图层</h2><button id="newLabel" class="mini" data-ico="plus">文本框</button></div>
-<button id="uploadArt" class="browse" data-ico="upload">插入图片</button>
+<h2>本页图层</h2>
 <input id="artFiles" type="file" multiple accept="image/png,image/jpeg,image/webp" hidden>
-<p class="fine">在画布空白处拖动框选，按住 Shift 可多选。双击文本框直接编辑。</p>
+<p class="fine">在画布上方插入对象。按住 Shift 可多选，拖动空白处可框选。</p>
 <div id="artList"></div>
 <div id="multiProps" hidden><hr><h2 id="multiTitle">已选多个对象</h2>
-<div class="pair"><button class="soft" id="groupLayers">组合</button><button class="soft" id="ungroupLayers">取消组合</button></div>
-<div class="pair"><button class="soft" id="copyLayers">复制所选</button><button class="del" id="deleteLayers">删除所选</button></div>
-<p class="fine">拖动任一选中对象一起移动。使用画布上方的「对齐」设置对齐方式和间距。</p></div>
-<div id="artProps" hidden><hr><div class="bar"><h2 id="propName">图层设置</h2><div class="toolgroup"><button id="copyArt" class="mini">复制</button><button id="hideArt" class="mini">隐藏</button><button class="del mini" id="deleteArt">删除</button></div></div>
+<p class="fine">拖动任一选中对象一起移动。使用画布下方的「对齐」设置对齐方式和间距。</p></div>
+<div id="artProps" hidden><hr><div class="bar"><h2 id="propName">图层设置</h2><button id="hideArt" class="mini">隐藏</button></div>
 <div id="textControls" hidden>
 <textarea id="freeText" rows="3" maxlength="1500" aria-label="文本框内容" placeholder="输入文字，回车换行"></textarea>
 <label class="field">字体<select id="freeFamily"></select></label>
@@ -157,14 +214,14 @@
 </div>
 <label class="field" id="fillField">填充色<input type="color" id="freeFill"></label>
 <div id="imageControls"><label class="field">裁剪比例<select id="cropMode"></select></label><div id="cropPosition" hidden><label class="field">水平取景<input type="range" id="cropX" min="0" max="100"></label><label class="field">垂直取景<input type="range" id="cropY" min="0" max="100"></label></div></div>
-<button id="replaceArt" class="soft">更换图片</button><input type="file" hidden id="replacement" accept="image/png,image/jpeg,image/webp">
+<input type="file" hidden id="replacement" accept="image/png,image/jpeg,image/webp">
+<details id="layerSettings"><summary>位置、旋转与透明度</summary>
 <div class="group"><label><input type="checkbox" id="lockArt">锁定位置</label><label><input type="checkbox" id="behind">置于标题下方</label></div>
 <label class="field">宽度 <output id="artValue"></output><input id="artSize" type="range" min="1" max="100" step=".1"></label>
 <div class="pair angleRow"><label class="field">旋转角度<input type="number" min="-360" max="360" step=".1" id="artAngle"></label><button class="soft" id="rotateRight">右转 90°</button></div>
 <label class="field">不透明度 <output id="alphaValue"></output><input id="artAlpha" type="range" min="0" max="100"></label>
 
-<div class="group"><button class="soft" id="raiseArt" data-ico="up">上移一层</button><button class="soft" id="lowerArt" data-ico="down">下移一层</button></div>
-<p class="fine">各尺寸分别记忆位置和宽度。</p></div></div>
+<p class="fine">各尺寸分别记忆位置和宽度。</p></details></div></div>
 <div class="pane" hidden>
 <h2>活动标识</h2>
 <label class="field">活动标题<select id="heading"><option value="brand">文化节主题字（图片）</option><option value="text">使用活动名称</option><option value="none">隐藏</option></select></label>
@@ -178,9 +235,10 @@
 </div></section>
 
 </main><div id="canvasMenu" role="group" hidden></div><div id="notice" role="status" hidden></div>
-<dialog id="groupDialog"><form id="groupForm">
+<dialog id="groupDialog" aria-labelledby="projectTitle"><form id="groupForm">
 <div class="bar"><h2 id="projectTitle">现场管理</h2><button id="closeGroup" type="button" aria-label="关闭" data-ico="close"></button></div>
-<div id="manageChoices"></div><div id="groupCreate" hidden>
+<div id="manageChoices"></div>
+<div id="groupCreate" hidden>
 <p class="fine" id="groupTip"></p><label class="field">名称<input id="newGroupName" maxlength="24" autocomplete="off" required></label>
 <button id="submitGroup" class="blue">创建并关联本页</button></div>
 </form></dialog>

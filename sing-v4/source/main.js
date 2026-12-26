@@ -3,14 +3,17 @@ const {app,BrowserWindow,Menu,dialog,screen,ipcMain,powerSaveBlocker}=require('e
 const path=require('node:path'),fs=require('node:fs/promises')
 const isMac=process.platform==='darwin'
 const editorPreview=require('./package.json').editorPreview===true
+const test=process.argv.includes('--stage-self-test')
 app.setName(editorPreview?'活动运营控台-编辑预览':'活动运营控台')
-if(editorPreview){
- const dir=path.join(app.getPath('appData'),'活动运营控台-编辑预览')
+if(editorPreview||test){
+ // The packaged UI test creates activities. Keep them away from the operator's last event.
+ const dir=test
+  ? app.commandLine.getSwitchValue('user-data-dir')||require('node:fs').mkdtempSync(path.join(app.getPath('temp'),'event-stage-test-'))
+  : path.join(app.getPath('appData'),'活动运营控台-编辑预览')
  require('node:fs').mkdirSync(dir,{recursive:true})
  app.setPath('userData',dir)
  app.setPath('sessionData',dir)
 }
-const test=process.argv.includes('--stage-self-test')
 let flushing=false,ops,desk,stage,ready=false,pending=null,outputId=null,blocker,closing=false,autoClosing=false
 function send(w,m){if(w&&!w.isDestroyed()&&!w.webContents.isCrashed())w.webContents.send('stage-update',m)}
 const info=message=>send(desk,{op:'notice',message})

@@ -1,6 +1,11 @@
 
 const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s)),clone=structuredClone,original=document.documentElement.outerHTML,defaultBG=$('bg').src
 const icons={ticket:'<path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4Z"/><path d="M15 5v2m0 4v2m0 4v2M6 12h5"/>',
+score:'<path d="M8 20V5h8v15M2 20h20M3 20V10h5m8 3h5v7"/><path d="M11 9l1-1v4"/>',
+draw:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13m0-13C5 8 5 3 8 3c2 0 4 3 4 5 0-2 2-5 4-5 3 0 3 5-4 5Z"/>',
+checkin:'<circle cx="9" cy="7" r="4"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 3 1m1 3 2.5 2.5L22 14"/>',
+phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/>',
+cloud:'<path d="M7 18a5 5 0 0 1-1-9.9A6.5 6.5 0 0 1 18.6 10a4.1 4.1 0 0 1-.6 8z"/>',
 history:'<path d="M3 11a9 9 0 1 1 2.4 7.4M3 5v6h6"/><path d="M12 7v5l3 2"/>',
 settings:'<path d="M3 6h4m4 0h10M3 18h10m4 0h4M3 12h10m4 0h4"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="15" cy="18" r="2"/>',
 screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>',
@@ -47,20 +52,21 @@ function personEditor(q){
  const labels=all('#layer button')
  labels[1].textContent=isCast?'节目名':'环节主标题'
  labels[2].textContent=isCast?'人员与部门':'副标题'
- const target=$('peopleEditor');target.replaceChildren()
+ const editor=$('peopleEditor');editor.replaceChildren()
  if(!isCast)return
  $('programNo').value=q.programNo;$('category').value=q.category
  q.people.forEach((p,i)=>{
   const row=document.createElement('div');row.className='member'
-  row.innerHTML='<div class="bar"><div class="profile"><button class="photoButton">＋照片</button><div><strong>人员 '+(i+1)+'</strong><div><button class="photoAction"></button><button class="photoAction erase">清除</button></div></div></div><button class="del">移除人员</button></div><div class="info"><label class="field">姓名或团队<input maxlength="40" placeholder="填写姓名或团队名"></label><label class="field">部门名<input maxlength="50" placeholder="选填"></label></div><input type="file" accept="image/jpeg,image/png,image/webp" hidden>'
-  const remove=row.querySelector('.del'),pick=row.querySelector('.photoButton'),upload=row.querySelector('[type=file]'),action=row.querySelector('.photoAction'),erase=row.querySelector('.erase')
-  action.textContent=p.photo?'更换照片':'上传照片'
-  pick.setAttribute('aria-label',action.textContent+' · 人员 '+(i+1))
+  row.innerHTML='<div class="bar"><strong>人员 '+(i+1)+'</strong><button class="photoAction erase">清除照片</button><button class="del">移除人员</button></div><div class="info"><button class="photoButton">＋照片</button><label class="field">姓名或团队<input maxlength="40" placeholder="填写姓名或团队名"></label><label class="field">部门名<input maxlength="50" placeholder="选填"></label></div><input type="file" accept="image/jpeg,image/png,image/webp" hidden>'
+  const remove=row.querySelector('.del'),pick=row.querySelector('.photoButton'),upload=row.querySelector('[type=file]'),erase=row.querySelector('.erase')
+  pick.title=(p.photo?'更换照片':'上传照片')+' · 人员 '+(i+1)
+  pick.setAttribute('aria-label',pick.title)
+  remove.setAttribute('aria-label','移除人员 '+(i+1))
   erase.hidden=!p.photo
   if(p.photo){const img=new Image();img.src=p.photo;pick.replaceChildren(img)}
   const update=src=>{if(item()!==q||showing)return;remember();p.photo=src;layer=2;personEditor(q);paint();scheduleDraft()}
   erase.onclick=()=>update('')
-  pick.onclick=action.onclick=()=>upload.click()
+  pick.onclick=()=>upload.click()
   upload.onchange=async()=>{const f=upload.files[0];if(f)try{update((await readImage(f)).src)}catch{upload.value='';notify('无法读取照片，请使用 JPG、PNG 或 WebP 图片')}}
   remove.hidden=q.people.length===1
   remove.onclick=()=>{q.people.splice(i,1);layer=2;personEditor(q);paint();renderFlowList()}
@@ -69,7 +75,7 @@ function personEditor(q){
    input.value=p[field]
    input.oninput=()=>{p[field]=input.value;layer=2;target=n?'dept':'name';titleFocus=true;paint();renderFlowList()}
   })
-  target.append(row)
+  editor.append(row)
  })
 }
 $('appendPerson').onclick=()=>{
@@ -137,7 +143,7 @@ function fitPeople(){
   best*=scale*.98;box.style.fontSize=best+'cqh'
  }
 }
-function layout(){
+function layout(refitPeople=true){
  const r=a.w/a.h
  stage.style.aspectRatio=r; $('wrap').style.setProperty('--ratio',r);stage.style.setProperty('--scale',Math.min(1,1.82/r))
  const q=item()
@@ -145,7 +151,7 @@ function layout(){
   let el=$(id);el.style.fontSize=sz+'cqh'
   if(el.offsetWidth>max*stage.clientWidth)el.style.fontSize=sz*max*stage.clientWidth/el.offsetWidth+'cqh'
  }
- if(q.k===3)fitPeople()
+ if(q.k===3&&refitPeople)fitPeople()
  layers.forEach((el,i)=>{
   const l=limits(i),p=pos()[i]
   p.forEach((n,j)=>{p[j]=Math.round(clamp(n,...l[j])*10)/10})
@@ -159,9 +165,27 @@ function layout(){
 }
 function renderFlowList(){
  $('sum').textContent=a.items.length+' 个环节';$('list').replaceChildren()
+ $('flowToggle').firstElementChild.textContent='流程 '+(a.index+1)+'/'+a.items.length+' · '+printable(a.index)
+ $('addAfter').textContent='在第 '+(a.index+1)+' 个环节后添加'
+ $('flowTarget').textContent=(a.index+1)+' · '+printable(a.index)
+ $('sortHint').hidden=a.items.length<2
  a.items.forEach((q,i)=>{let b=document.createElement('button');b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span></span>';let s=b.lastChild;s.textContent=printable(i);let sm=document.createElement('small');sm.textContent=names[q.k]+(q.group?' · '+(projectOf(q)?.name||'未关联'):'')+(q.skip?' · 跳过':'')+(showing&&i===a.index?' · 当前页':'');b.classList.toggle('dim',!!q.skip&&i!==a.index);b.classList.toggle('on',showing&&i===a.index);s.append(sm);b.setAttribute('aria-pressed',i===a.index);attachSort(b,i);b.onclick=()=>showing?previewPage(i):go(i);$('list').append(b)})
  $('up').disabled=a.index===0;$('down').disabled=a.index===a.items.length-1;$('del').disabled=a.items.length===1
+ if(!showing)revealFlowRow()
 }
+function revealFlowRow(){
+ const list=$('list'),row=list.children[a.index]
+ if(!row||!list.clientHeight)return
+ const top=row.offsetTop-list.firstElementChild.offsetTop
+ if(top<list.scrollTop)list.scrollTop=top
+ else if(top+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=top+row.offsetHeight-list.clientHeight
+}
+$('flowToggle').onclick=()=>{
+ const toggle=$('flowToggle')
+ toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true')
+ revealFlowRow()
+}
+$('list').addEventListener('click',()=>{if(!showing)$('flowToggle').setAttribute('aria-expanded','false')})
 function background(){
  const q=item(),solid=q.solid||(!q.bg&&a.solid),src=q.bg||a.bg||defaultBG
  stage.classList.toggle('solid',!!solid);stage.style.backgroundColor=solid||''
@@ -188,7 +212,7 @@ function paint(){
  $('photo').hidden=!q.gift||q.k!==2;$('scores').hidden=q.k!==1;$('board').hidden=q.k!==2
  paintFonts();paintAssets(q);background();layout()
 }
-function go(i){pointerSession?.abort();closeCanvasMenu();clearGuides();tab=0;selected=-1;companions=[];titleFocus=true;target='main';a.index=clamp(i,0,a.items.length-1);layer=1;local=!!(item().bg||item().solid);render()}
+function go(i){pointerSession?.abort();closeCanvasMenu();clearGuides();tab=0;selected=-1;companions=[];titleFocus=false;target='main';a.index=clamp(i,0,a.items.length-1);layer=1;local=!!(item().bg||item().solid);render()}
 $('new').onclick=chooseNew
 all('[data-add]').forEach(b=>b.onclick=()=>{a.items.splice(a.index+1,0,make(+b.dataset.add));go(a.index+1);if(item().k===3)$('title').focus({preventScroll:true})})
 $('copy').onclick=()=>{a.items.splice(a.index+1,0,clone(item()));go(a.index+1)}
@@ -241,7 +265,8 @@ function viewQueued(){
  $('queued').textContent=queued<0?'已到最后一页':(queued+1)+'　'+printable(queued)
  $('preview').hidden=queued<0
  $('peekLabel').textContent=manual?'已选预览':'下一页'
- $('take').textContent=manual?'切到所选页':'切到下一页'
+ $('take').hidden=!manual&&(queued<0||queued===stepTo(1))
+ $('take').textContent=manual?'切到所选页':'切到预览页'
  if(queued>=0){
   a.index=queued
   try{replaying=true;paint();previewBox.replaceChildren(publicSlide())}
@@ -252,16 +277,30 @@ function viewQueued(){
 function previewPage(i){if(blackout)return;pauseTimer('选页预览 · 已暂停');manual=true;queued=i;viewQueued()}
 function updateOutput(){
  if(!pub||pub.closed)return
- const d=pub.document
+ const d=pub.document,ticket=++pub.renderCount
  d.body.classList.toggle('dark',blackout)
  if(blackout)return
+ // A font finishing in the editor may cause a second layout of this same page.
+ if(pub.fontPage!==a.index){pub.fontPage=a.index;pub.fontDeadline=performance.now()+2000}
  const slot=d.getElementById('slot'),frame=publicSlide()
  frame.style.width='min(100vw, '+(100*a.w/a.h)+'vh)'
- const ticket=++pub.renderCount
- const photos=Array.from(frame.querySelectorAll('img'))
- const show=()=>{if(pub&&!pub.closed&&pub.document===d&&pub.renderCount===ticket)slot.replaceChildren(frame)}
- Promise.all(photos.map(img=>img.decode())).then(show).catch(()=>{if(pub&&!pub.closed&&pub.document===d&&pub.renderCount===ticket)notify('公屏图片未就绪，请重新切页')})
-
+ const current=()=>pub&&!pub.closed&&pub.document===d&&pub.renderCount===ticket
+ const photos=Array.from(frame.querySelectorAll('img'),img=>img.decode())
+ // Keep the previous slide while a new typeface loads. A slow connection must not block the show.
+ const faces=[]
+ if(!isRealtime(item()))for(const el of frame.querySelectorAll('[style]')){
+  if(el.style.fontFamily&&el.textContent&&!el.closest('[hidden]'))faces.push(d.fonts.load('16px '+el.style.fontFamily,el.textContent))
+ }
+ let timer
+ const ready=faces.length?Promise.race([
+  Promise.all(faces).then(()=>true,()=>false),
+  new Promise(resolve=>{timer=setTimeout(()=>resolve(false),Math.max(0,pub.fontDeadline-performance.now()))})
+ ]):true
+ Promise.all([ready,...photos]).then(([loaded])=>{
+  if(!current())return
+  slot.replaceChildren(frame)
+  if(!loaded)notify('公屏字体未就绪，暂用替代字体。请检查网络。')
+ }).catch(()=>{if(current())notify('公屏图片未就绪，请重新切页')}).finally(()=>clearTimeout(timer))
 }
 function updateStatus(){
  const linked=pub&&!pub.closed
@@ -327,7 +366,7 @@ function toggleBlack(){
 }
 function jump(n){if(!Number.isInteger(n)||n<1||n>a.items.length){notify('请输入 1 到 '+a.items.length+' 之间的页码');return}$('pageNo').blur();project(n-1)}
 function keys(e){
- if(e.defaultPrevented||!$('canvasMenu').hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||$('autoDialog').open||$('groupDialog').open)return
+ if(e.defaultPrevented||!menu.hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||$('autoDialog').open||$('groupDialog').open)return
  const k=e.key
  if(!showing){
   if(k==='F5'){e.preventDefault();if(!e.repeat)begin(!e.shiftKey,true);return}
@@ -343,6 +382,7 @@ function keys(e){
   e.preventDefault();remember(stage);pos()[layer][d[0]]+=d[1]*(e.shiftKey?1:.1);layout();return
  }
  if(k==='F5'){e.preventDefault();return}
+ if((k===' '||k==='Enter')&&e.target.tagName==='SUMMARY'&&!digits)return
  if(!document.fullscreenElement&&e.target===$('pageNo')){
   if(k==='Enter'){e.preventDefault();jump(+$('pageNo').value)}
   if(k==='Escape')$('pageNo').blur()
@@ -386,7 +426,7 @@ $('take').onclick=()=>project(queued)
 $('black').onclick=toggleBlack
 $('jump').onclick=()=>jump(+$('pageNo').value)
 $('wrap').onclick=()=>{if(document.fullscreenElement&&!blackout)project(stepTo(1))}
-$('skip').onchange=e=>{item().skip=e.target.checked;renderFlowList()}
+$('skip').onchange=e=>{item().skip=e.target.checked;renderFlowList();updateTimingSummary()}
 $('note').oninput=e=>{item().notes=e.target.value}
 window.addEventListener('keydown',keys)
 $('batch').onclick=()=>$('pages').click()
@@ -411,11 +451,21 @@ $('pages').onchange=async e=>{
   notify('已插入 '+pages.length+' 页'+(failed?'，跳过 '+failed+' 个不支持的文件':''))
  }finally{$('batch').disabled=false}
 }
-const bundled={sans:['Noto Sans SC · 黑体','Noto Sans SC'],wei:['站酷小薇体','ZCOOL XiaoWei'],fun:['站酷快乐体','ZCOOL KuaiLe'],ma:['马善政毛笔楷书','Ma Shan Zheng']}
+const bundled={
+ sans:['Noto Sans SC · 黑体','Noto Sans SC'],
+ serifSC:['Noto Serif SC · 宋体','Noto Serif SC'],
+ smiley:['得意黑','Smiley Sans'],
+ butter:['站酷庆科黄油体','ZCOOL QingKe HuangYou'],
+ wei:['站酷小薇体','ZCOOL XiaoWei'],
+ fun:['站酷快乐体','ZCOOL KuaiLe'],
+ wenkai:['霞鹜文楷 · 轻便版','LXGW WenKai Lite'],
+ ma:['马善政毛笔楷书','Ma Shan Zheng'],
+ zhimang:['志莽行书','Zhi Mang Xing']
+}
 const localFonts={ali:['阿里巴巴普惠体','Alibaba PuHuiTi'],king:['创客贴金刚体','CKTKingKong'],ping:['苹方','PingFang SC'],song:['宋体','Songti SC'],kai:['楷体','Kaiti SC'],fang:['仿宋','STFangsong'],ya:['微软雅黑','Microsoft YaHei'],wk:['楷体 · Windows','KaiTi'],ws:['宋体 · Windows','SimSun'],wh:['黑体 · Windows','SimHei'],arial:['Arial','Arial'],times:['Times New Roman','Times New Roman']}
 const fonts={...bundled,...localFonts}
 $('family').add(new Option('默认字体',''))
-for(const [name,group] of [['离线字体 · 随控台携带',bundled],['本机字体 · 依赖系统安装',localFonts]]){
+for(const [name,group] of [['内置字体 · 随控台提供',bundled],['本机字体 · 依赖系统安装',localFonts]]){
  const node=document.createElement('optgroup');node.label=name
  for(const [key,[label,family]] of Object.entries(group)){
   const option=new Option(label,key);option.style.fontFamily='"'+family+'", sans-serif';node.append(option)
@@ -464,7 +514,7 @@ function previewFont(){
  $('fontValue').textContent=$('fontScale').value+'%'
  $('sample').textContent=document.querySelector(fields[target][2])?.textContent.trim()||'活动文字预览'
  $('sample').style.fontFamily=familyOf(key);$('sample').style.fontWeight=$('heavy').checked?800:400
- $('fontSource').textContent=!key?'跟随系统默认字体':Object.hasOwn(bundled,key)?'可跨平台离线使用':installed(key)?'本机字体 · 换机需安装':'未检测到字体 · 已用 Noto 替代'
+ $('fontSource').textContent=!key?'跟随系统默认字体':Object.hasOwn(bundled,key)?(window.eventStageFonts?'内置字体 · 网页按需加载':'内置字体 · 离线可用'):installed(key)?'本机字体 · 换机需安装':'未检测到字体 · 使用替代字体'
 }
 function editText(style){
  titleFocus=true
@@ -506,10 +556,11 @@ function openTab(i,autoPick=true){
   if(activeArt())titleFocus=false
  }else{
   selected=-1;companions=[]
-  if(i===1||i===0)titleFocus=true
+  titleFocus=i===1
  }
  if(i===1)fontPanel()
- assetPanel();layout()
+ // Switching panels during pointerdown must keep the artist cards in place for dblclick.
+ assetPanel();layout(false)
 }
 all('#tabs button').forEach((button,i)=>button.onclick=()=>openTab(i))
 async function readImage(file){
@@ -541,7 +592,6 @@ async function addArt(files,point){
  if(!batch.length||q!==item()||showing)return
  insertLayers(batch)
 }
-$('uploadArt').onclick=()=>$('artFiles').click()
 $('artFiles').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';addArt(files)}
 window.addEventListener('dragover',e=>e.preventDefault())
 window.addEventListener('drop',e=>{

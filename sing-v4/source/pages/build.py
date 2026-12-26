@@ -96,6 +96,7 @@ write(modules/'draw.html',draw)
 # Keep the initial controller light. Fonts and media are served from this same site.
 for i in range(1,6):
     shutil.copy2(editor/f'art{i}.webp',app/'art'/f'art{i}.webp')
+shutil.copytree(src.parent/'console'/'fonts',app/'fonts',dirs_exist_ok=True)
 fonts=''.join(p.read_text() for p in sorted((src.parent/'console').glob('type-*.css')))
 # Group embedded font declarations by typeface; browsers load the custom faces on demand.
 fontsets={}
@@ -111,9 +112,9 @@ for index,(family,faces) in enumerate(fontsets.items()):
     write(app/filename,notes+'\n'+'\n'.join(faces))
 fontsJS='const stageFonts='+json.dumps(fontFiles)+'\n'+read(here/'type.js')
 write(app/'type.js',fontsJS)
-sheet=''.join(read(editor/name) for name in ['controls.css','extended.css','ribbon.css'])+read(here/'browser.css')
+sheet=''.join(read(editor/name) for name in ['controls.css','extended.css','ribbon.css','fonts.css'])+read(here/'browser.css')
 body=re.sub(r'\{\{(art\d+\.webp)\}\}',r'./art/\1',read(editor/'template.html'))
-body=block(body,'<div id="offlineMode"', '<div id="businessBar"','')
+body=block(body,'<div id="offlineMode"', '<main>','')
 body=replace(body,'<button id="userGuide">','<button id="downloadApp" class="soft">下载桌面版</button><button id="userGuide">')
 body=replace(body,'</main>','''</main>
 <dialog id="businessWindow" aria-labelledby="windowCaption">
@@ -135,7 +136,6 @@ script=replace(script,'function keys(e){',"""function keys(e){
  if($('businessWindow').open)return""")
 script=replace(script,"d.head.append(sheet);","d.head.append(sheet);window.eventStageFonts.copyTo(d);")
 script=replace(script,"function familyOf(font){","function familyOf(font){\n if(fonts[font])window.eventStageFonts.use(fonts[font][1])")
-script=replace(script,"$('lan').hidden=sealed||(!business.network&&!kinds.has(4)&&!kinds.has(1))","$('lan').hidden=true")
 script=replace(script,"4:'打开手机连接，在签到管理中导入名单并开放签到。'","4:'可导入名单、办理现场登记和补签。手机扫码请使用桌面版。'")
 script=replace(script,"1:'选择同一个项目可重复展示成绩。其他比赛请新建独立项目。'","1:'同一项目共用成绩。可在本机录入评分，手机独立打分请使用桌面版或原 V4 云端。'")
 script=script.replace("'本机已保存'","'浏览器已保存'")

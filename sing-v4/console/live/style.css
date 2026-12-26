@@ -201,6 +201,24 @@ nav div{min-width:108px}
 .reviewRow.excluded small{flex:0 0 100%;overflow-wrap:anywhere}
 #reason{margin-bottom:16px}
 .admin nav button{font-size:14px}
+.admin [hidden]{display:none!important}
+.admin [aria-expanded=true]{color:white;background:#195cd5}
+#toggleScoreTools:after{content:' ▾'}
+#toggleScoreTools[aria-expanded=true]:after{content:' ▴'}
+#scoreTools{flex:1 0 100%;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #d6e5ff}
+#clearScores{color:#aa2151;background:#fff0f5;border:1px solid #f1abc2}
+#toggleReview{font-size:14px}
+#scoreDetails:not(.reviewing) .reviewRow div{display:none}
+#pkSetup summary{color:#103a85;font-size:17px;font-weight:bold;cursor:pointer}
+#pkSetup[open] summary{margin-bottom:16px}
+.admin .pick:focus-visible{outline:2px solid #236cda}
+@media(max-width:600px){
+ .admin nav>.mark{width:82px}
+ .admin nav>.mark+div{flex-basis:calc(100% - 96px)}
+ .admin nav>button,#scoreTools button{flex:1 1 42%;padding:10px 6px}
+ .admin nav>button.pink,#toggleScoreTools{flex-basis:100%}
+ #scoreTools{gap:6px}
+}
 #codes button{font-size:13px;margin:5px 3px;padding:8px 10px}
 
-.screen #notice{display:none} .screen h1{font-style:normal;transform:none} nav{flex-wrap:wrap} 
+.screen #notice{display:none} .screen h1{font-style:normal;transform:none} nav{flex-wrap:wrap}

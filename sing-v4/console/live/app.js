@@ -27,7 +27,7 @@ async function sync(p={}){
   ips=a.ips||[]
   const fresh=JSON.stringify(a.data)
   if(fresh!==last||match!==a.match){
-   if(match!==a.match){edits.clear();target=-1;draft='';chosen=0}
+   if(match!==a.match){edits.clear();target=-1;draft='';chosen=0;resetTools()}
    if(p.op==='pk'||p.op==='close'){draft='';target=-1}
    s=a.data;match=a.match
    if(dlg.open&&$('finalPublish')&&(s.pk?.public||!s.pk))dlg.close()
@@ -226,24 +226,55 @@ function auditCSV(rows){
  }
 }
 
-let chosen=0
+let chosen=0,toolsOpen=false,reviewing=false
+function resetTools(){toolsOpen=reviewing=false}
+function scoreTools(open){
+ toolsOpen=open
+ $('scoreTools').hidden=!open
+ $('toggleScoreTools').setAttribute('aria-expanded',open)
+}
+function reviewTools(open){
+ reviewing=open
+ $('scoreDetails').classList.toggle('reviewing',open)
+ $('toggleReview').setAttribute('aria-expanded',open)
+ $('toggleReview').textContent=open?'完成更正':'更正评分'
+}
 function control(){
  const m=s.pk,selected=target<0?s.rows.findIndex(x=>!x.guest&&!x.locked):target
  const focused=document.activeElement?.id==='challenger',at=focused?$('challenger').selectionStart:0
+ const pkOpen=$('pkSetup')?.open
  if(!s.rows[chosen])chosen=0
  app.innerHTML=`<nav>${brand}<div><h2>评分管理</h2>${demo?'单机演练':'现场控台 · 仅工作人员可见'}</div>
- ${btn(s.testing?'结束测试并清空测试分数':'投屏效果测试','toggleTest()','pink')}
- ${btn('单独重置评委','selectJudge()','light',s.testing)}
- ${btn('导入节目','loadCast()','light',s.testing)+btn('名单设置','setup()','light')}<button type="button" class="light" id="judgeAccess">本机评委录入</button>${btn('导出成绩','csv()','light')}<button type="button" id="clearScores" style="color:#aa2151;background:#fff0f5;border:1px solid #f1abc2">重置评分</button></nav>
+ ${s.testing?btn('结束测试并清空测试分数','toggleTest()','pink'):btn('导入节目','loadCast()','light')+btn('名单设置','setup()','light')}
+ <button type="button" id="judgeAccess">本机评委录入</button>${btn('导出成绩','csv()','light')}
+ <button type="button" class="light" id="toggleScoreTools" aria-expanded="false" aria-controls="scoreTools" ${s.testing||s.sealedAt?'hidden':''}>测试与重置</button>
+ <div id="scoreTools" hidden>
+ ${btn('投屏效果测试','toggleTest()','light')+btn('单独重置评委','selectJudge()','light')}
+ <button type="button" id="clearScores">重置评分</button>
+ </div></nav>
  ${s.testing?'<section class="testFlag">投屏测试中 · 正式评分暂停</section>':''}${stagePanel()}<div class="grid"><section><h2>实时评分总表 <small>${s.rows.filter(x=>avg(x,s)!=null).length} / ${s.rows.length} 已完成</small></h2>
  <p><b>${ruleName()}</b> · ${s.hideAll?"完全隐藏":"部分隐藏"}<br>点选节目核对评分。缺分时显示已交人数与有效评委数。</p>
- ${lineup(s).map(i=>{const x=s.rows[i];return `<div class="line pick ${x.guest?'guest':''} ${chosen===i?'focus':''}" onclick="chosen=${i};control()">${singer(x,i)}${btn('资料',`event.stopPropagation();editProfile(${i})`,'text')}<b>${avg(x,s)==null?progress(x,s):fmt(avg(x,s))}</b></div>`}).join('')}</section>
- <div><section><h2>${m?'踢馆对决':'评分明细'}</h2>
- ${m?[m.ci,m.index].map(i=>detail(s.rows[i],i)).join('')+`<p>${s.out?(m.public?'大屏已公布 · ':'仅后台 · ')+s.out:missingScores()}</p>${m.public?btn('返回评分榜',"finishPK()"):'<button id="reviewPK" type="button" class="pink">'+(s.out?'确认公布结果':'核对缺分')+'</button>' +btn('取消对决',"finishPK()",'light')}`:detail(s.rows[chosen],chosen)}</section>
- ${m?'':`<section><h2>发起踢馆</h2><label>踢馆方<input id="challenger" list="pool" value="${esc(draft)}" oninput="draft=this.value" placeholder="选择或输入踢馆者姓名" maxlength="32"></label><datalist id="pool">${s.rows.filter(x=>x.guest&&!x.locked).map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
- <label>守擂方<select id="defender" onchange="target=+this.value">${s.rows.map((x,i)=>x.guest||x.locked?'':`<option value="${i}" ${selected===i?'selected':''}>${num(i)}　${esc(x.name)}</option>`).join('')}</select></label><p>沿用总表中双方已填成绩。平分守擂成功。</p>${btn('大屏切入 PK','challenge()','pink',selected<0||stageHolding(s))}</section>`}
+ ${lineup(s).map(i=>{const x=s.rows[i];return `<div class="line pick ${x.guest?'guest':''} ${chosen===i?'focus':''}" data-row="${i}" tabindex="0">${singer(x,i)}${chosen===i&&!s.sealedAt?btn('资料',`event.stopPropagation();editProfile(${i})`,'text'):''}<b>${avg(x,s)==null?progress(x,s):fmt(avg(x,s))}</b></div>`}).join('')}</section>
+ <div><section id="scoreDetails"><h2>${m?'踢馆对决':'评分明细'}<button id="toggleReview" class="text right" aria-expanded="false" aria-controls="scoreRows">更正评分</button></h2><div id="scoreRows">
+ ${m?[m.ci,m.index].map(i=>detail(s.rows[i],i)).join('')+`<p>${s.out?(m.public?'大屏已公布 · ':'仅后台 · ')+s.out:missingScores()}</p>${m.public?btn('返回评分榜',"finishPK()"):'<button id="reviewPK" type="button" class="pink">'+(s.out?'确认公布结果':'核对缺分')+'</button>' +btn('取消对决',"finishPK()",'light')}`:detail(s.rows[chosen],chosen)}</div></section>
+ ${m||s.sealedAt||stageHolding(s)?'':`<section><details id="pkSetup" ${pkOpen?'open':''}><summary>发起踢馆</summary><label>踢馆方<input id="challenger" list="pool" value="${esc(draft)}" oninput="draft=this.value" placeholder="选择或输入踢馆者姓名" maxlength="32"></label><datalist id="pool">${s.rows.filter(x=>x.guest&&!x.locked).map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
+ <label>守擂方<select id="defender" onchange="target=+this.value">${s.rows.map((x,i)=>x.guest||x.locked?'':`<option value="${i}" ${selected===i?'selected':''}>${num(i)}　${esc(x.name)}</option>`).join('')}</select></label><p>沿用总表中双方已填成绩。平分守擂成功。</p>${btn('大屏切入 PK','challenge()','pink',selected<0)}</details></section>`}
  ${s.history.length?`<section><h2>踢馆记录</h2>${s.history.map(h=>`<p>${h.rows.map(x=>esc(x.name)+' '+fmt(avg(x,s))).join(' PK ')} · ${h.out}</p>`).join('')}</section>`:''}</div></div>`
  if(m&&!m.public)$('reviewPK').addEventListener('click',publishPK)
+ for(const row of app.querySelectorAll('[data-row]')){
+  row.onclick=()=>{chosen=+row.dataset.row;resetTools();control()}
+  row.onkeydown=e=>{
+   if(e.target!==row||!['Enter',' '].includes(e.key))return
+   e.preventDefault();row.click()
+   app.querySelector('.pick.focus')?.focus({preventScroll:true})
+  }
+ }
+ scoreTools(toolsOpen&&!s.testing&&!s.sealedAt)
+ $('toggleScoreTools').onclick=()=>scoreTools(!toolsOpen)
+ $('scoreTools').addEventListener('click',e=>{if(e.target.closest('button'))scoreTools(false)})
+ $('toggleReview').hidden=!!s.sealedAt||!app.querySelector('.reviewRow button')
+ reviewTools(reviewing&&!$('toggleReview').hidden)
+ $('toggleReview').onclick=()=>reviewTools(!reviewing)
  $('clearScores').addEventListener('click',reviewClearScores)
  $('judgeAccess').addEventListener('click',openJudgeAccess)
  if(s.sealedAt)readonlyScore()
@@ -253,8 +284,9 @@ const awardLabels=['冠军','亚军','季军']
 function stagePanel(){
  const t=s.stage,board=finalBoard(s),missing=board.filter(x=>x.value==null).length
  const label=!t?'进入揭晓界面':!t.left?'已全部揭晓':t.left===t.cut&&!t.top?'进入三强专场':t.left===(t.top?t.cut:t.order.length)?'揭晓':'揭晓下一组'
- const note=s.pk?'请结束当前对决':missing?'还差 '+missing+' 组评分':!t?'共 '+board.length+' 组上榜，含踢馆成功选手':t.left?'还有 '+t.left+' 组选手未揭晓':'冠军已揭晓'
- return `<section class="stageTools"><div><strong>决赛公示</strong><p>${note}</p></div><div class="stageActions">${btn(label,'reviewStage()','pink',!!s.pk||!!missing||t?.left===0)}${t?btn('回退一步',"send('rewind')",'light')+btn('恢复隐藏分数',"send('maskBoard',{},'结束揭晓并返回隐藏分数的评分榜？')",'light'):''}</div></section>`
+ const note=s.pk?'请结束当前对决':board.length<3?'至少需要三组选手才能揭晓':missing?'还差 '+missing+' 组评分，收齐后可揭晓':!t?'共 '+board.length+' 组上榜，含踢馆成功选手':t.left?'还有 '+t.left+' 组选手未揭晓':'冠军已揭晓'
+ const canReveal=!s.pk&&!missing&&board.length>=3&&t?.left!==0
+ return `<section class="stageTools"><div><strong>决赛公示</strong><p>${note}</p></div><div class="stageActions">${canReveal?btn(label,'reviewStage()','pink'):''}${t?btn('回退一步',"send('rewind')",'light')+btn('恢复隐藏分数',"send('maskBoard',{},'结束揭晓并返回隐藏分数的评分榜？')",'light'):''}</div></section>`
 }
 let castProfiles=[]
 async function loadCast(){

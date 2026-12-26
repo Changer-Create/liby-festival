@@ -1,0 +1,6 @@
+/* The font files and their individual OFL notices ship in the adjacent fonts directory. */
+@font-face{font-family:'Noto Serif SC';src:url('./fonts/noto-serif-sc.woff2') format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:'Smiley Sans';src:url('./fonts/smiley-sans.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'ZCOOL QingKe HuangYou';src:url('./fonts/zcool-qingke-huangyou.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'LXGW WenKai Lite';src:url('./fonts/lxgw-wenkai-lite.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Zhi Mang Xing';src:url('./fonts/zhi-mang-xing.woff2') format('woff2');font-display:swap}

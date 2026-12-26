@@ -48,23 +48,43 @@ function mount(frame,q){
  channel.src=src
  frame.append(channel)
 }
-function relevantKinds(){
- const kinds=new Set(a.items.filter(isBusiness).map(q=>q.k))
- for(const g of business?.groups||[])kinds.add(g.kind)
- if(business?.hasDraw)kinds.add(2)
- if(business?.usedScore||business?.cloud)kinds.add(1)
- if(business?.hasAttendance||business?.open)kinds.add(4)
- return kinds
-}
+const groupsFor=k=>(business?.groups||[]).filter(g=>g.kind===k)
 function workButtons(){
  if(!desktop||!business)return
- const kinds=relevantKinds(),sealed=!!business.sealedAt
- $('allGroups').hidden=!kinds.size&&!sealed
- $('allGroups').textContent=sealed?'已封存 · 查看记录':'现场管理'
- $('cloudMode').hidden=!kinds.has(1)||business.practice||sealed
- $('lan').hidden=sealed||(!business.network&&!kinds.has(4)&&!kinds.has(1))
+ const {practice,cloud,network,open,rolling,complete,count,won,signed}=business
+ const sealed=!!business.sealedAt
+ $('liveState').hidden=!sealed
  $('createGroup').disabled=sealed
- all('[data-work]').forEach(b=>b.hidden=!a.items.some(q=>q.k===+b.dataset.work))
+ $('sealEvent').hidden=$('archiveDivider').hidden=!!(practice||cloud||showing)
+ $('sealEvent').textContent=sealed?'解除封存并重发入口':'封存本场记录'
+ $('sealEvent').disabled=!!rolling
+ $('lan').hidden=sealed||document.body.classList.contains('webEdition')
+ $('lan').setAttribute('aria-pressed',!!network)
+ $('lan').querySelector('span').textContent=network?'手机连接已开':'手机连接'
+ $('lan').title=network?'关闭手机连接':'开启手机连接，供局域网评委打分和手机签到'
+ $('cloudMode').hidden=!!(practice||sealed||(showing&&!cloud))
+ $('cloudMode').disabled=showing
+ $('cloudMode').setAttribute('aria-pressed',!!cloud)
+ $('cloudMode').querySelector('span').textContent=cloud?'V4 已连接':'V4 云端'
+ $('cloudMode').title=cloud?(showing?'正在使用原 V4 云端评分':'返回本地评分'):'连接原 V4 云端场次'
+ // A new event already owns a default score, raffle and attendance workspace.
+ // Slides control what is projected, not which workspaces can be opened.
+ for(const b of all('[data-work]')){
+  const k=+b.dataset.work,n=groupsFor(k).length+1
+  const summary=k===1?(n>1?n+' 项':cloud?'云端':complete+'/'+count)
+   :k===2?(rolling?'滚号中':n>1?n+' 池':won+' 人')
+   :signed+' 人'+(open?' · 开放':'')
+  const status=k===1?(n>1?n+' 个评分项目':cloud?'原 V4 云端':complete+' / '+count+' 组完成')
+   :k===2?(rolling?'正在滚号':n>1?n+' 个奖池':won+' 人中奖')
+   :signed+' 人已签到'+(open?'，签到开放中':'')
+  b.querySelector('small').textContent=summary
+  b.classList.toggle('current',item().k===k)
+  b.classList.toggle('running',!!(k===2&&rolling||k===4&&open))
+  if(n>1)b.setAttribute('aria-haspopup','dialog')
+  else b.removeAttribute('aria-haspopup')
+  b.title=names[k]+'管理 · '+status
+  b.setAttribute('aria-label',b.title)
+ }
 }
 function livePanel(q){
  const isModule=isBusiness(q),active=isRealtime(q)
@@ -91,10 +111,6 @@ function livePanel(q){
  $('heading').closest('label').hidden=active
  $('logo').closest('label').hidden=active&&q.k===4
  if(active&&tab===1)tab=0
- all('[data-work]').forEach(b=>{
-  b.classList.toggle('active',+b.dataset.work===q.k&&active)
-  b.hidden=!a.items.some(it=>it.k===+b.dataset.work)
- })
  workButtons()
  mount(stage,q)
 }
@@ -103,7 +119,6 @@ function updateBar(data){
  if(Object.hasOwn(data,'practice')){
   document.body.classList.toggle('practice',data.practice)
   $('practice').textContent=data.practice?'返回正式场次':'独立彩排'
-  $('cloudMode').hidden=data.practice
   $('practice').disabled=data.cloud
   $('importPlan').disabled=$('new').disabled=data.practice
  }
@@ -113,17 +128,10 @@ function updateBar(data){
    const latest=data.groups?.find(t=>t.uid===g.uid)
    if(latest)Object.assign(g,latest)
   }
-  for(const key of ['complete','count','won','signed','open','network','primaryRolling','sealedAt','usedScore','hasDraw','hasAttendance'])business[key]=data[key]
+  for(const key of ['complete','count','won','signed','open','network','primaryRolling','sealedAt','practice','cloud'])if(Object.hasOwn(data,key))business[key]=data[key]
  }
  workButtons()
  if(data.rolling&&item()?.k===2)pauseTimer('正在滚号 · 已暂停')
- $('lan').textContent=data.network?'手机连接已开启':'开启手机连接'
- $('lan').setAttribute('aria-pressed',data.network)
- const scores=data.groups?.filter(g=>g.kind===1)||[],draws=data.groups?.filter(g=>g.kind===2)||[]
- $('scored').textContent=scores.length?(1+scores.length)+' 项':data.cloud?'原版云端':data.complete+' / '+data.count
- $('checked').textContent=data.signed+' 人'+(data.open?' · 开放':'')
- $('drawn').textContent=data.rolling?'滚号中':draws.length?(1+draws.length)+' 池':data.won+' 人'
- $('cloudMode').textContent=data.cloud?'返回本地评分':'连接原 V4 云端'
 }
 async function switchActivity(plan,snapshot,silent=false){
  if(binding)return
@@ -163,43 +171,33 @@ async function collectCast(){
  }
  return cast
 }
-function chooseGroup(k=0){
+function chooseGroup(k){
  pauseTimer('选择管理项目 · 已暂停')
  $('groupCreate').hidden=true
  $('manageChoices').replaceChildren()
- $('projectTitle').textContent=k?names[k]+'管理':'现场管理'
- const available=relevantKinds()
- for(const type of k?[k]:[1,4,2].filter(v=>available.has(v))){
-  const title=document.createElement('h3')
-  title.textContent=names[type]+'管理'
-  $('manageChoices').append(title)
-  const first={...business,uid:'',name:type===4?'活动签到':type===1&&business.cloud?'原版云端':'默认'+groupWord(type),rolling:business.primaryRolling}
-  for(const g of [first,...(business.groups||[]).filter(q=>q.kind===type)]){
-   const b=document.createElement('button'),n=document.createElement('small')
-   b.type='button';b.className='soft';b.textContent=g.name
-   n.textContent=type===4?g.signed+' 人已签到':type===1?(!g.uid&&business.cloud?'已连接':g.complete+' / '+g.count+' 组完成'):g.rolling?'滚号中':g.won+' 人中奖'
-   b.append(n);b.onclick=()=>{$('groupDialog').close();manage(type,g.uid)}
-   $('manageChoices').append(b)
-  }
- }
- if(!k&&!business.practice&&!business.cloud&&!showing){
-  const b=document.createElement('button')
-  b.type='button';b.id='sealEvent';b.disabled=!!business.rolling
-  b.textContent=business.sealedAt?'解除封存并重发入口':'封存本场记录'
-  b.onclick=async()=>{
-   const value=!business.sealedAt
-   if(!confirm(value?'封存后将关闭手机连接和各管理窗口，原入口失效。仍可查看、导出成绩、签到及中奖记录。确认封存？':'解除封存后可继续修改记录。请重新开启手机连接，重新发放入口。'))return
-   b.disabled=true
-   try{
-    business=await invoke('seal',{value,plan:a})
-    $('groupDialog').close();updateBar(business);render()
-    notify(value?'业务已封存，可查看和导出。请另存最终活动文件。':'已解除封存，请重发手机入口。')
-   }catch(err){$('projectTitle').textContent=err.message}
-   finally{b.disabled=false}
-  }
+ $('projectTitle').textContent='选择'+groupWord(k)
+ const first={...business,uid:'',name:k===1&&business.cloud?'原版云端':'默认'+groupWord(k),rolling:business.primaryRolling}
+ for(const g of [first,...groupsFor(k)]){
+  const b=document.createElement('button'),n=document.createElement('small')
+  b.type='button';b.className='soft';b.textContent=g.name
+  if(item().k===k&&(item().group||'')===g.uid)b.setAttribute('aria-current','true')
+  n.textContent=k===1?(!g.uid&&business.cloud?'已连接':g.complete+' / '+g.count+' 组完成'):g.rolling?'滚号中':g.won+' 人中奖'
+  b.append(n);b.onclick=()=>{$('groupDialog').close();manage(k,g.uid)}
   $('manageChoices').append(b)
  }
  $('groupDialog').showModal()
+}
+async function toggleSeal(){
+ if(showing||business.practice||business.cloud||business.rolling)return
+ const value=!business.sealedAt
+ if(!confirm(value?'封存后将关闭手机连接和各管理窗口，原入口失效。仍可查看、导出成绩、签到及中奖记录。确认封存？':'解除封存后可继续修改记录。请重新开启手机连接，重新发放入口。'))return
+ $('sealEvent').disabled=true
+ try{
+  business=await invoke('seal',{value,plan:a})
+  updateBar(business);render()
+  notify(value?'业务已封存，可查看和导出。请另存最终活动文件。':'已解除封存，请重发手机入口。')
+ }catch{ /* invoke already displayed the failure */ }
+ finally{workButtons()}
 }
 function selectGroup(uid){
  if(showing||![1,2].includes(item().k))return
@@ -210,18 +208,15 @@ function selectGroup(uid){
 }
 async function manage(k,uid){
  pauseTimer('进入业务操作 · 已暂停')
- if(uid===undefined){
-  if(item().k===k)uid=item().group||''
-  else if(business?.groups?.some(g=>g.kind===k))return chooseGroup(k)
-  else uid=''
- }
+ if(uid===undefined&&groupsFor(k).length)return chooseGroup(k)
+ uid??=''
  const cast=k===1&&(uid||!business?.cloud)?await collectCast():[]
  updateBar(await invoke('manage',{k,uid,cast,name:a.name}))
 }
 async function bootDesktop(){
  document.body.classList.add('desktop')
  $('businessBar').hidden=false;$('addCheck').hidden=false
- $('allGroups').onclick=()=>chooseGroup()
+ $('sealEvent').onclick=toggleSeal
  $('closeGroup').onclick=()=>$('groupDialog').close()
  $('groupChoice').onchange=e=>selectGroup(e.target.value)
  $('createGroup').onclick=()=>{
@@ -256,7 +251,7 @@ async function bootDesktop(){
    notify(business.practice?'已进入彩排，手机连接和扫码签到默认关闭。':'已返回正式场次，请重新开启需要的手机连接。')
   }finally{binding=false;document.body.inert=false}
  }
- $('workLaunch').onclick=()=>manage(item().k)
+ $('workLaunch').onclick=()=>manage(item().k,item().group||'')
  all('[data-work]').forEach(b=>b.onclick=()=>manage(+b.dataset.work))
  $('markOff').onchange=e=>{item().hideMark=e.target.checked;mount(stage,item())}
  $('sourceMode').onchange=e=>{item().poster=e.target.value==='poster';openTab(0);render()}
@@ -265,8 +260,18 @@ async function bootDesktop(){
   if(!confirm(on?'允许现场局域网内的手机通过专属入口评分和签到？请使用可信的会场网络，手机与电脑需能互相访问。':'暂停所有手机评分和签到连接？已保存记录会保留。'))return
   business=await invoke('network',{on});updateBar(business)
  }
- $('cloudMode').onclick=async()=>{business=await invoke('cloud');updateBar(business);render()}
- for(const type of ['click','input','change','pointerup','keydown'])document.addEventListener(type,()=>{if(!showing)queueMicrotask(scheduleDraft)})
+ $('cloudMode').onclick=async()=>{
+  if(showing||business.practice||business.sealedAt)return
+  business=await invoke('cloud');updateBar(business);render()
+ }
+ for(const type of ['click','input','change','pointerup','keydown'])document.addEventListener(type,e=>{
+  if(showing)return
+  // Expanding a menu or changing the canvas view does not edit the activity.
+  if(type==='keydown'){
+   if(!menu.hidden||e.key==='Tab'||(['Enter',' '].includes(e.key)&&e.target.closest?.('button,summary')))return
+  }else if(e.target.closest?.('button[aria-expanded],#viewOptions,summary'))return
+  queueMicrotask(scheduleDraft)
+ })
  const {plan}=await invoke('resume')
  if(plan)await readPlan(plan,true)
  else await switchActivity(a,null,true)

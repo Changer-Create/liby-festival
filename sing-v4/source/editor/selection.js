@@ -1,6 +1,6 @@
 // One primary selection keeps the existing inspector compatible. Extra selections
 // are object references, never saved in an activity or sent to the projection.
-let titleFocus=true,companions=[],alignScope='objects'
+let titleFocus=false,companions=[],alignScope='objects'
 const assetsHere=()=>item().assets||[]
 function chosen(){
  const primary=activeArt()

@@ -9,17 +9,19 @@ function titleLabel(key){return key==='main'&&item().k===3?'节目名':fields[ke
 function syncRibbon(){
  if(showing||replaying)return
  const arts=chosen(),art=activeArt(),many=arts.length>1,title=focusedTitle()
- const type=many?'batch':art?art.kind||'image':title?'text':'page'
+ const type=many?'batch':art?art.kind||'image':title&&tab===1?'text':'page'
  const frozen=arts.some(o=>o.lock),invisible=arts.some(o=>o.hidden),groups=splitUnits(arts).length
  const label=many?'已选 '+arts.length+' 项':art?art.kind==='text'?'文本框':art.kind==='shape'?'形状':'图片':title?titleLabel(title):'页面'
  $('formatKind').textContent=label
+ $('contextTools').hidden=type==='page'
+ $('selectionActions').hidden=!art
  $('quickCopy').disabled=$('arrangeMenu').disabled=!art
  $('quickDelete').disabled=!art||frozen
  $('alignMenu').disabled=!art||frozen||invisible
  $('quickLock').hidden=!art;$('quickLock').setAttribute('aria-pressed',frozen)
  $('quickLock').title=frozen?'解锁位置':'锁定位置'
  $('quickLock').setAttribute('aria-label',$('quickLock').title)
- for(const section of ['text','shape','image','batch','page'])$(section+'Format').hidden=type!==section
+ for(const section of ['text','shape','image','batch'])$(section+'Format').hidden=type!==section
  $('alphaTool').hidden=!['shape','image'].includes(type)
  if(type==='text'){
   const st=title?styleOf(title):art
@@ -61,7 +63,7 @@ function syncRibbon(){
   else if(frozen)info+=' · 已锁定'
   else if(b)info+='　'+Math.round(b.w)+' × '+Math.round(b.h)+' px'+(b.angle?'　'+b.angle+'°':'')
  }else if(title)info+=' · 双击编辑'
- else info=zoomFactor>1?'按住空格拖动画布':'拖入图片，或在空白处框选对象'
+ else info=zoomFactor>1?'按住空格拖动画布':isRealtime(item())?'实时画面 · 在「'+names[item().k]+'管理」中更新内容':'单击对象调整样式，双击文字直接编辑'
  $('objectInfo').title=$('objectInfo').textContent=info
 }
 function applyFontPatch(patch,el=null){
@@ -133,11 +135,8 @@ $('quickAlpha').oninput=e=>{
  remember(e.target);art.alpha=+e.target.value;arrangeArt()
 }
 $('quickLock').onclick=()=>selectionFlag('lock',!chosen().some(x=>x.lock))
-$('quickBlank').onclick=()=>$('blank').click()
-$('quickPageCopy').onclick=()=>$('copy').click()
-$('quickBackground').onclick=()=>{openTab(3);local=true;background()}
-const menu=$('canvasMenu')
-let menuOwner=null
+// Static command groups and generated canvas menus share dismissal, focus and positioning.
+let menu=$('canvasMenu'),menuOwner=null
 function closeCanvasMenu(restore=false){
  const previous=menuOwner
  menuOwner=null;menu.hidden=true
@@ -171,18 +170,29 @@ function showCanvasMenu(owner,label,build,event){
  if(showing)return
  if(menuOwner===owner&&!event?.point){closeCanvasMenu();return}
  closeCanvasMenu()
+ menu=build?$('canvasMenu'):$(owner.getAttribute('aria-controls'))
  menuOwner=owner
  if(owner)owner.setAttribute('aria-expanded','true')
- menu.replaceChildren();menu.setAttribute('aria-label',label)
- build()
+ if(build){
+  menu.replaceChildren();menu.setAttribute('aria-label',label)
+  build()
+ }
  menu.hidden=false
  const r=owner?.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight
- const x=event?.point?.x??r.left,y=event?.point?.y??r.bottom+6
+ const x=event?.point?.x??(r.left>innerWidth/2?r.right-w:r.left),y=event?.point?.y??r.bottom+6
  menu.style.left=clamp(x,9,window.innerWidth-w-9)+'px'
  const above=(event?.point?.y??r.top)-h-6
  menu.style.top=clamp(y+h>window.innerHeight-9&&above>=9?above:y,9,window.innerHeight-h-9)+'px'
  menu.scrollTop=0
  if(event?.detail===0)menu.querySelector('button:enabled')?.focus({preventScroll:true})
+}
+for(const panel of all('.controlMenu')){
+ const trigger=document.querySelector('[aria-controls="'+panel.id+'"]')
+ trigger.onclick=e=>showCanvasMenu(trigger,null,null,e)
+ // Keep the same controls mounted so file choosers, history and desktop IPC still work.
+ if(panel.id!=='viewOptions')panel.addEventListener('click',e=>{
+  if(e.target.closest('button:enabled'))closeCanvasMenu(true)
+ },true)
 }
 function shapeGallery(){
  menuSection('基本形状')
@@ -264,7 +274,7 @@ canvasFrame.addEventListener('contextmenu',e=>{
    menuItem('插入形状',()=>showCanvasMenu(null,'插入形状',shapeGallery,{point}))
    menuSection()
    menuItem('全选本页对象',selectPageObjects,{disabled:!assetsHere().some(x=>!x.hidden&&!x.lock),shortcut:modifier+' A'})
-   menuItem('设置本页背景',()=>$('quickBackground').click())
+   menuItem('设置本页背景',()=>{openTab(3);local=true;background()})
   }
  },{point})
 })
@@ -277,8 +287,11 @@ document.addEventListener('focusin',e=>{
 document.addEventListener('keydown',e=>{
  if(menu.hidden)return
  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeCanvasMenu(true);return}
- if(e.key==='Tab'){closeCanvasMenu();return}
- const tiles=!!menu.querySelector('.shapeTiles'),buttons=Array.from(menu.querySelectorAll('button:enabled'))
+ if(e.key==='Tab'){
+  if(menu.id==='canvasMenu')closeCanvasMenu(true)
+  return
+ }
+ const tiles=!!menu.querySelector('.shapeTiles'),buttons=Array.from(menu.querySelectorAll('button:enabled')).filter(b=>b.offsetWidth)
  if(!buttons.length)return
  const index=buttons.indexOf(document.activeElement)
  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:tiles?-4:-1,ArrowDown:tiles?4:1}[e.key]
@@ -287,5 +300,8 @@ document.addEventListener('keydown',e=>{
  buttons[index<0?0:(index+step+buttons.length)%buttons.length].focus()
 },true)
 window.addEventListener('resize',()=>closeCanvasMenu())
-window.addEventListener('scroll',e=>{if(!menu.hidden&&!menu.contains(e.target))closeCanvasMenu()},true)
+window.addEventListener('scroll',e=>{
+ if(menu.hidden||menu.contains(e.target))return
+ if(!menuOwner||e.target.contains(menuOwner))closeCanvasMenu()
+},true)
 
