@@ -1,0 +1,213 @@
+<!doctype html><html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><script src="local.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动签到</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f6fc;color:#122651;margin:0;font:15px/1.55 "PingFang SC","Microsoft YaHei",sans-serif}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:16px 3vw;background:white;border-bottom:1px solid #dfe8f6}header b{color:#175ae5;font-size:18px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:17px}p,small{color:#61779b}
+input,select,textarea,button{border:1px solid #d7e2f2;border-radius:9px;padding:10px 12px;background:white;font:inherit;color:inherit;max-width:100%}
+button{cursor:pointer;font-weight:600;color:#1454cf;background:#edf3ff;border:none;white-space:nowrap}
+button:hover{filter:brightness(.96)}button.primary{color:white;background:#145df5}button.warn{color:#b32b50;background:#fff1f5}
+main{max-width:1520px;padding:24px 3vw;margin:auto;display:grid;grid-template-columns:310px minmax(0,1fr);gap:22px;align-items:start}
+section,dialog{background:white;border-radius:16px;padding:22px;border:1px solid #e0e8f7;color:inherit}
+hr{border:0;border-top:1px solid #e0e8f7;margin:20px 0}
+label{display:block;font-weight:600;margin:16px 0 6px}label input,label select,textarea{width:100%;margin-top:6px;font-weight:400}
+#codeBox{text-align:center}canvas{max-width:100%;height:auto}
+#link{display:block;overflow-wrap:anywhere;font-size:12px;color:#526b94;user-select:all}
+#stats{display:flex;gap:6%;padding:14px 0;color:#637899}#stats b{color:#145df5;font-size:30px;padding-right:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:12px 9px;text-align:left;border-bottom:1px solid #e1ebfa;overflow-wrap:anywhere}th{background:#f4f8fe;color:#53698c;position:sticky;top:0}td button{font-size:13px;padding:5px 8px;margin:2px}
+.scroll{overflow:auto;max-height:58vh;margin-top:18px}#empty{padding:60px 0;text-align:center}
+dialog{width:min(520px,94%)}dialog::backdrop{background:#0a1c4488}
+#form{max-width:440px;margin:8vh auto;padding:28px}#form button{width:100%;margin-top:18px}#form input{font-size:16px}
+#status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);padding:12px 20px;color:white;background:#122651;border-radius:12px;z-index:2}
+#public{background:#2264ef url(assets/scene.webp) center/cover;display:grid;place-content:center;height:100vh;text-align:center}
+#public section{padding:4vh 5vw;background:#fffffff5;border-radius:3vh;box-shadow:0 2vh 6vh #12357840}
+#public h1{font-size:5vh;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#public p{font-size:3.6vh;color:#174ed5;font-weight:bold}
+#public canvas{display:block;width:54vh!important;height:54vh!important;image-rendering:pixelated;margin:auto} #public{overflow:hidden}#public section{margin:0}#public b{font-size:5vh;color:#0a49cd}
+[hidden]{display:none!important}@media(max-width:900px){main{display:block}section{margin-bottom:14px}#form{margin:18px auto}body{padding:0 8px}body.projection{padding:0}#public section{margin:0}}
+</style></head><body>
+<div id="admin" hidden><header><b>活动签到</b><h2 id="event"></h2><nav><button id="export">导出 CSV</button><button id="clear" class="warn">重置签到</button><button class="primary" id="open"></button></nav></header>
+<main><section><div class="row"><h2>本机登记</h2><button id="rotate" hidden>更换二维码</button><button id="registerLocal">登记签到</button></div>
+<div id="codeBox"><canvas id="qr" hidden></canvas><p id="tip"></p><span id="link"></span><button id="qrSave" hidden>保存签到码</button></div>
+<label hidden>局域网地址<select id="ip"></select></label><hr>
+<label>签到方式<select id="mode"><option value="1">名单核验</option><option value="0">开放登记</option></select></label>
+<p id="instruction"></p><hr><p>使用 0001–1000 的手环号。未开放签到时仍可在名单中手动补签。</p></section>
+<section><div class="row"><h2>参会名单</h2><button id="add" class="primary">添加 / 导入名单</button></div>
+<div id="stats"></div><div class="row"><input id="search" placeholder="搜索编号、姓名或部门"><select id="filter"><option>全部人员</option><option>已签到</option><option>未签到</option></select></div>
+<div class="scroll"><table><thead><tr><th>编号</th><th>姓名</th><th>部门</th><th>状态</th><th>签到时间</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table><p id="empty">暂无人员，请添加名单或切换到开放登记。</p></div></section></main></div>
+<dialog id="batch"><div class="row"><h2>添加参会人员</h2><button id="template">下载模板</button></div><p>每行填编号、姓名、部门。支持粘贴 Excel 三列，或选择 .xlsx（第一张表 A–C 列）和 UTF-8 CSV 文件。部门可留空。</p>
+<label>名单文件<input id="file" type="file" accept=".xlsx,.csv,.txt,.tsv"></label><textarea id="input" rows="8" placeholder="0001,李明,市场部&#10;0002,陈晨,人力资源部"></textarea>
+<p id="error" style="color:#b32b50"></p><nav><button id="back">取消</button><button id="import" class="primary">确认添加</button></nav></dialog>
+<section id="form" hidden><h1 id="title"></h1><p id="caption"></p><form id="join">
+<label>手环编号<input id="number" maxlength="4" inputmode="numeric" pattern="[0-9]{1,4}" required placeholder="如 0001"></label>
+<label>姓名<input id="who" maxlength="40" required autocomplete="name"></label>
+<label id="group">部门（选填）<input id="dept" maxlength="60"></label><button id="submit" class="primary">确认签到</button></form><p id="result" role="status"></p></section>
+<div id="public" hidden><section><h1 id="bigTitle"></h1><p id="message"></p><canvas hidden id="bigQR"></canvas><b id="total"></b></section></div>
+<div id="status" hidden></div><script src="./assets/qr.js"></script><script src="./assets/jszip.js"></script><script>
+const $=id=>document.getElementById(id),key=location.hash.slice(1),pad=n=>String(n).padStart(4,'0')
+let info={},busy=false,joined=false,timer
+function msg(t){$('status').textContent=t;$('status').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('status').hidden=true,3800)}
+async function send(op,fields={}){
+ if(busy){if(op)setTimeout(()=>send(op,fields),100);return}
+ busy=true
+ try{
+  const response=await deskQuery('/attendance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,op,tag:info.tag,rev:info.rev,...fields}),signal:AbortSignal.timeout(8000)})
+  const data=await response.json()
+  if(data.error)throw Error(data.error)
+  if(data.same)return
+  info=data
+  if(op==='join'){joined=true;$('result').textContent='签到成功 · '+pad(fields.code)+'　'+fields.name}
+  if(op==='import'){$('batch').close();$('input').value='';$('file').value=''}
+  paint()
+ }catch(e){
+  if(op==='import')$('error').textContent=e.message
+  else if(info.role==='guest')$('result').textContent=e.message
+  else if(info.role!=='screen')msg(e.message)
+  else{$('bigQR').hidden=true;$('message').textContent='签到连接中断';info.tag=null}
+ }finally{busy=false}
+}
+function paint(){
+ const s=info
+ if(s.role==='guest'){
+  $('form').hidden=false;$('title').textContent=s.name
+  $('caption').textContent=joined?'已完成签到':!s.open?'签到暂未开放':s.strict?'请填写名单中的编号与姓名':'请填写本人信息'
+  $('join').hidden=joined||!s.open;$('group').hidden=s.strict
+  return
+ }
+ const tip=!s.open?'签到暂未开放':!s.url?'可在本机登记。手机扫码请使用桌面版。':'连接现场 Wi-Fi，扫码签到'
+ if(s.role==='screen'){stageReady()
+  document.body.className='projection';$('public').hidden=false;$('bigTitle').textContent=s.name
+  $('message').textContent=!s.open?'签到暂未开放':s.url?tip:'签到已开放，请在签到处登记'
+  $('total').textContent='已签到 '+s.signed+' 人'
+  $('bigQR').hidden=!s.open||!s.url
+  if(!$('bigQR').hidden)QR.toCanvas($('bigQR'),s.url,{width:720,margin:3})
+  return
+ }
+ $('registerLocal').disabled=!s.open||!!s.sealedAt
+ $('registerLocal').onclick=()=>{
+  if(!window.open('./check.html#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
+ }
+ $('admin').hidden=false;$('event').textContent=s.name
+ const sealed=!!s.sealedAt
+ for(const button of ['mode','open','add','rotate','clear','ip'])$(button).disabled=sealed
+ $('open').textContent=sealed?'已封存':s.open?'暂停签到':'开放签到';$('tip').textContent=sealed?'已封存，只可核对与导出':tip
+ $('mode').value=Number(s.strict);$('instruction').textContent=s.strict?'仅名单中编号与姓名均匹配的人员可签到。':'允许新编号现场登记，已登记编号不能重复签到。'
+ $('qr').hidden=!s.url;$('link').textContent=s.url
+ $('qrSave').hidden=!s.url
+ if(s.url)QR.toCanvas($('qr'),s.url,{width:236,margin:4})
+ $('ip').replaceChildren(...s.ips.map(ip=>new Option(ip,ip)));$('ip').value=s.ip||''
+ $('stats').innerHTML='<span><b>'+s.list.length+'</b>名单</span><span><b>'+s.signed+'</b>已签到</span><span><b>'+(s.list.length-s.signed)+'</b>未签到</span>'
+ renderList()
+}
+function renderList(){
+ const query=$('search').value.toLowerCase(),filter=$('filter').selectedIndex
+ const list=info.list.filter(r=>(!filter||!!r.at===(filter===1))&&[pad(r.code),r.name,r.dept].join(' ').toLowerCase().includes(query))
+ $('empty').hidden=!!list.length;$('rows').replaceChildren(...list.map(r=>{
+  const tr=document.createElement('tr')
+  for(const value of [pad(r.code),r.name,r.dept,r.at?r.via:'未签到',r.at?new Date(r.at).toLocaleString('zh-CN'):'—'])tr.insertCell().textContent=value
+  const cell=tr.insertCell()
+  for(const [label,op] of (r.at?[['撤销','undo']]:[['补签','mark'],['移除','remove']])){
+   const b=document.createElement('button');b.textContent=label;b.disabled=!!info.sealedAt
+   b.onclick=()=>{if(op==='mark'||confirm(label+' '+r.name+'？'))send(op,{code:r.code})};cell.append(b)
+  }
+  return tr
+ }))
+}
+$('qrSave').onclick=async()=>{
+ const qr=document.createElement('canvas')
+ await QR.toCanvas(qr,info.url,{width:1080,margin:4})
+ const link=document.createElement('a');link.href=qr.toDataURL('image/png');link.download='活动签到码.png';link.click()
+}
+$('join').onsubmit=e=>{e.preventDefault();send('join',{code:$('number').value,name:$('who').value,dept:$('dept').value})}
+$('mode').onchange=e=>send('strict',{value:e.target.value==='1'})
+$('ip').onchange=e=>send('address',{value:e.target.value})
+$('open').onclick=()=>send('open',{value:!info.open})
+$('rotate').onclick=()=>confirm('更换后旧签到码立即失效，保留全部记录。继续？')&&send('rotate')
+$('clear').onclick=()=>confirm('清空全部签到时间并关闭签到？保留人员名单，原二维码失效。')&&send('reset')
+$('search').oninput=$('filter').onchange=renderList
+$('add').onclick=()=>{$('error').textContent='';$('batch').showModal()}
+$('back').onclick=()=>$('batch').close()
+// Read only the first sheet and its first three columns. No formulas or links are executed.
+async function workbookRows(file){
+ const zip=await JSZip.loadAsync(file)
+ const parse=async(name,optional=false)=>{
+  const part=zip.file(name)
+  if(!part&&optional)return null
+  if(!part||part._data.uncompressedSize>10_000_000)throw Error('工作表过大或不是有效的 .xlsx 文件')
+  const doc=new DOMParser().parseFromString(await part.async('string'),'application/xml')
+  if(doc.querySelector('parsererror'))throw Error('工作表格式有误')
+  return doc
+ }
+ const book=await parse('xl/workbook.xml'),rels=await parse('xl/_rels/workbook.xml.rels')
+ const first=book.getElementsByTagNameNS('*','sheet')[0]
+ const link=first?.getAttribute('r:id')||first?.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')
+ const target=[...rels.getElementsByTagNameNS('*','Relationship')].find(n=>n.getAttribute('Id')===link)?.getAttribute('Target')
+ if(!target)throw Error('请检查第一张工作表')
+ const sheet=await parse(target.startsWith('/')?target.slice(1):'xl/'+target)
+ const strings=await parse('xl/sharedStrings.xml',true)
+ const combine=n=>[...n.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('').trim()
+ const values=strings?[...strings.getElementsByTagNameNS('*','si')].map(combine):[]
+ const lines=[]
+ for(const row of sheet.getElementsByTagNameNS('*','row')){
+  const fields=['','','']
+  for(const cell of row.getElementsByTagNameNS('*','c')){
+   const index=['A','B','C'].indexOf(cell.getAttribute('r')?.replace(/\d+$/,''))
+   if(index<0)continue
+   const kind=cell.getAttribute('t'),v=cell.getElementsByTagNameNS('*','v')[0]?.textContent||''
+   fields[index]=(kind==='s'?values[+v]||'':kind==='inlineStr'?combine(cell):v).trim().replace(/[\r\n\t]/g,' ')
+  }
+  if(fields.some(Boolean))lines.push(fields.join('\t'))
+ }
+ if(!lines.length||lines.length>1001)throw Error('请在首张表填写 1–1000 人的信息')
+ return lines.join('\n')
+}
+$('file').onchange=async e=>{
+ const f=e.target.files[0]
+ if(!f)return
+ $('import').disabled=true;$('error').textContent='';$('input').value=''
+ try{
+  if(f.size>8*1024*1024)throw Error('请选择小于 8 MB 的名单文件')
+  $('input').value=/\.xlsx$/i.test(f.name)?await workbookRows(f):await f.text()
+ }catch(e){$('error').textContent='读取失败，请检查文件或粘贴 Excel 三列。'+e.message}
+ finally{$('import').disabled=false}
+}
+$('template').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob(['\ufeff编号,姓名,部门\r\n0001,示例甲,市场部\r\n0002,示例乙,运营部\r\n'],{type:'text/csv'}))
+ a.download='签到名单模板.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+$('import').onclick=()=>{
+ try{
+  const rows=[]
+  for(const [n,line] of $('input').value.replace(/^\ufeff/,'').split(/\r?\n/).entries()){
+   if(!line.trim())continue
+   const cells=line.includes('\t')?line.split('\t'):line.split(/[,，](?=(?:[^"]*"[^"]*")*[^"]*$)/)
+   const [code,name,dept]=cells.map(x=>x.trim().replace(/^"|"$/g,'').replaceAll('""','"').trim())
+   if(!rows.length&&['编号','手环编号','手环号','号码'].includes(code)&&['姓名','名字','人员姓名'].includes(name))continue
+   if(!/^\d{1,4}$/.test(code)||+code<1||+code>1000||!name)throw Error('第 '+(n+1)+' 行的编号或姓名有误')
+   rows.push({code,name,dept})
+  }
+  if(!rows.length)throw Error('请先填写名单')
+  send('import',{rows})
+ }catch(e){$('error').textContent=e.message}
+}
+
+$('export').onclick=()=>{
+ const rows=[['编号','姓名','部门','签到方式','签到时间'],...info.list.map(r=>[pad(r.code)+'\t',r.name,r.dept,r.via||'未签到',r.at?new Date(r.at).toLocaleString('zh-CN'):''])]
+ const csv=rows.map(line=>line.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download='活动签到名单.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+send();setInterval(()=>{if(!joined)send()},1400)
+</script><script>{
+ const query=new URLSearchParams(location.search),custom=document.createElement('style')
+ custom.textContent=(query.has('own')?'html,body.screen,html.public body,.public main,#public,body.projection{background:transparent!important}':'')+
+  (query.get('logo')==='0'?'.logos{display:none!important}':'')+
+  (query.get('brand')==='0'?'.mark{display:none!important}':'')
+ document.head.append(custom)
+}
+async function stageReady(){
+ if(window.parent===window||window.firstPaintSent)return
+ window.firstPaintSent=true
+ await document.fonts.ready
+ await Promise.allSettled(Array.from(document.images,img=>img.src?img.decode():null))
+ requestAnimationFrame(()=>requestAnimationFrame(()=>parent.postMessage({type:'stage:painted'},'*')))
+}
+</script></body></html>
