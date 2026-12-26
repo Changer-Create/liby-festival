@@ -18,19 +18,38 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:12px 9px;
 dialog{width:min(520px,94%)}dialog::backdrop{background:#0a1c4488}
 #form{max-width:440px;margin:8vh auto;padding:28px}#form button{width:100%;margin-top:18px}#form input{font-size:16px}
 #status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);padding:12px 20px;color:white;background:#122651;border-radius:12px;z-index:2}
+#maintenance[aria-expanded=true]{color:white;background:#345b97}
+#maintenancePanel{padding:10px 12px;background:#fff5ed;color:#834024;border-radius:10px;margin-top:12px;font-size:14px}
+#maintenancePanel button{padding:7px 10px}
+#rows td:last-child{white-space:nowrap}
+@media(max-width:600px){
+ #admin section{padding:14px}#admin main{padding:12px 0}#stats{gap:10px;font-size:13px}#stats b{font-size:21px;padding-right:4px}#admin nav{gap:6px}#admin nav button{padding:10px 8px;font-size:14px}
+ .scroll table,#rows{display:block}
+ .scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #rows tr{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:2px 6px;padding:10px 0;border-top:1px solid #e1ebfa}
+ #rows td{padding:0;border:none;font-size:13px;color:#53698c}
+ #rows td:nth-child(-n+2){font-size:15px;font-weight:600;color:#132c58}
+ #rows td:nth-child(3){grid-area:2 / 2}
+ #rows td:nth-child(4){grid-area:2 / 1}
+ #rows td:nth-child(5){grid-area:3 / 1 / 4 / 3}
+ #rows tr:not(.signed) td:nth-child(5){display:none}
+ #rows td:last-child{grid-area:1 / 3 / 4 / 4}
+ #rows button{padding:9px 13px;font-size:14px}
+}
 #public{background:#2264ef url(assets/scene.webp) center/cover;display:grid;place-content:center;height:100vh;text-align:center}
 #public section{padding:4vh 5vw;background:#fffffff5;border-radius:3vh;box-shadow:0 2vh 6vh #12357840}
 #public h1{font-size:5vh;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#public p{font-size:3.6vh;color:#174ed5;font-weight:bold}
 #public canvas{display:block;width:54vh!important;height:54vh!important;image-rendering:pixelated;margin:auto} #public{overflow:hidden}#public section{margin:0}#public b{font-size:5vh;color:#0a49cd}
 [hidden]{display:none!important}@media(max-width:900px){main{display:block}section{margin-bottom:14px}#form{margin:18px auto}body{padding:0 8px}body.projection{padding:0}#public section{margin:0}}
 </style></head><body>
-<div id="admin" hidden><header><b>活动签到</b><h2 id="event"></h2><nav><button id="export">导出 CSV</button><button id="clear" class="warn">重置签到</button><button class="primary" id="open"></button></nav></header>
+<div id="admin" hidden><header><b>活动签到</b><h2 id="event"></h2><nav><button id="export">导出 CSV</button><button id="maintenance" aria-expanded="false" aria-controls="maintenancePanel rows">名单维护</button><button class="primary" id="open"></button></nav></header>
 <main><section><div class="row"><h2>本机登记</h2><button id="rotate" hidden>更换二维码</button><button id="registerLocal">登记签到</button></div>
 <div id="codeBox"><canvas id="qr" hidden></canvas><p id="tip"></p><span id="link"></span><button id="qrSave" hidden>保存签到码</button></div>
 <label hidden>局域网地址<select id="ip"></select></label><hr>
 <label>签到方式<select id="mode"><option value="1">名单核验</option><option value="0">开放登记</option></select></label>
 <p id="instruction"></p><hr><p>使用 0001–1000 的手环号。未开放签到时仍可在名单中手动补签。</p></section>
 <section><div class="row"><h2>参会名单</h2><button id="add" class="primary">添加 / 导入名单</button></div>
+<div class="row" id="maintenancePanel" hidden><span>可撤销签到或移除未签到人员。完成后退出维护即可补签。</span><button id="clear" class="warn">重置签到</button></div>
 <div id="stats"></div><div class="row"><input id="search" placeholder="搜索编号、姓名或部门"><select id="filter"><option>全部人员</option><option>已签到</option><option>未签到</option></select></div>
 <div class="scroll"><table><thead><tr><th>编号</th><th>姓名</th><th>部门</th><th>状态</th><th>签到时间</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table><p id="empty">暂无人员，请添加名单或切换到开放登记。</p></div></section></main></div>
 <dialog id="batch"><div class="row"><h2>添加参会人员</h2><button id="template">下载模板</button></div><p>每行填编号、姓名、部门。支持粘贴 Excel 三列，或选择 .xlsx（第一张表 A–C 列）和 UTF-8 CSV 文件。部门可留空。</p>
@@ -56,6 +75,7 @@ async function send(op,fields={}){
   info=data
   if(op==='join'){joined=true;$('result').textContent='签到成功 · '+pad(fields.code)+'　'+fields.name}
   if(op==='import'){$('batch').close();$('input').value='';$('file').value=''}
+  if(op==='reset')setMaintenance(false)
   paint()
  }catch(e){
   if(op==='import')$('error').textContent=e.message
@@ -83,10 +103,12 @@ function paint(){
  }
  $('registerLocal').disabled=!s.open||!!s.sealedAt
  $('registerLocal').onclick=()=>{
-  if(!window.open('./check.html#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
+  if(!window.open('./check.html?v=0.8.1-preview.1#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
  }
  $('admin').hidden=false;$('event').textContent=s.name
  const sealed=!!s.sealedAt
+ $('maintenance').hidden=sealed
+ if(sealed)setMaintenance(false)
  for(const button of ['mode','open','add','rotate','clear','ip'])$(button).disabled=sealed
  $('open').textContent=sealed?'已封存':s.open?'暂停签到':'开放签到';$('tip').textContent=sealed?'已封存，只可核对与导出':tip
  $('mode').value=Number(s.strict);$('instruction').textContent=s.strict?'仅名单中编号与姓名均匹配的人员可签到。':'允许新编号现场登记，已登记编号不能重复签到。'
@@ -97,17 +119,28 @@ function paint(){
  $('stats').innerHTML='<span><b>'+s.list.length+'</b>名单</span><span><b>'+s.signed+'</b>已签到</span><span><b>'+(s.list.length-s.signed)+'</b>未签到</span>'
  renderList()
 }
+function setMaintenance(open){
+ $('maintenancePanel').hidden=!open
+ $('maintenance').setAttribute('aria-expanded',open)
+ $('maintenance').textContent=open?'退出维护':'名单维护'
+}
+$('maintenance').onclick=()=>{setMaintenance($('maintenancePanel').hidden);renderList()}
 function renderList(){
  const query=$('search').value.toLowerCase(),filter=$('filter').selectedIndex
  const list=info.list.filter(r=>(!filter||!!r.at===(filter===1))&&[pad(r.code),r.name,r.dept].join(' ').toLowerCase().includes(query))
  $('empty').hidden=!!list.length;$('rows').replaceChildren(...list.map(r=>{
   const tr=document.createElement('tr')
+  tr.classList.toggle('signed',!!r.at)
   for(const value of [pad(r.code),r.name,r.dept,r.at?r.via:'未签到',r.at?new Date(r.at).toLocaleString('zh-CN'):'—'])tr.insertCell().textContent=value
   const cell=tr.insertCell()
-  for(const [label,op] of (r.at?[['撤销','undo']]:[['补签','mark'],['移除','remove']])){
-   const b=document.createElement('button');b.textContent=label;b.disabled=!!info.sealedAt
+  const maintaining=!$('maintenancePanel').hidden
+  if(!info.sealedAt&&(maintaining||!r.at)){
+   const [label,op]=r.at?['撤销','undo']:maintaining?['移除','remove']:['补签','mark']
+   const b=document.createElement('button');b.textContent=label
+   b.setAttribute('aria-label',label+' · '+pad(r.code)+' '+r.name)
+   if(maintaining)b.className='warn'
    b.onclick=()=>{if(op==='mark'||confirm(label+' '+r.name+'？'))send(op,{code:r.code})};cell.append(b)
-  }
+  }else cell.textContent='—'
   return tr
  }))
 }
