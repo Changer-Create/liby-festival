@@ -169,7 +169,7 @@ function renderFlowList(){
  $('addAfter').textContent='在第 '+(a.index+1)+' 个环节后添加'
  $('flowTarget').textContent=(a.index+1)+' · '+printable(a.index)
  $('sortHint').hidden=a.items.length<2
- a.items.forEach((q,i)=>{let b=document.createElement('button');b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span></span>';let s=b.lastChild;s.textContent=printable(i);let sm=document.createElement('small');sm.textContent=names[q.k]+(q.group?' · '+(projectOf(q)?.name||'未关联'):'')+(q.skip?' · 跳过':'')+(showing&&i===a.index?' · 当前页':'');b.classList.toggle('dim',!!q.skip&&i!==a.index);b.classList.toggle('on',showing&&i===a.index);s.append(sm);b.setAttribute('aria-pressed',i===a.index);attachSort(b,i);b.onclick=()=>showing?previewPage(i):go(i);$('list').append(b)})
+ a.items.forEach((q,i)=>{let b=document.createElement('button');b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span></span>';let s=b.lastChild;s.textContent=printable(i);let sm=document.createElement('small');const label=q.pptPage?'PPT '+q.pptPage+(q.pptWarning?' · 请检查':''):names[q.k];sm.textContent=label+(q.group?' · '+(projectOf(q)?.name||'未关联'):'')+(q.skip?' · 跳过':'')+(showing&&i===a.index?' · 当前页':'');b.classList.toggle('dim',!!q.skip&&i!==a.index);b.classList.toggle('on',showing&&i===a.index);s.append(sm);b.setAttribute('aria-pressed',i===a.index);attachSort(b,i);b.onclick=()=>showing?previewPage(i):go(i);$('list').append(b)})
  $('up').disabled=a.index===0;$('down').disabled=a.index===a.items.length-1;$('del').disabled=a.items.length===1
  if(!showing)revealFlowRow()
 }
@@ -202,7 +202,7 @@ function render(){
  personEditor(q)
  $('skip').checked=!!q.skip;$('note').value=q.notes||'';$('event').value=a.name;$('title').value=q.t;$('sub').value=q.u;$('heading').value=q.heading;$('logo').checked=q.logo;$('gift').checked=q.gift;$('giftLabel').hidden=q.k!==2
  $('w').value=a.w;$('h').value=a.h;$('size').value=a.w+'x'+a.h;if(!$('size').value)$('size').value='custom';$('custom').hidden=$('size').value!=='custom'
- renderFlowList();livePanel(q);paint();openTab(tab,false);renderTimeSettings()
+ renderFlowList();livePanel(q);showPptInfo(q);paint();openTab(tab,false);renderTimeSettings()
 }
 function paint(){
  let q=item()
@@ -239,6 +239,10 @@ $('reset').onclick=()=>{titleFocus=true;pos()[layer]=defaults(item().k)[layer];l
 let showing=false,blackout=false,queued=-1,pub=null,digits='',digitTimer,manual=false
 function printable(i){
  const q=a.items[i]
+ if(q?.pptPage){
+  const title=q.assets?.reduce((best,x)=>x.kind==='text'&&!x.hidden&&x.text.trim()&&x.size>(best?.size||0)?x:best,null)
+  return title?.text.trim().split('\n')[0].slice(0,24)||q.label
+ }
  if(q?.k!==3)return q?.t||q?.assets?.find(x=>x.kind==='text'&&!x.hidden)?.text.trim().slice(0,24)||q?.label||'无标题'
  const performers=q.people.map(p=>p.name.trim()).filter(Boolean).join('、')
  return [q.t.trim(),performers].filter(Boolean).join(' · ')||'节目展示'
@@ -367,7 +371,7 @@ function toggleBlack(){
 function jump(n){if(!Number.isInteger(n)||n<1||n>a.items.length){notify('请输入 1 到 '+a.items.length+' 之间的页码');return}$('pageNo').blur();project(n-1)}
 function keys(e){
  if($('businessWindow').open)return
- if(e.defaultPrevented||!menu.hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||$('autoDialog').open||$('groupDialog').open)return
+ if(e.defaultPrevented||!menu.hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||document.querySelector('dialog[open]'))return
  const k=e.key
  if(!showing){
   if(k==='F5'){e.preventDefault();if(!e.repeat)begin(!e.shiftKey,true);return}
@@ -587,7 +591,13 @@ const shapeTypes={
 }
 const cropTypes={original:['原始比例',0],wide:['宽屏 16∶9',16/9],normal:['横向 4∶3',4/3],square:['正方形 1∶1',1],portrait:['竖向 3∶4',3/4],circle:['圆形',1]}
 const strokeWeights=[0,1,2,3,4,6,8,12,16,24]
-const pictureRatio=art=>cropTypes[art.crop]?.[1]||art.aspect
+const pictureRatio=art=>art.crop==='frame'&&art.frame||cropTypes[art.crop]?.[1]||art.aspect
+function selectCrop(id,art){
+ const select=$(id),frame=select.querySelector('option[value="frame"]')
+ if(art.frame&&!frame)select.add(new Option('PPT 原框','frame'),0)
+ if(!art.frame)frame?.remove()
+ select.value=art.crop||'original'
+}
 const shapeName=art=>shapeTypes[art.shape]?.[0]||'矩形'
 const angleOf=p=>Number.isFinite(p.angle)?p.angle:0
 const normAngle=n=>Math.round(((((n+180)%360)+360)%360-180)*10)/10
@@ -630,7 +640,8 @@ function artPose(art){
  }
  return art.poses[key]
 }
-const widthLimit=art=>art.kind?100:Math.min(100,100*pictureRatio(art)*a.h/a.w)
+const extentLimit=art=>art.pptBleed?500:100
+const widthLimit=art=>extentLimit(art)*(art.kind?1:Math.min(1,pictureRatio(art)*a.h/a.w))
 function setStyle(art,el,p){
  const child=el.firstChild
  if(art.kind==='text'){
@@ -641,6 +652,12 @@ function setStyle(art,el,p){
    borderRadius:art.bg?'.15em':'0',padding:art.bg?'.12em .28em':'0',
    textShadow:art.shadow?'0 .04em .12em #102c74b0':'none'
   })
+  if(art.pptText){
+   const {line,italic,underline,strike}=art.pptText
+   Object.assign(child.style,{lineHeight:String(line),minHeight:line+'em',letterSpacing:'normal',
+    fontStyle:italic?'italic':'normal',fontWeight:art.bold?'700':'400',
+    textDecoration:[underline?'underline':'',strike?'line-through':''].join(' ').trim()||'none'})
+  }
  }else if(art.kind==='shape'){
   child.style.height=p.h+'cqh'
   const width=p.w*a.w/a.h*10.8,height=p.h*10.8
@@ -650,12 +667,22 @@ function setStyle(art,el,p){
    child.replaceChildren(shapeSVG(art.shape,width,height,art.fill,art.stroke,art.weight))
   }
  }else{
-  const cropped=!!cropTypes[art.crop]?.[1]
+  const cropped=!!cropTypes[art.crop]?.[1]||art.crop==='frame'&&!art.stretch
   child.style.height=p.w*a.w/a.h/pictureRatio(art)+'cqh'
   child.style.objectFit=cropped?'cover':'fill'
   child.style.objectPosition=(art.cropX??50)+'% '+(art.cropY??50)+'%'
   child.style.borderRadius=art.crop==='circle'?'50%':''
-  child.style.transform=art.flip?'scaleX(-1)':''
+  // Retain the uncropped picture for the original-ratio option. Clip within the
+  // in-flow frame so the selection handles and the detached projector agree.
+  const clip=art.crop==='frame'&&art.pptCrop
+  el.style.overflow=clip?'hidden':''
+  child.style.transformOrigin=clip?'0 0':''
+  if(clip){
+   const sx=1/(1-clip.l-clip.r),sy=1/(1-clip.t-clip.b)
+   const tx=art.flip?1+clip.l*sx:-clip.l*sx
+   child.style.objectFit='fill'
+   child.style.transform='translate('+100*tx+'%,'+(-100*clip.t*sy)+'%) scale('+(art.flip?-sx:sx)+','+sy+')'
+  }else child.style.transform=art.flip?'scaleX(-1)':''
  }
  child.style.opacity=art.alpha/100
 }
@@ -671,11 +698,25 @@ function unionBounds(objects){
  const l=Math.min(...boxes.map(b=>b.l)),r=Math.max(...boxes.map(b=>b.r)),t=Math.min(...boxes.map(b=>b.t)),b=Math.max(...boxes.map(b=>b.b))
  return boundsOf((l+r)/2,(t+b)/2,r-l,b-t)
 }
+// The stage itself clips full-width presentations. For letterboxed pages, map
+// the original slide edges into the rotated layer's own coordinates as well.
+function slideClip(bleed,b){
+ if(!bleed||(!bleed.x&&!bleed.y)||!b.w||!b.h)return ''
+ const l=bleed.x*a.w/100,t=bleed.y*a.h/100,r=a.w-l,d=a.h-t
+ return 'polygon('+[[l,t],[r,t],[r,d],[l,d]].map(([x,y])=>{
+  const local=turnVector(x-b.cx,y-b.cy,-b.angle)
+  return (50+100*local.x/b.w)+'% '+(50+100*local.y/b.h)+'%'
+ }).join(',')+')'
+}
+function moveDelta(arts,b,dx,dy){
+ if(arts.every(art=>art.pptBleed))return [dx,dy]
+ return [clamp(dx,Math.min(0,-b.l),Math.max(0,a.w-b.r)),clamp(dy,Math.min(0,-b.t),Math.max(0,a.h-b.b))]
+}
 function placeArt(art,el,i){
  if(!el)return
- const p=artPose(art),max=widthLimit(art),min=art.kind==='text'?3:Math.min(1,max)
+ const p=artPose(art),max=widthLimit(art),min=item().pptPage?Math.min(.05,max):art.kind==='text'?3:Math.min(1,max)
  p.w=clamp(p.w,min,max)
- if(art.kind==='shape')p.h=clamp(p.h??18,.3,100)
+ if(art.kind==='shape')p.h=clamp(p.h??18,.3,extentLimit(art))
  el.style.width=p.w+'%'
  setStyle(art,el,p)
  const w=p.w*a.w/100,angle=angleOf(p)
@@ -692,12 +733,16 @@ function placeArt(art,el,i){
   }
  }
  const raw=boundsOf(0,0,w,h,angle)
- const fit=Math.min(1,a.w/raw.width,a.h/raw.height)
+ const bleed=art.pptBleed
+ const fit=bleed?1:Math.min(1,a.w/raw.width,a.h/raw.height)
  const halfX=raw.width*fit*50/a.w,halfY=raw.height*fit*50/a.h
- p.x=clamp(p.x,halfX,100-halfX);p.y=clamp(p.y,halfY,100-halfY)
+ const minX=bleed?bleed.x-halfX+Math.min(halfX,.01):halfX
+ const minY=bleed?bleed.y-halfY+Math.min(halfY,.01):halfY
+ p.x=clamp(p.x,minX,100-minX);p.y=clamp(p.y,minY,100-minY)
  const box=boundsOf(p.x*a.w/100,p.y*a.h/100,w*fit,h*fit,angle)
  box.fit=fit
  geometry.set(art,box)
+ el.style.clipPath=slideClip(bleed,box)
  el.classList.toggle('back',!!art.back);el.classList.toggle('locked',!!art.lock)
  el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.visibility=art.hidden?'hidden':''
  el.style.transform='translate(-50%,-50%) rotate('+angle+'deg) scale('+fit+')'
@@ -707,10 +752,10 @@ function placeArt(art,el,i){
  $('artValue').textContent=p.w.toFixed(1)+'%'
  $('artAlpha').value=art.alpha;$('alphaValue').textContent=art.alpha+'%'
  if(document.activeElement!==$('artAngle'))$('artAngle').value=angle
- if(art.kind==='shape'){$('shapeHeight').value=p.h;$('heightValue').textContent=p.h.toFixed(1)+'%'}
+ if(art.kind==='shape'){$('shapeHeight').max=extentLimit(art);$('shapeHeight').value=p.h;$('heightValue').textContent=p.h.toFixed(1)+'%'}
  for(const key of ['x','y']){
-  const input=$('art'+key),half=key==='x'?halfX:halfY
-  input.min=half;input.max=100-half;input.value=p[key];input.disabled=!!art.lock
+  const input=$('art'+key),min=key==='x'?minX:minY
+  input.min=min;input.max=100-min;input.value=p[key];input.disabled=!!art.lock
   $('artO'+key).textContent=p[key].toFixed(1)+'%'
  }
 }
@@ -915,7 +960,7 @@ function nudgeObjects(axis,delta){
  const arts=chosen(),b=unionBounds(arts)
  if(!b||arts.some(x=>x.lock||x.hidden))return
  remember(stage)
- moveObjects(arts,axis?0:clamp(delta*a.w/100,-b.l,a.w-b.r),axis?clamp(delta*a.h/100,-b.t,a.h-b.b):0)
+ moveObjects(arts,...moveDelta(arts,b,axis?0:delta*a.w/100,axis?delta*a.h/100:0))
  arrangeArt();scheduleDraft()
 }
 function alignObjects(command){
@@ -1075,9 +1120,9 @@ function assetPanel(){
   $('strokeColor').disabled=$('strokeWidth').disabled=art.shape==='line'
  }
  if(!art.kind){
-  $('cropMode').value=art.crop||'original'
+  selectCrop('cropMode',art)
   const ratio=pictureRatio(art)
-  $('cropPosition').hidden=!cropTypes[art.crop]?.[1]||Math.abs(art.aspect-ratio)<.0001
+  $('cropPosition').hidden=(art.crop==='frame'?!!(art.stretch||art.pptCrop):!cropTypes[art.crop]?.[1])||Math.abs(art.aspect-ratio)<.0001
   $('cropX').parentElement.hidden=art.aspect<=ratio
   $('cropY').parentElement.hidden=art.aspect>=ratio
   $('cropX').value=art.cropX??50;$('cropY').value=art.cropY??50
@@ -1115,7 +1160,8 @@ $('replacement').onchange=async e=>{
  try{
   const data=await readImage(f)
   if(art!==activeArt()||showing)return
-  remember();Object.assign(art,data,{name:f.name,cropX:50,cropY:50});redrawAssets([art])
+  remember();delete art.stretch;delete art.pptCrop
+  Object.assign(art,data,{name:f.name,cropX:50,cropY:50});redrawAssets([art]);scheduleDraft()
  }catch{notify('图片读取失败')}
 }
 $('freeFamily').replaceChildren(...Array.from($('family').children,n=>n.cloneNode(true)))
@@ -1185,9 +1231,15 @@ $('artFiles').onchange=e=>{const files=Array.from(e.target.files);e.target.value
 window.addEventListener('dragover',e=>e.preventDefault())
 window.addEventListener('drop',e=>{
  e.preventDefault()
- if(!canvasFrame.contains(e.target)||showing||document.fullscreenElement)return
+ if(showing||document.fullscreenElement||document.querySelector('dialog[open]'))return
+ const files=Array.from(e.dataTransfer.files)
+ if(files.some(f=>/\.pptx?$/i.test(f.name))){
+  if(files.length!==1)return notify('请一次拖入一份 PPT。')
+  return importPpt(files[0])
+ }
+ if(!canvasFrame.contains(e.target))return
  const r=stage.getBoundingClientRect()
- addArt(Array.from(e.dataTransfer.files),{x:(e.clientX-r.left)*100/r.width,y:(e.clientY-r.top)*100/r.height})
+ addArt(files,{x:(e.clientX-r.left)*100/r.width,y:(e.clientY-r.top)*100/r.height})
 })
 
 // Presentation timing always stays in the control window, including on external screens.
@@ -1761,7 +1813,7 @@ function beginArtDrag(e,art){
    x+=smartSnap('guideX',[box.cx+x,box.l+x,box.r+x],xs,range)
    y+=smartSnap('guideY',[box.cy+y,box.t+y,box.b+y],ys,range)
   }else clearGuides()
-  const mx=clamp(x,-box.l,a.w-box.r),my=clamp(y,-box.t,a.h-box.b)
+  const [mx,my]=moveDelta(arts,box,x,y)
   if(mx!==x)$('guideX').hidden=true
   if(my!==y)$('guideY').hidden=true
   for(const entry of origin)Object.assign(artPose(entry.art),{x:entry.p.x+mx*100/a.w,y:entry.p.y+my*100/a.h})
@@ -1792,12 +1844,12 @@ function beginTransform(e,direction){
   if(proportional){
    const k=(b.w*b.w*fx+b.h*b.h*fy)/(b.w*b.w+b.h*b.h)
    const min=Math.max(.01,...entries.map(({art,p,size})=>art.kind==='text'?Math.max(3/p.w,8/size):art.kind==='shape'?Math.max(1/p.w,.3/p.h):Math.min(1,widthLimit(art))/p.w))
-   const max=Math.min(...entries.map(({art,p,size})=>Math.min(widthLimit(art)/p.w,art.kind==='text'?400/size:art.kind==='shape'?100/p.h:Infinity)))
-   const pageLimit=many?Math.min((sx>0?a.w-b.l:b.r)/b.w,(sy>0?a.h-b.t:b.b)/b.h):Infinity
+   const max=Math.min(...entries.map(({art,p,size})=>Math.min(widthLimit(art)/p.w,art.kind==='text'?400/size:art.kind==='shape'?extentLimit(art)/p.h:Infinity)))
+   const pageLimit=many?Math.max(1,Math.min((sx>0?a.w-b.l:b.r)/b.w,(sy>0?a.h-b.t:b.b)/b.h)):Infinity
    fx=fy=clamp(k,min,Math.min(max,pageLimit))
   }else{
-   fx=clamp(fx,(first.art.kind==='text'?3:1)/first.p.w,100/first.p.w)
-   if(first.art.kind==='shape')fy=clamp(fy,.3/first.p.h,100/first.p.h)
+   fx=clamp(fx,(first.art.kind==='text'?3:1)/first.p.w,extentLimit(first.art)/first.p.w)
+   if(first.art.kind==='shape')fy=clamp(fy,.3/first.p.h,extentLimit(first.art)/first.p.h)
   }
   const shift=turnVector(sx*b.w*(fx-1)/2,sy*b.h*(fy-1)/2,b.angle)
   for(const {art,p,box,size} of entries){
@@ -2012,7 +2064,7 @@ function syncRibbon(){
   $('quickStroke').disabled=$('quickWeight').disabled=art.shape==='line'
  }
  if(type==='image'){
-  $('quickCrop').value=art.crop||'original'
+  selectCrop('quickCrop',art)
   $('quickFlip').setAttribute('aria-pressed',!!art.flip)
  }
  if(type==='shape'||type==='image'){
@@ -2070,7 +2122,7 @@ function styleShape(patch,el=null){
 }
 function applyCrop(crop){
  const art=activeArt()
- if(!art||art.kind||showing||!Object.hasOwn(cropTypes,crop))return
+ if(!art||art.kind||showing||!(Object.hasOwn(cropTypes,crop)||crop==='frame'&&art.frame))return
  remember()
  art.crop=crop;art.cropX=50;art.cropY=50
  assetPanel();arrangeArt();scheduleDraft()
@@ -2341,6 +2393,428 @@ document.addEventListener('keydown',e=>{
 })
 
 
+// Only this function and the pinned, local parser factory run in a dedicated Worker.
+// The document is sent as a File, never concatenated into code or injected into the DOM.
+function pptWorker(engine){
+ const {parse,layoutText,placeGroupChild,renderSlideToSvg,renderElementToSvg,readImageMetadata}=engine()
+ const mb=1024*1024,limit=message=>{throw Object.assign(Error(message),{user:true})}
+ const measure=typeof OffscreenCanvas==='function'?new OffscreenCanvas(1,1).getContext('2d'):null
+ const measureText=measure?(s,run,scale)=>{
+  const fonts=run.fonts.map(f=>JSON.stringify(f)).join(',')
+  measure.font=(run.i?'italic ':'')+(run.b?'bold ':'')+run.size*scale+'px '+(fonts?fonts+',':'')+'Arial, "Microsoft YaHei", sans-serif'
+  return measure.measureText(s).width
+ }:undefined
+
+ // Only the blobs produced while parsing this file can be used as image sources.
+ // Keep the registry scoped to the worker. No fetch, external links or embedded fonts.
+ const assets=new Map(),createURL=URL.createObjectURL.bind(URL)
+ URL.createObjectURL=blob=>{
+  const url=createURL(blob)
+  assets.set(url,blob)
+  return url
+ }
+ function inline(url){
+  const blob=assets.get(url)
+  if(!blob||!/^image\/(png|jpe?g|gif|bmp|webp|svg\+xml|tiff?)$/i.test(blob.type))return ''
+  if(blob.size>48*mb)limit('单张图片超过 48 MB，请压缩图片后再导入。')
+  const reader=new FileReaderSync()
+  const meta=readImageMetadata(new Uint8Array(reader.readAsArrayBuffer(blob)))
+  if(meta&&meta.width*meta.height>64000000)limit('单张图片像素过高，请缩小原图后再导入。')
+  return reader.readAsDataURL(blob)
+ }
+ function svgImages(svg){
+  return svg.replace(/blob:[^"'<>\s)]+/g,inline)
+ }
+ function color(value,fallback='#000000'){
+  if(/^#[a-f0-9]{6}$/i.test(value))return {hex:value,alpha:100}
+  const match=/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/.exec(value)
+  if(!match)return {hex:fallback,alpha:100}
+  return {
+   hex:'#'+match.slice(1,4).map(n=>Math.round(Math.min(255,+n)).toString(16).padStart(2,'0')).join(''),
+   alpha:Math.round(Math.min(1,Number(match[4]??1))*100)
+  }
+ }
+ const visible=paint=>paint&&paint.type!=='none'&&color(paint.color).alpha>0
+ const stroked=el=>el.stroke?.width>0&&color(el.stroke.color).alpha>0
+ function rotate(el,x,y){
+  const rad=el.rot*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad)
+  return {x:el.x+el.w/2+x*cos-y*sin,y:el.y+el.h/2+x*sin+y*cos}
+ }
+ // Group transforms include scaling in child coordinates and rotation about the group centre.
+ function childFrame(group,child){
+  const box=placeGroupChild(group,child),sx=group.flipH?-1:1,sy=group.flipV?-1:1
+  const c=rotate(group,(box.x+box.w/2-group.w/2)*sx,(box.y+box.h/2-group.h/2)*sy)
+  return {...box,x:c.x-box.w/2,y:c.y-box.h/2,rot:group.rot+sx*sy*box.rot,
+   flipH:!!group.flipH!==!!box.flipH,flipV:!!group.flipV!==!!box.flipV}
+ }
+ function textStyle(run,scale){
+  const paint=color(run.color)
+  return {bold:!!run.b,italic:!!run.i,underline:!!run.u,strike:!!run.strike,
+   fonts:run.fonts,size:run.size*scale,color:paint.hex,alpha:paint.alpha}
+ }
+ // Keep ordinary text boxes editable. Separate genuinely different colours/sizes so that
+ // editing one run doesn't erase the typography of neighbouring runs.
+ function textLayers(el,body,add){
+  if(!body?.paragraphs?.length)return
+  const layout=layoutText(body,el.w,el.h,{measureText,includeCarets:false})
+  const [a,b,c,d,e,f]=layout.transform,angle=el.rot+Math.atan2(b,a)*180/Math.PI
+  const blocks=[]
+  for(const line of layout.lines){
+   const paragraph=body.paragraphs[line.paragraphIndex],parts=[]
+   for(const segment of line.segments){
+    const run=paragraph.runs[segment.runIndex]||paragraph.runs[0]
+    if(!run||!segment.text)continue
+    const style=textStyle(run,layout.scale),key=JSON.stringify(style)
+    const prev=parts.at(-1)
+    if(prev?.key===key){prev.text+=segment.text;prev.w=segment.x+segment.width-prev.x}
+    else parts.push({key,style,text:segment.text,x:segment.x,w:segment.width})
+   }
+   for(const part of parts){
+    if(!part.text.trim()||!part.style.alpha)continue
+    if(part.text.length>1500)limit('有一行文字超过 1500 个字符，请拆分该文本框后再导入。')
+    const single=parts.length===1&&layout.columns===1
+    const align=single&&['center','right'].includes(line.align)?line.align:'left'
+    const left=body.insets[3],right=layout.layoutWidth-body.insets[1]
+    const anchor=single?line.anchorX:part.x
+    const space=align==='center'?2*Math.min(anchor-left,right-anchor):align==='right'?anchor-left:right-anchor
+    const w=Math.max(part.w+1,Math.min(single?space:part.w+2,layout.layoutWidth))
+    const x=anchor+(align==='center'?0:align==='right'?-w/2:w/2)
+    const y=single?line.y+line.height/2:line.baseline-.28*part.style.size
+    const prev=blocks.at(-1)
+    // Keep automatic line breaks out of the editable text. Otherwise a different
+    // fallback font can wrap the line again, leaving one character on its own.
+    const start=line.segments[0],end=line.segments.at(-1)
+    const gap=prev?.paragraph===paragraph&&start.runIndex>=0&&prev.end.runIndex===start.runIndex
+     ?paragraph.runs[start.runIndex].text.slice(prev.end.to,start.from):'\n'
+    const join=/^\s*$/.test(gap)?gap:'\n'
+    if(single&&prev?.single&&prev.key===part.key&&align===prev.align&&
+      Math.abs(prev.x-x)<.1&&Math.abs(prev.w-w)<.1&&Math.abs(prev.line-line.height)<.1&&
+      Math.abs(prev.y+prev.h/2+line.height/2-y)<.2&&prev.text.length+join.length+part.text.length<=1500){
+     prev.text+=join+part.text;prev.h+=line.height;prev.y+=line.height/2;prev.end=end;prev.paragraph=paragraph
+    }else blocks.push({...part,x,y,w,h:line.height,line:line.height,single,align,paragraph,end})
+   }
+  }
+  for(const part of blocks){
+   const {x,y,w,h,text,style,align}=part
+   const pos=rotate(el,a*x+c*y+e-el.w/2,b*x+d*y+f-el.h/2)
+   add({kind:'text',...pos,w,h,text,angle,align,...style,line:part.line/style.size})
+  }
+ }
+ function tableLayers(table,add){
+  let y=0
+  table.rows.forEach((row,i)=>{
+   let x=0
+   row.cells.forEach((cell,j)=>{
+    const w=table.colWidths.slice(j,j+cell.colSpan).reduce((s,v)=>s+v,0)||table.colWidths[j]
+    const h=table.rows.slice(i,i+cell.rowSpan).reduce((s,v)=>s+v.height,0)||row.height
+    if(cell.text&&!cell.merged){
+     const pos=rotate(table,x+(w-table.w)/2,y+(h-table.h)/2)
+     textLayers({x:pos.x-w/2,y:pos.y-h/2,w,h,rot:table.rot},
+      {...cell.text,insets:cell.margins||cell.text.insets,anchor:cell.vAlign||cell.text.anchor},add)
+    }
+    x+=table.colWidths[j]||0
+   })
+   y+=row.height
+  })
+ }
+ function illustration(el,base,add){
+  // Render just this object's appearance. Text is removed before making the picture.
+  const pad=stroked(el)?el.stroke.width/2:0
+  const w=el.w+pad*2,h=el.h+pad*2
+  if(w<=0||h<=0)return
+  const {defs,markup}=renderElementToSvg({...el,x:pad,y:pad,rot:0,link:undefined},
+   {textMode:'svg',measureText,includeEditMarkers:false})
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+w+' '+h+'"><defs>'+defs+'</defs>'+markup+'</svg>'
+  add({...base,w,h,svg:svgImages(svg)})
+ }
+ function page(pres,slide){
+  const layers=[],warnings=new Set()
+  const {width,height}=pres
+  let weight=0,visited=0
+  // Test the slide axes and the object's own axes. Never pull a presenter's
+  // spare captions or rehearsal instructions from the pasteboard onto the screen.
+  function position({x,y,w,h,angle}){
+   const r=angle*Math.PI/180,c=Math.cos(r),s=Math.sin(r)
+   const dx=x-width/2,dy=y-height/2,cos=Math.abs(c),sin=Math.abs(s)
+   const W=cos*w+sin*h,H=sin*w+cos*h
+   if(2*Math.abs(dx)>=width+W||2*Math.abs(dy)>=height+H||
+      2*Math.abs(dx*c+dy*s)>=w+width*cos+height*sin||
+      2*Math.abs(dy*c-dx*s)>=h+height*cos+width*sin)return 'outside'
+   return 2*Math.abs(dx)+W>width+.01||2*Math.abs(dy)+H>height+.01?'edge':'inside'
+  }
+  function add(layer){
+   if(![layer.x,layer.y,layer.w,layer.h,layer.angle].every(Number.isFinite))limit('存在无法识别的对象坐标，请另存为 PPTX 后重试。')
+   if(layer.w<=0||layer.h<=0)return
+   const placement=position(layer)
+   if(placement==='outside'){warnings.add('已跳过完全在页面外的对象');return}
+   if(placement==='edge')layer.bleed=true
+   if(layers.length>=800)limit('单页图层过多，请拆分该页后再导入。')
+   weight+=layer.src?.length||layer.svg?.length||layer.text?.length||0
+   if(weight>100*mb)limit('单页图片数据过大，请压缩该页图片后重试。')
+   layers.push(layer)
+  }
+  function visit(el,depth=0){
+   if(++visited>4000||depth>40)limit('单页组合或对象过多，请简化页面后再导入。')
+   const base={x:el.x+el.w/2,y:el.y+el.h/2,w:el.w,h:el.h,angle:el.rot,name:el.name||''}
+   if(el.kind==='group'){
+    for(const child of el.children)visit(childFrame(el,child),depth+1)
+   }else if(base.w>0&&base.h>0&&position(base)==='outside'){
+    warnings.add('已跳过完全在页面外的对象')
+   }else if(el.kind==='table'){
+    const rows=el.rows.map(row=>({...row,cells:row.cells.map(cell=>({...cell,text:null}))}))
+    illustration({...el,rows},{...base,name:'表格底图'},add)
+    tableLayers(el,add)
+   }else if(el.kind==='shape'){
+    if(visible(el.fill)||stroked(el)){
+     const rect=/^M 0 0 L [\d.]+ 0 L [\d.]+ [\d.]+ L 0 [\d.]+ Z$/.test(el.path)
+     if(rect&&el.fill?.type==='solid'&&!stroked(el)&&!el.effects){
+      const paint=color(el.fill.color)
+      add({...base,kind:'shape',shape:'rect',fill:paint.hex,alpha:paint.alpha})
+     }else illustration({...el,text:null},{...base,name:base.name||'图形'},add)
+    }
+    if(el.text)textLayers(el,el.text,add)
+   }else if(el.kind==='image'){
+    if(el.media)warnings.add('音视频仅保留封面')
+    if(!el.src||!assets.has(el.src)&&!el.src.startsWith('data:image/')){
+     warnings.add('外链或缺失图片未导入');return
+    }
+    const crop=el.crop
+    const simpleCrop=!crop||[crop.l,crop.r,crop.t,crop.b].every(n=>Number.isFinite(n)&&n>=0)&&
+     crop.l+crop.r<.9999&&crop.t+crop.b<.9999
+    if(simpleCrop&&!el.clipPath&&!el.flipV&&!el.filter&&!el.duotone&&!el.effects&&!stroked(el)){
+     const src=inline(el.src)||(/^data:image\/(png|jpeg|webp);base64,/i.test(el.src)?el.src:'')
+     if(src)return add({...base,src,crop,flip:!!el.flipH,alpha:Math.round(100*(el.alpha??1))})
+    }
+    illustration({...el,media:undefined},base,add)
+   }else if(el.preview){
+    illustration(el,base,add);warnings.add('特殊对象转为图片')
+   }else warnings.add('部分特殊对象未导入')
+  }
+  const fill=slide.background
+  const plain=!visible(fill)||fill.type==='solid'&&color(fill.color).alpha===100
+  const solid=plain?color(fill?.color,'#ffffff').hex:''
+  const svg=plain?'':svgImages(renderSlideToSvg({width,height,slides:[]},{background:fill,elements:[]},{textMode:'svg'}))
+  for(const element of slide.elements)visit(element)
+  if(slide.animations?.length||slide.transition)warnings.add('动画和切换按静态画面导入')
+  return {layers,solid,svg,skip:!!slide.hidden,notes:slide.notes||'',warnings:Array.from(warnings)}
+ }
+ let deck,index=0,count=0
+ self.onmessage=async({data})=>{
+  try{
+   if(data.file){
+    deck=await parse(await data.file.arrayBuffer(),{embeddedFonts:'source',zip:{
+     maxEntries:12000,maxEntryBytes:100*mb,maxTotalBytes:320*mb,maxCompressionRatio:1000
+    }})
+    if(!deck.slides.length||![deck.width,deck.height].every(n=>Number.isFinite(n)&&n>0))limit('没有找到可导入的幻灯片。')
+    if(deck.slides.length>300)limit('每次可导入 300 页，请拆分演示文稿后重试。')
+    postMessage({total:deck.slides.length,width:deck.width,height:deck.height})
+   }else if(data.next&&deck){
+    const result=page(deck,deck.slides[index++])
+    count+=result.layers.length
+    if(count>12000)limit('图层过多，请分批导入。')
+    postMessage({index,result})
+    if(index===deck.slides.length)deck.dispose?.()
+   }
+  }catch(error){
+   const message=String(error?.message||'')
+   const reason=error?.user?message:
+    /password|encrypt|加密|密码/i.test(message)?'文件已加密，请用 PowerPoint 或 WPS 另存为无密码的副本。':
+    error?.name==='ZipSafetyError'?'文件压缩结构异常或解压后过大，请检查源文件。':
+    '无法读取这份 PPT，请确认文件完整，或另存为 PPTX 后重试。'
+   postMessage({error:reason})
+  }
+ }
+}
+
+// PPT pages use ordinary activity items and layers. The parser is needed only at import.
+const pptDialog=$('pptDialog'),pptInput=$('pptFile')
+let pptEngineLoading
+async function loadPptEngine(){
+ if(typeof eventStagePptEngine!=='function'){
+  pptEngineLoading??=new Promise((resolve,reject)=>{
+   const script=document.createElement('script')
+   script.src='./ppt/engine-0.8.0.js'
+   script.onload=resolve
+   script.onerror=()=>{pptEngineLoading=null;script.remove();reject(Error('导入组件未加载，请检查页面文件或网络后重试。'))}
+   document.head.append(script)
+  })
+  await pptEngineLoading
+ }
+ // Both functions are application code, independent of the selected file.
+ const code='('+pptWorker.toString()+')('+eventStagePptEngine.toString()+')'
+ const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+ try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
+}
+function pptFont(families){
+ const aliases={'等线':'ya',dengxian:'ya','微软雅黑':'ya','微软雅黑 light':'ya','microsoft yahei ui':'ya',
+  '黑体':'wh','宋体':'ws','新宋体':'ws','楷体':'wk','仿宋':'fang','苹方-简':'ping','思源黑体':'sans','思源宋体':'serifSC',
+  calibri:'arial',aptos:'arial','aptos display':'arial','helvetica neue':'arial',helvetica:'arial'}
+ for(const face of families||[]){
+  const name=face.trim().toLowerCase()
+  const key=Object.keys(fonts).find(id=>fonts[id][1].toLowerCase()===name||fonts[id][0].toLowerCase()===name)
+  if(key)return key
+  if(Object.hasOwn(aliases,name))return aliases[name]
+ }
+ return 'sans'
+}
+function pptFit(paper,plan){
+ const scale=Math.min(plan.w/paper.width,plan.h/paper.height)
+ return {x:(1-paper.width*scale/plan.w)/2,y:(1-paper.height*scale/plan.h)/2,
+  sx:scale/plan.w,sy:scale/plan.h,ratio:plan.w/plan.h,key:plan.w+'/'+plan.h}
+}
+async function pptPicture(layer,fit,isBackground=false){
+ // SVG is an intermediate image only. Never insert its XML in a document or a saved plan.
+ const image=new Image()
+ const w=layer.w*fit.sy*1620,h=layer.h*fit.sy*1620
+ if(layer.svg){
+  const size=' width="'+Math.max(1,Math.round(Math.min(4096,w)))+'" height="'+Math.max(1,Math.round(Math.min(4096,h)))+'"'
+  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(layer.svg.replace('<svg ','<svg'+size+' '))
+ }else{
+  if(!/^data:image\/(?:png|jpe?g|webp|gif|bmp|svg\+xml|tiff?);base64,/i.test(layer.src||''))throw Error('图片类型无法识别。')
+  image.src=layer.src
+ }
+ await image.decode()
+ const aspect=image.naturalWidth/image.naturalHeight
+ if(!isBackground&&/^data:image\/(?:png|jpeg|webp);base64,/i.test(layer.src)&&
+    layer.src.length<1400000&&image.naturalWidth*image.naturalHeight<=6000000)return {src:layer.src,aspect}
+ const canvas=document.createElement('canvas')
+ const W=isBackground?fit.ratio*1620:layer.svg?w:image.naturalWidth
+ const H=isBackground?1620:layer.svg?h:image.naturalHeight
+ const shrink=Math.min(1,3840/Math.max(W,H),Math.sqrt(5500000/(W*H)))
+ canvas.width=Math.max(1,Math.round(W*shrink));canvas.height=Math.max(1,Math.round(H*shrink))
+ const ctx=canvas.getContext('2d')
+ if(!ctx)throw Error('没有足够的内存处理图片。')
+ if(isBackground){
+  ctx.fillStyle='#111827';ctx.fillRect(0,0,canvas.width,canvas.height)
+  const x=fit.x*canvas.width,y=fit.y*canvas.height
+  ctx.drawImage(image,x,y,canvas.width-x*2,canvas.height-y*2)
+ }else ctx.drawImage(image,0,0,canvas.width,canvas.height)
+ const src=canvas.width*canvas.height<120000?canvas.toDataURL():canvas.toDataURL('image/webp',.94)
+ canvas.width=canvas.height=0
+ if(!/^data:image\/(png|jpeg|webp);base64,/.test(src))throw Error('图片生成失败。')
+ return {src,aspect:W/H}
+}
+async function pptPage(raw,index,paper,fit,signal){
+ const q={...make(0,'',''),heading:'none',logo:false,label:'PPT 第 '+index+' 页',pptPage:index,
+  notes:raw.notes,skip:raw.skip,assets:[],fit:'contain'}
+ const warnings=new Set(raw.warnings)
+ if(!raw.svg&&Math.max(fit.x,fit.y)<.0001)q.solid=raw.solid
+ else{
+  const svg=raw.svg||'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="'+raw.solid+'"/></svg>'
+  q.bg=(await pptPicture({svg,w:paper.width,h:paper.height},fit,true)).src
+ }
+ for(const [i,layer] of raw.layers.entries()){
+  signal.throwIfAborted()
+  const pose={x:100*(fit.x+layer.x*fit.sx),y:100*(fit.y+layer.y*fit.sy),
+   w:100*layer.w*fit.sx,h:100*layer.h*fit.sy,angle:normAngle(layer.angle)}
+  const item={alpha:clamp(layer.alpha??100,0,100),poses:{[fit.key]:pose},lock:false,back:false}
+  if(layer.bleed)item.pptBleed={x:Math.max(0,100*fit.x),y:Math.max(0,100*fit.y)}
+  if(layer.kind==='text'){
+   const size=clamp(layer.size*fit.sy*1080,8,400)
+   q.assets.push({...item,kind:'text',text:layer.text,font:pptFont(layer.fonts),size:+size.toFixed(2),
+    bold:layer.bold,align:layer.align,color:layer.color,bg:false,shadow:false,fill:'#132860',
+    pptText:{line:clamp(layer.line,.8,3),italic:layer.italic,underline:layer.underline,strike:layer.strike}})
+  }else if(layer.kind==='shape'){
+   q.assets.push({...item,kind:'shape',shape:layer.shape,fill:layer.fill,stroke:'#123b8c',weight:0})
+  }else{
+   try{
+    const data=await pptPicture(layer,fit)
+    const frame=layer.w/layer.h
+    if(layer.crop)item.pptCrop=layer.crop
+    q.assets.push({...item,...data,name:layer.name||'PPT 图片 '+(i+1),flip:!!layer.flip,
+     frame,crop:'frame',stretch:Math.abs(data.aspect-frame)>.001,cropX:50,cropY:50})
+   }catch{warnings.add('有图片无法读取')}
+  }
+ }
+ if(warnings.size)q.pptWarning=Array.from(warnings).join('。')+'。'
+ return q
+}
+async function importPpt(file){
+ if(!file||showing||binding||document.querySelector('dialog[open]')||document.fullscreenElement)return
+ closeCanvasMenu();pointerSession?.abort()
+ const plan=a,anchor=item(),pages=[],controller=new AbortController(),{signal}=controller
+ const status=$('pptStatus'),progress=$('pptProgress'),hint=$('pptHint'),stop=$('pptStop')
+ let worker,watch,bytes=0
+ const fail=reason=>{
+  if(signal.aborted)return
+  controller.abort();worker?.terminate();clearTimeout(watch)
+  status.textContent='未导入 PPT';hint.textContent=reason+' 原活动未更改。'
+  progress.hidden=true;stop.textContent='知道了'
+ }
+ const cancel=()=>{
+  controller.abort();worker?.terminate();clearTimeout(watch)
+  pptDialog.close()
+ }
+ const guard=()=>{clearTimeout(watch);watch=setTimeout(()=>fail('处理超时，请压缩图片或拆分文稿后重试。'),90000)}
+ status.textContent='正在读取 PPT';$('pptName').textContent=file.name
+ progress.hidden=false;progress.removeAttribute('value')
+ hint.textContent='仅在本机处理。各页将插入第 '+(plan.index+1)+' 个环节后。'
+ stop.textContent='取消导入';stop.onclick=cancel
+ pptDialog.oncancel=e=>{e.preventDefault();cancel()}
+ pptDialog.showModal()
+ if(!/\.pptx?$/i.test(file.name)||!file.size)return fail('请选择非空的 .ppt 或 .pptx 文件。')
+ if(file.size>100*1024*1024)return fail('文件超过 100 MB，请压缩图片或分批导入。')
+ try{
+  guard()
+  worker=await loadPptEngine()
+  if(signal.aborted){worker.terminate();return}
+  let paper,fit
+  worker.onerror=e=>{e.preventDefault();fail('导入组件运行失败，请重新打开控台后再试。')}
+  worker.onmessageerror=()=>fail('无法读取页面数据。')
+  worker.onmessage=async({data})=>{
+   if(signal.aborted)return
+   guard()
+   try{
+    if(data.error)return fail(data.error)
+    if(data.total){
+     paper=data;fit=pptFit(data,plan)
+     progress.max=data.total;progress.value=0
+    }else{
+     const page=await pptPage(data.result,data.index,paper,fit,signal)
+     if(signal.aborted)return
+     bytes+=(page.bg?.length||0)+page.assets.reduce((n,x)=>n+(x.src?.length||0),0)
+     if(bytes>160*1024*1024)return fail('导入后的图片数据过大，请压缩图片或分批导入。')
+     pages.push(page);progress.value=data.index
+    }
+    if(pages.length<paper.total){
+     status.textContent='正在导入第 '+(pages.length+1)+' / '+paper.total+' 页'
+     worker.postMessage({next:true})
+     return
+    }
+    if(plan!==a||!plan.items.includes(anchor)||showing||binding||fit.key!==a.w+'/'+a.h)return fail('活动或画布已切换，请重新导入。')
+    const at=plan.items.indexOf(anchor)+1,affected=pages.filter(p=>p.pptWarning).length
+    remember()
+    plan.items.splice(at,0,...pages)
+    try{go(at)}catch(err){
+     plan.items.splice(at,pages.length);go(at-1)
+     throw err
+    }
+    scheduleDraft()
+    cancel()
+    notify('已导入 '+pages.length+' 页'+(affected?'，其中 '+affected+' 页有兼容提示，请检查「内容」。':'，可一次撤销'))
+   }catch{fail('第 '+(pages.length+1)+' 页转换失败，请检查页面和图片。')}
+  }
+  worker.postMessage({file})
+ }catch(err){fail(err.message||'无法使用 PPT 导入组件。')}
+}
+function showPptInfo(q){
+ const isPpt=!!q.pptPage
+ $('pptPanel').hidden=!isPpt
+ $('contentLabel').hidden=$('title').closest('label').hidden=isPpt
+ if(!isPpt)return
+ $('subField').hidden=true
+ $('pptTitle').textContent='PPT · 第 '+q.pptPage+' 页'
+ $('pptLayers').hidden=!q.assets?.length
+ $('pptDetail').textContent=q.pptWarning||''
+ $('pptDetail').hidden=!q.pptWarning
+}
+$('pptLayers').onclick=()=>openTab(2)
+$('importPpt').onclick=$('addPpt').onclick=()=>pptInput.click()
+pptInput.onchange=()=>{
+ const file=pptInput.files[0];pptInput.value=''
+ importPpt(file)
+}
+
 document.fonts.addEventListener('loadingdone',()=>{layout();if(showing){viewQueued();if(!isRealtime(item()))updateOutput()}})
 async function readPlan(text,silent=false){
  try{
@@ -2353,6 +2827,10 @@ async function readPlan(text,silent=false){
   const items=data.items.map(raw=>{
    if(!raw||![0,1,2,3,4].includes(raw.k))throw Error()
    const q=make(raw.k,textOf(raw.t),textOf(raw.u))
+   if(raw.k===0&&Number.isSafeInteger(raw.pptPage)&&raw.pptPage>0){
+    q.pptPage=raw.pptPage
+    if(raw.pptWarning)q.pptWarning=textOf(raw.pptWarning).slice(0,260)
+   }
    if([1,2].includes(q.k)&&/^[a-f0-9]{32}$/.test(raw.group))q.group=raw.group
    q.solid=solid(raw.solid);q.poster=!!raw.poster;q.hideMark=!!raw.hideMark
    q.seconds=Number.isInteger(raw.seconds)&&raw.seconds>0?clamp(raw.seconds,1,3600):0
@@ -2377,21 +2855,35 @@ async function readPlan(text,silent=false){
     const src=photo(art.src),poses={}
     const shape=art.kind==='shape',label=art.kind==='text'
     if(!shape&&!label&&(!src||!Number.isFinite(art.aspect)||art.aspect<=0))throw Error()
+    const bleed=art.pptBleed
+    const edge=bleed&&[bleed.x,bleed.y].every(n=>Number.isFinite(n)&&n>=0&&n<50)
+    const max=edge?500:100
     for(const [size,p] of Object.entries(art.poses||{})){
      if(/^\d+\/\d+$/.test(size)&&p&&[p.x,p.y,p.w].every(Number.isFinite))poses[size]={
-      x:clamp(p.x,0,100),y:clamp(p.y,0,100),w:clamp(p.w,0,100),
-      h:Number.isFinite(p.h)?clamp(p.h,.3,100):18,angle:Number.isFinite(p.angle)?normAngle(p.angle):0
+      x:clamp(p.x,100-max,max),y:clamp(p.y,100-max,max),w:clamp(p.w,0,max),
+      h:Number.isFinite(p.h)?clamp(p.h,.3,max):18,angle:Number.isFinite(p.angle)?normAngle(p.angle):0
      }
     }
     const props={poses,back:!!art.back,lock:!!art.lock,hidden:!!art.hidden,alpha:Number.isFinite(art.alpha)?clamp(art.alpha,0,100):100}
+    if(edge)props.pptBleed={x:bleed.x,y:bleed.y}
     if(typeof art.cluster==='string'&&/^[a-z0-9_-]{1,64}$/i.test(art.cluster))props.cluster=art.cluster
+    if(label&&Number.isFinite(art.pptText?.line)){
+     const st=art.pptText
+     props.pptText={line:clamp(st.line,.8,3),italic:!!st.italic,underline:!!st.underline,strike:!!st.strike}
+    }
+    if(!shape&&!label&&Number.isFinite(art.frame)&&art.frame>0){
+     props.frame=clamp(art.frame,.0001,10000)
+     if(art.stretch)props.stretch=true
+     const {l,r,t,b}=art.pptCrop||{}
+     if([l,r,t,b].every(n=>Number.isFinite(n)&&n>=0)&&l+r<.9999&&t+b<.9999)props.pptCrop={l,r,t,b}
+    }
     if(label)return {...props,kind:'text',text:textOf(art.text).slice(0,1500),font:Object.hasOwn(fonts,art.font)?art.font:'',
      size:Number.isFinite(art.size)?clamp(art.size,8,400):64,color:solid(art.color)||'#ffffff',shadow:!!art.shadow,bold:!!art.bold,
      align:['left','center','right'].includes(art.align)?art.align:'center',fill:solid(art.fill)||'#132860',bg:!!art.bg}
     if(shape)return {...props,kind:'shape',shape:Object.hasOwn(shapeTypes,art.shape)?art.shape:'rect',fill:solid(art.fill)||'#165df5',
      stroke:solid(art.stroke)||'#123b8c',weight:strokeWeights.includes(art.weight)?art.weight:0}
     return {...props,src,name:textOf(art.name),aspect:art.aspect,
-     crop:Object.hasOwn(cropTypes,art.crop)?art.crop:'original',flip:!!art.flip,
+     crop:art.crop==='frame'&&props.frame?'frame':Object.hasOwn(cropTypes,art.crop)?art.crop:'original',flip:!!art.flip,
      cropX:Number.isFinite(art.cropX)?clamp(art.cropX,0,100):50,cropY:Number.isFinite(art.cropY)?clamp(art.cropY,0,100):50}
    })
    q.gift=!!raw.gift;q.logo=!!raw.logo;q.skip=!!raw.skip

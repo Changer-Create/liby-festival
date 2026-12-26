@@ -44,7 +44,7 @@ function syncRibbon(){
   $('quickStroke').disabled=$('quickWeight').disabled=art.shape==='line'
  }
  if(type==='image'){
-  $('quickCrop').value=art.crop||'original'
+  selectCrop('quickCrop',art)
   $('quickFlip').setAttribute('aria-pressed',!!art.flip)
  }
  if(type==='shape'||type==='image'){
@@ -102,7 +102,7 @@ function styleShape(patch,el=null){
 }
 function applyCrop(crop){
  const art=activeArt()
- if(!art||art.kind||showing||!Object.hasOwn(cropTypes,crop))return
+ if(!art||art.kind||showing||!(Object.hasOwn(cropTypes,crop)||crop==='frame'&&art.frame))return
  remember()
  art.crop=crop;art.cropX=50;art.cropY=50
  assetPanel();arrangeArt();scheduleDraft()

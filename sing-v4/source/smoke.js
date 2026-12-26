@@ -1,6 +1,37 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
+// A tiny local OOXML fixture in non-filename order. No PowerPoint or network required.
+async function testPresentation(){
+ const Zip=require('./live/web/assets/jszip.js'),zip=new Zip()
+ const office='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+ const p='http://schemas.openxmlformats.org/presentationml/2006/main'
+ const a='http://schemas.openxmlformats.org/drawingml/2006/main'
+ const ns='xmlns:p="'+p+'" xmlns:a="'+a+'" xmlns:r="'+office+'"'
+ function relations(file,items){
+  zip.file(file,'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+   items.map(([kind,target],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+office+'/'+kind+'" Target="'+target+'"/>').join('')+'</Relationships>')
+ }
+ relations('_rels/.rels',[['officeDocument','ppt/presentation.xml']])
+ relations('ppt/_rels/presentation.xml.rels',[['slide','slides/slide2.xml'],['slide','slides/slide1.xml']])
+ zip.file('ppt/presentation.xml','<p:presentation '+ns+'><p:sldIdLst><p:sldId id="256" r:id="rId1"/><p:sldId id="257" r:id="rId2"/></p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/></p:presentation>')
+ zip.file('ppt/media/image1.png','iVBORw0KGgoAAAANSUhEUgAAAAYAAAAECAYAAACtBE5DAAAAG0lEQVR4AWMU8338nwELYGLAAZgYcAAmBhwAAN2TAk2kJWFiAAAAAElFTkSuQmCC',{base64:true})
+ for(const n of [1,2]){
+  relations('ppt/slides/_rels/slide'+n+'.xml.rels',[['image','../media/image1.png']])
+  zip.file('ppt/slides/slide'+n+'.xml','<p:sld '+ns+' show="'+(n===2?1:0)+'"><p:cSld><p:spTree>'+
+   '<p:sp><p:nvSpPr><p:cNvPr id="2" name="标题"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'+
+   '<p:spPr><a:xfrm><a:off x="700000" y="900000"/><a:ext cx="9000000" cy="1100000"/></a:xfrm></p:spPr>'+
+   '<p:txBody><a:bodyPr/><a:p><a:r><a:rPr sz="3200" b="1"/><a:t>导入验证 '+n+'</a:t></a:r></a:p></p:txBody></p:sp>'+
+   '<p:pic><p:nvPicPr><p:cNvPr id="3" name="主图"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>'+
+   '<p:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'+
+   '<p:spPr><a:xfrm><a:off x="11000000" y="2500000"/><a:ext cx="3000000" cy="2000000"/></a:xfrm></p:spPr></p:pic>'+
+   '<p:sp><p:nvSpPr><p:cNvPr id="4" name="排练提示"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'+
+   '<p:spPr><a:xfrm><a:off x="13000000" y="1000000"/><a:ext cx="4000000" cy="1000000"/></a:xfrm></p:spPr>'+
+   '<p:txBody><a:bodyPr/><a:p><a:r><a:t>排练专用文字</a:t></a:r></a:p></p:txBody></p:sp>'+
+   '</p:spTree></p:cSld></p:sld>')
+ }
+ return zip.generateAsync({type:'base64',compression:'DEFLATE'})
+}
 module.exports=async({desk,output,options,ops,screen,refresh})=>{
  const run=(js,w=desk)=>w.webContents.executeJavaScript(js)
  const shot=async(name,w=desk)=>{let image=await w.webContents.capturePage();if(!image.isEmpty()){let file=path.join(os.tmpdir(),'event-test-'+name+'.png');fs.writeFileSync(file,image.resize({width:1240}).toPNG());console.log(file)}}
@@ -20,6 +51,27 @@ module.exports=async({desk,output,options,ops,screen,refresh})=>{
  assert.equal(await run('device.value'),options().find(d=>d.external)?.id||options()[0].id)
  await pause(300);await shot('editor')
  assert.equal(await run('item().k'),3)
+ const ppt=await testPresentation()
+ const priorPages=await run('a.items.length')
+ await run("importPpt(new File([Uint8Array.from(atob('"+ppt+"'),c=>c.charCodeAt(0))],'验证.pptx'))")
+ await until(()=>run("!pptDialog.open||$('pptStatus').textContent==='未导入 PPT'"),'PPT import')
+ assert.equal(await run('a.items.length'),priorPages+2,await run("$('pptHint').textContent"))
+ assert(await run("a.index===2&&a.items[3].skip&&item().assets.some(x=>x.text==='导入验证 2')"))
+ assert(await run("item().assets.some(x=>x.src?.startsWith('data:image/png;base64,')&&x.frame===1.5&&artPose(x).x>100)"))
+ assert(!await run("JSON.stringify(a.items).includes('排练专用文字')"))
+ await run("chooseAssets([item().assets.find(x=>x.kind==='text')]);$('freeText').value='已改标题';$('freeText').dispatchEvent(new Event('input',{bubbles:true}))")
+ assert.equal(await run("stage.querySelector('.art > .textbox').textContent"),'已改标题')
+ await run("$('current').click()")
+ await frame(2)
+ assert.equal(await run("document.querySelector('#slot .art > .textbox').textContent",output()),'已改标题')
+ assert(!await run("document.getElementById('slot').textContent.includes('排练专用文字')",output()))
+ await run("finish()")
+ await until(()=>!output(),'close PPT output')
+ await run("$('undo').click();$('undo').click()")
+ assert.equal(await run('a.items.length'),priorPages)
+ assert.equal(await run('a.index'),1)
+ await run("resetHistory()")
+ console.log('PASS: offline PPTX import, slide order, hidden page, editable text and picture, native projection, undo')
  const visibleWork=()=>run("Array.from(document.querySelectorAll('[data-work]')).filter(el=>el.getClientRects().length).map(el=>+el.dataset.work)")
  assert.deepEqual(await visibleWork(),[1,2,4])
  assert(await run("!$('lan').hidden && !$('cloudMode').hidden && $('connectionTools').closest('header')!=null"))

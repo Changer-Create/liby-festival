@@ -11,7 +11,13 @@ const shapeTypes={
 }
 const cropTypes={original:['原始比例',0],wide:['宽屏 16∶9',16/9],normal:['横向 4∶3',4/3],square:['正方形 1∶1',1],portrait:['竖向 3∶4',3/4],circle:['圆形',1]}
 const strokeWeights=[0,1,2,3,4,6,8,12,16,24]
-const pictureRatio=art=>cropTypes[art.crop]?.[1]||art.aspect
+const pictureRatio=art=>art.crop==='frame'&&art.frame||cropTypes[art.crop]?.[1]||art.aspect
+function selectCrop(id,art){
+ const select=$(id),frame=select.querySelector('option[value="frame"]')
+ if(art.frame&&!frame)select.add(new Option('PPT 原框','frame'),0)
+ if(!art.frame)frame?.remove()
+ select.value=art.crop||'original'
+}
 const shapeName=art=>shapeTypes[art.shape]?.[0]||'矩形'
 const angleOf=p=>Number.isFinite(p.angle)?p.angle:0
 const normAngle=n=>Math.round(((((n+180)%360)+360)%360-180)*10)/10
@@ -54,7 +60,8 @@ function artPose(art){
  }
  return art.poses[key]
 }
-const widthLimit=art=>art.kind?100:Math.min(100,100*pictureRatio(art)*a.h/a.w)
+const extentLimit=art=>art.pptBleed?500:100
+const widthLimit=art=>extentLimit(art)*(art.kind?1:Math.min(1,pictureRatio(art)*a.h/a.w))
 function setStyle(art,el,p){
  const child=el.firstChild
  if(art.kind==='text'){
@@ -65,6 +72,12 @@ function setStyle(art,el,p){
    borderRadius:art.bg?'.15em':'0',padding:art.bg?'.12em .28em':'0',
    textShadow:art.shadow?'0 .04em .12em #102c74b0':'none'
   })
+  if(art.pptText){
+   const {line,italic,underline,strike}=art.pptText
+   Object.assign(child.style,{lineHeight:String(line),minHeight:line+'em',letterSpacing:'normal',
+    fontStyle:italic?'italic':'normal',fontWeight:art.bold?'700':'400',
+    textDecoration:[underline?'underline':'',strike?'line-through':''].join(' ').trim()||'none'})
+  }
  }else if(art.kind==='shape'){
   child.style.height=p.h+'cqh'
   const width=p.w*a.w/a.h*10.8,height=p.h*10.8
@@ -74,12 +87,22 @@ function setStyle(art,el,p){
    child.replaceChildren(shapeSVG(art.shape,width,height,art.fill,art.stroke,art.weight))
   }
  }else{
-  const cropped=!!cropTypes[art.crop]?.[1]
+  const cropped=!!cropTypes[art.crop]?.[1]||art.crop==='frame'&&!art.stretch
   child.style.height=p.w*a.w/a.h/pictureRatio(art)+'cqh'
   child.style.objectFit=cropped?'cover':'fill'
   child.style.objectPosition=(art.cropX??50)+'% '+(art.cropY??50)+'%'
   child.style.borderRadius=art.crop==='circle'?'50%':''
-  child.style.transform=art.flip?'scaleX(-1)':''
+  // Retain the uncropped picture for the original-ratio option. Clip within the
+  // in-flow frame so the selection handles and the detached projector agree.
+  const clip=art.crop==='frame'&&art.pptCrop
+  el.style.overflow=clip?'hidden':''
+  child.style.transformOrigin=clip?'0 0':''
+  if(clip){
+   const sx=1/(1-clip.l-clip.r),sy=1/(1-clip.t-clip.b)
+   const tx=art.flip?1+clip.l*sx:-clip.l*sx
+   child.style.objectFit='fill'
+   child.style.transform='translate('+100*tx+'%,'+(-100*clip.t*sy)+'%) scale('+(art.flip?-sx:sx)+','+sy+')'
+  }else child.style.transform=art.flip?'scaleX(-1)':''
  }
  child.style.opacity=art.alpha/100
 }
@@ -95,11 +118,25 @@ function unionBounds(objects){
  const l=Math.min(...boxes.map(b=>b.l)),r=Math.max(...boxes.map(b=>b.r)),t=Math.min(...boxes.map(b=>b.t)),b=Math.max(...boxes.map(b=>b.b))
  return boundsOf((l+r)/2,(t+b)/2,r-l,b-t)
 }
+// The stage itself clips full-width presentations. For letterboxed pages, map
+// the original slide edges into the rotated layer's own coordinates as well.
+function slideClip(bleed,b){
+ if(!bleed||(!bleed.x&&!bleed.y)||!b.w||!b.h)return ''
+ const l=bleed.x*a.w/100,t=bleed.y*a.h/100,r=a.w-l,d=a.h-t
+ return 'polygon('+[[l,t],[r,t],[r,d],[l,d]].map(([x,y])=>{
+  const local=turnVector(x-b.cx,y-b.cy,-b.angle)
+  return (50+100*local.x/b.w)+'% '+(50+100*local.y/b.h)+'%'
+ }).join(',')+')'
+}
+function moveDelta(arts,b,dx,dy){
+ if(arts.every(art=>art.pptBleed))return [dx,dy]
+ return [clamp(dx,Math.min(0,-b.l),Math.max(0,a.w-b.r)),clamp(dy,Math.min(0,-b.t),Math.max(0,a.h-b.b))]
+}
 function placeArt(art,el,i){
  if(!el)return
- const p=artPose(art),max=widthLimit(art),min=art.kind==='text'?3:Math.min(1,max)
+ const p=artPose(art),max=widthLimit(art),min=item().pptPage?Math.min(.05,max):art.kind==='text'?3:Math.min(1,max)
  p.w=clamp(p.w,min,max)
- if(art.kind==='shape')p.h=clamp(p.h??18,.3,100)
+ if(art.kind==='shape')p.h=clamp(p.h??18,.3,extentLimit(art))
  el.style.width=p.w+'%'
  setStyle(art,el,p)
  const w=p.w*a.w/100,angle=angleOf(p)
@@ -116,12 +153,16 @@ function placeArt(art,el,i){
   }
  }
  const raw=boundsOf(0,0,w,h,angle)
- const fit=Math.min(1,a.w/raw.width,a.h/raw.height)
+ const bleed=art.pptBleed
+ const fit=bleed?1:Math.min(1,a.w/raw.width,a.h/raw.height)
  const halfX=raw.width*fit*50/a.w,halfY=raw.height*fit*50/a.h
- p.x=clamp(p.x,halfX,100-halfX);p.y=clamp(p.y,halfY,100-halfY)
+ const minX=bleed?bleed.x-halfX+Math.min(halfX,.01):halfX
+ const minY=bleed?bleed.y-halfY+Math.min(halfY,.01):halfY
+ p.x=clamp(p.x,minX,100-minX);p.y=clamp(p.y,minY,100-minY)
  const box=boundsOf(p.x*a.w/100,p.y*a.h/100,w*fit,h*fit,angle)
  box.fit=fit
  geometry.set(art,box)
+ el.style.clipPath=slideClip(bleed,box)
  el.classList.toggle('back',!!art.back);el.classList.toggle('locked',!!art.lock)
  el.style.left=p.x+'%';el.style.top=p.y+'%';el.style.visibility=art.hidden?'hidden':''
  el.style.transform='translate(-50%,-50%) rotate('+angle+'deg) scale('+fit+')'
@@ -131,10 +172,10 @@ function placeArt(art,el,i){
  $('artValue').textContent=p.w.toFixed(1)+'%'
  $('artAlpha').value=art.alpha;$('alphaValue').textContent=art.alpha+'%'
  if(document.activeElement!==$('artAngle'))$('artAngle').value=angle
- if(art.kind==='shape'){$('shapeHeight').value=p.h;$('heightValue').textContent=p.h.toFixed(1)+'%'}
+ if(art.kind==='shape'){$('shapeHeight').max=extentLimit(art);$('shapeHeight').value=p.h;$('heightValue').textContent=p.h.toFixed(1)+'%'}
  for(const key of ['x','y']){
-  const input=$('art'+key),half=key==='x'?halfX:halfY
-  input.min=half;input.max=100-half;input.value=p[key];input.disabled=!!art.lock
+  const input=$('art'+key),min=key==='x'?minX:minY
+  input.min=min;input.max=100-min;input.value=p[key];input.disabled=!!art.lock
   $('artO'+key).textContent=p[key].toFixed(1)+'%'
  }
 }
