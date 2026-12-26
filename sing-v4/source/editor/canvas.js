@@ -309,7 +309,7 @@ function editTitleOnStage(key){
 for(const [id,key] of [['customTitle','event'],['theme','main'],['prize','sub']])$(id).ondblclick=()=>editTitleOnStage(key)
 function editLinkedField(){
  if(['event','main','sub'].includes(target))return editTitleOnStage(target)
- const el=target==='tag'?$('programNo'):$('peopleEditor').querySelector(target==='dept'?'.info label:nth-child(2) input':'.info input')
+ const el=target==='tag'?$('programNo'):$('peopleEditor').querySelector(target==='dept'?'.info label:nth-of-type(2) input':'.info input')
  if(el){openTab(0);el.focus();el.select()}
 }
 $('badge').ondblclick=()=>{if(!showing)editLinkedField()}
@@ -335,7 +335,7 @@ function setZoom(value,anchor){
  canvasWrap.classList.toggle('zoomed',z!==1);canvasWrap.classList.toggle('shrunk',z<1)
  canvasWrap.style.setProperty('--view-width',100*z+'%')
  canvasWrap.style.setProperty('--view-height',canvasWrap.clientWidth*a.h/a.w+'px')
- $('zoomValue').textContent=Math.round(z*100)+'%'
+ $('viewScale').textContent=$('zoomValue').textContent=Math.round(z*100)+'%'
  $('zoomMore').disabled=z>=3;$('zoomLess').disabled=z<=.5
  const after=stage.getBoundingClientRect()
  canvasWrap.scrollLeft=z>1?relX*after.width-x:0

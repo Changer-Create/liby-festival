@@ -12,7 +12,7 @@ displayHint.hidden=true;displayHint.setAttribute('role','status')
 document.querySelector('header').after(displayHint)
 function applyDisplays(devices){
  displayHint.hidden=devices.length!==1
- displayHint.textContent='仅检测到一块屏幕 · 可点「仅预演」保留控台。接入外屏并选择扩展显示后，右上角可选择放映屏幕。'
+ displayHint.textContent='当前只有一块屏幕，放映会覆盖控台。只看效果可点放映按钮旁的箭头，选「仅预演」。试打分或试抽奖请用「独立彩排」。'
  const old=device.value
  device.replaceChildren(...devices.map(d=>new Option(d.label,d.id)))
  // The projector stays pinned until Stop, even if the operator moves the desk
@@ -137,24 +137,24 @@ async function readPlan(text,silent=false){
  }catch{notify('无法读取活动，请选择本控台保存的 JSON 或网页编排副本。')}
 }
 function hostUI(){
- $('edittools').insertBefore(device,$('current'))
- const open=document.createElement('button')
- open.id='importPlan';open.textContent='打开活动'
- open.onclick=()=>{if(confirm('打开其他活动会替换当前编排，请先保存需要保留的修改。'))sendHost('open')}
- $('edittools').insertBefore(open,$('save'))
+ $('edittools').prepend(device)
+ $('importPlan').onclick=()=>{if(confirm('打开其他活动会替换当前编排，请先保存需要保留的修改。'))sendHost('open')}
  $('save').lastChild.textContent='保存活动'
  $('save').onclick=()=>sendHost('save',{json:JSON.stringify(a),name:a.name})
  $('start').onclick=()=>begin(true,true)
  $('current').onclick=()=>begin(false,true)
- const test=document.createElement('button')
- test.id='rehearse';test.textContent='仅预演';test.onclick=()=>begin(false,false)
- $('edittools').insertBefore(test,device)
+ const preview=document.createElement('button')
+ preview.id='rehearse';preview.innerHTML='仅预演<small>只在控台看当前页</small>'
+ preview.title='不输出公屏，操作仍会写入当前场次'
+ preview.onclick=()=>begin(false,false)
+ $('showOptions').append(preview)
+ $('showOptionsButton').title='从当前页放映、自动演示、仅预演'
  $('full').hidden=true
  $('external').onclick=()=>{if(liveOutput){stopOutput();outputLost('已停止输出，保留预演位置')}else sendSlide(true)}
  $('finish').onclick=finish
  document.querySelector('header small').textContent='{{desktopVersion}}'
  document.title='活动运营控台'
- document.querySelector('.tip').textContent='选择放映屏幕后，从头或从当前页开始。Esc 结束放映，B 临时黑屏。单屏会覆盖控台，双屏请用扩展显示。通过顶部管理按钮操作互动环节。'
+ document.querySelector('.tip').textContent='放映前请核对右上角的屏幕。放映选项中的「仅预演」仍使用当前场次记录，试打分或试抽奖请用「独立彩排」。'
  $('bgTip').textContent='图片与备注保存在本机活动文件中。支持打开此前保存的网页编排副本。'
  document.querySelector('#helpkeys span:last-child').firstChild.textContent='结束放映'
  sendHost('ready')

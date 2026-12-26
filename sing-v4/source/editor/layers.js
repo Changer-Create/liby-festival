@@ -89,13 +89,9 @@ function assetPanel(){
  $('artList').replaceChildren()
  $('artProps').hidden=$('artPosition').hidden=!art||many
  $('multiProps').hidden=!many
- $('position').hidden=!!art||!titleFocus&&tab!==1
+ $('position').hidden=!!art||tab!==1
  if(many){
   $('multiTitle').textContent='已选 '+arts.length+' 个对象'
-  const frozen=arts.some(x=>x.lock||x.hidden)
-  $('groupLayers').disabled=frozen||splitUnits(arts).length<2
-  $('ungroupLayers').disabled=frozen||!arts.some(x=>x.cluster)
-  $('deleteLayers').disabled=arts.some(x=>x.lock)
  }
  if(tab!==2)return
  const order=assets.map((_,i)=>i).reverse().sort((x,y)=>Number(assets[x].back)-Number(assets[y].back))
@@ -113,7 +109,7 @@ function assetPanel(){
  if(!art||many)return
  const isText=art.kind==='text',isShape=art.kind==='shape'
  $('propName').textContent=isText?'文本框':isShape?'形状':'图片'
- $('textControls').hidden=!isText;$('shapeControls').hidden=!isShape;$('replaceArt').hidden=$('imageControls').hidden=!!art.kind
+ $('textControls').hidden=!isText;$('shapeControls').hidden=!isShape;$('imageControls').hidden=!!art.kind
  $('fillField').hidden=!isShape&&!(isText&&art.bg)
  $('freeFill').value=art.fill||'#165fe7'
  $('hideArt').textContent=art.hidden?'显示':'隐藏'
@@ -138,18 +134,14 @@ function assetPanel(){
   $('cropX').value=art.cropX??50;$('cropY').value=art.cropY??50
  }
  $('behind').checked=art.back;$('lockArt').checked=art.lock
- $('deleteArt').disabled=!!art.lock
- $('raiseArt').disabled=!sortAssets('raise',false);$('lowerArt').disabled=!sortAssets('lower',false)
 }
-$('insertText').onclick=$('newLabel').onclick=()=>insertText()
+$('insertText').onclick=()=>insertText()
 $('insertImage').onclick=()=>$('artFiles').click()
-$('copyArt').onclick=$('quickCopy').onclick=$('copyLayers').onclick=()=>duplicateObjects(chosen())
-$('deleteArt').onclick=$('quickDelete').onclick=$('deleteLayers').onclick=removeObjects
+$('quickCopy').onclick=()=>duplicateObjects(chosen())
+$('quickDelete').onclick=removeObjects
 $('hideArt').onclick=()=>selectionFlag('hidden',!activeArt().hidden)
-$('raiseArt').onclick=()=>sortAssets('raise')
-$('lowerArt').onclick=()=>sortAssets('lower')
-$('groupLayers').onclick=$('joinAssets').onclick=()=>setGrouping(true)
-$('ungroupLayers').onclick=$('splitAssets').onclick=()=>setGrouping(false)
+$('joinAssets').onclick=()=>setGrouping(true)
+$('splitAssets').onclick=()=>setGrouping(false)
 $('evenX').onclick=()=>alignObjects('evenX')
 $('evenY').onclick=()=>alignObjects('evenY')
 $('rotateRight').onclick=()=>rotateObjects(90)
@@ -167,7 +159,6 @@ for(const key of ['cropX','cropY'])$(key).oninput=e=>{
 }
 $('strokeColor').oninput=e=>styleShape({stroke:e.target.value,weight:activeArt().weight||3},e.target)
 $('strokeWidth').onchange=e=>styleShape({weight:+e.target.value})
-$('replaceArt').onclick=()=>$('replacement').click()
 $('replacement').onchange=async e=>{
  const f=e.target.files[0],art=activeArt()
  e.target.value=''

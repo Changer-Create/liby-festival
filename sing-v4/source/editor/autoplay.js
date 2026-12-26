@@ -27,6 +27,7 @@ function paintTimer(){
  $('adjustAuto').disabled=blackout
  $('remaining').textContent=running?'剩余 '+Math.max(0,Math.ceil((deadline-performance.now())/1000))+' 秒'+(settings().loop?' · 循环':''):autoMessage||'按 P 开始自动演示'
  $('autoconfig').classList.toggle('active',settings().on)
+ $('start').lastChild.textContent=settings().on?'自动放映':'从头放映'
 }
 function stopTimer(message=''){
  if(ticker!==null)clearInterval(ticker)
@@ -67,7 +68,12 @@ function toggleAuto(){
 function renderTimeSettings(){
  $('duration').value=item().seconds||''
  $('hold').checked=needHold(item())
+ updateTimingSummary()
  paintTimer()
+}
+function updateTimingSummary(){
+ const page=item()
+ $('timingSummary').textContent=page.skip?'顺播跳过':needHold(page)?'手动切换':page.seconds?page.seconds+' 秒':'跟随全场'
 }
 function autoDialog(){
  pauseTimer('设置中 · 已暂停')
@@ -86,8 +92,9 @@ $('duration').onchange=e=>{
  const value=e.target.value
  item().seconds=value?clamp(Math.round(+value)||1,1,3600):0
  e.target.value=item().seconds||''
+ updateTimingSummary()
 }
-$('hold').onchange=e=>{item().hold=e.target.checked}
+$('hold').onchange=e=>{item().hold=e.target.checked;updateTimingSummary()}
 $('autoconfig').onclick=$('adjustAuto').onclick=autoDialog
 $('closeAuto').onclick=()=>$('autoDialog').close()
 $('pauseAuto').onclick=toggleAuto

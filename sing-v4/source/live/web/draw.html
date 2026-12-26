@@ -29,7 +29,16 @@ dialog{padding:0;border:0;border-radius:22px;background:white;width:min(730px,94
 @media(max-width:900px){header{padding:12px 3%}nav button{padding:10px;font-size:14px}.dock{gap:10px}.action{min-width:160px;padding:14px}.tabs button{padding:11px 9px;gap:5px}.brand{width:35px;height:35px}header h1{font-size:18px}.tabs em{display:none}}
 @media(max-width:680px){header{flex-wrap:wrap;gap:8px}header h1{font-size:17px}header nav{width:100%;justify-content:space-between}nav button{gap:4px;padding:9px 7px}nav button svg{width:17px}#project{margin:0}main{margin-top:14px}#stage{border-radius:12px}.public #stage{border-radius:0}.dock{flex-direction:column;margin-top:12px;align-items:stretch}.tabs{flex:auto}.tabs button{font-size:15px;flex-direction:column;gap:1px;position:relative}.tabs em{display:block;font-size:13px}.tabs svg{position:absolute;top:6px;right:4px;width:14px}.foot{flex-wrap:wrap;font-size:13px;justify-content:center}.foot .keys{display:none}.edit{grid-template-columns:1fr 1fr;gap:8px}.wide{grid-column:1/-1}.pane,.modalFoot,.modalTop{padding:13px}.card{padding:12px}.range{gap:6px}.range input:not([type=checkbox]){width:74px}.modalFoot button{padding:9px 10px;font-size:14px}.fileRow{gap:2px}.avatar{width:36px;height:36px}.action{font-size:19px}}
 @media(prefers-reduced-motion:reduce){#stage *{animation:none!important}}
-.commands{display:flex;gap:10px;align-items:stretch}#replace{color:#164bc4;background:#fff;box-shadow:inset 0 0 0 1px #bed0f2;white-space:nowrap;font-size:17px}#replace:hover{background:#e2ecff}.numbers button{padding:8px 11px;font:700 19px Arial;letter-spacing:.05em;border-radius:10px;border:1px solid #d5e1f8;background:white;color:#164cca}.numbers button[aria-pressed=true]{color:white;background:#145df5;border-color:#145df5}.numbers button:hover{box-shadow:0 0 0 2px #adc4fa}#swapInput{margin:6px 0 10px;font-size:18px}#swapNames{max-height:25vh;overflow:auto}#swapWarn{margin:6px 0 0}.win.replacing .winner:not(.fresh),.win.replacing .flap{animation:none}.win .winner.pending{animation:none}#swapWarn{color:#294f91}.redraw-tag{display:inline-flex;align-items:center;justify-content:center;flex:none;white-space:nowrap;background:#dcecff;color:#134db2;border-radius:.45em;font:700 1em/1.25 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0;padding:.2em .32em}.winner.tagged{display:flex;align-items:center;justify-content:center;gap:calc(var(--ww)*.026);font-size:min(calc(var(--hh)*.8),calc(var(--ww)*.255))}.winner .redraw-tag{font-size:min(1.24cqw,calc(var(--ww)*.076))}#board>.redraw-tag{position:absolute;left:calc(50% + 29.2cqw);top:50%;transform:translateY(-50%);background:#eef6ff;font-size:1.44cqw;border:.13cqw solid #fff;box-shadow:0 .2cqw .5cqw #16488b35}.numbers .redraw-tag{margin-left:.45em;font-size:12px}#board.win[data-caption=""]::before{display:none}#board.win.has-redraw::before{color:#164592;background:#f6faff;border-radius:1em;font-size:1.4cqw;padding:.05em .65em;text-shadow:none;-webkit-text-stroke:0}.win .winner.pending span{animation:tumble .13s linear infinite}.swaplog{margin-top:12px;padding:9px 12px;background:#fff;border-radius:10px;font-size:14px;color:#485c81}.swaplog b{color:#1349b5}.swaplog div{margin-top:4px;overflow-wrap:anywhere}@media(max-width:1120px){.dock{gap:9px}.tabs button{padding-inline:8px}.tabs em{display:none}}@media(max-width:680px){.commands button{flex:1}.commands .action{min-width:0;font-size:16px;padding:13px 7px}.tabs em{display:block}#replace{padding:10px 6px;font-size:16px}}@media(prefers-reduced-motion:reduce){#stage .winner.pending span{animation:none}}</style></head>
+.commands{display:flex;gap:10px;align-items:stretch}#replace{color:#164bc4;background:#fff;box-shadow:inset 0 0 0 1px #bed0f2;white-space:nowrap;font-size:17px}#replace:hover{background:#e2ecff}.numbers button{padding:8px 11px;font:700 19px Arial;letter-spacing:.05em;border-radius:10px;border:1px solid #d5e1f8;background:white;color:#164cca}.numbers button[aria-pressed=true]{color:white;background:#145df5;border-color:#145df5}.numbers button:hover{box-shadow:0 0 0 2px #adc4fa}#swapInput{margin:6px 0 10px;font-size:18px}#swapNames{max-height:25vh;overflow:auto}#swapWarn{margin:6px 0 0}.win.replacing .winner:not(.fresh),.win.replacing .flap{animation:none}.win .winner.pending{animation:none}#swapWarn{color:#294f91}.redraw-tag{display:inline-flex;align-items:center;justify-content:center;flex:none;white-space:nowrap;background:#dcecff;color:#134db2;border-radius:.45em;font:700 1em/1.25 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0;padding:.2em .32em}.winner.tagged{display:flex;align-items:center;justify-content:center;gap:calc(var(--ww)*.026);font-size:min(calc(var(--hh)*.8),calc(var(--ww)*.255))}.winner .redraw-tag{font-size:min(1.24cqw,calc(var(--ww)*.076))}#board>.redraw-tag{position:absolute;left:calc(50% + 29.2cqw);top:50%;transform:translateY(-50%);background:#eef6ff;font-size:1.44cqw;border:.13cqw solid #fff;box-shadow:0 .2cqw .5cqw #16488b35}.numbers .redraw-tag{margin-left:.45em;font-size:12px}#board.win[data-caption=""]::before{display:none}#board.win.has-redraw::before{color:#164592;background:#f6faff;border-radius:1em;font-size:1.4cqw;padding:.05em .65em;text-shadow:none;-webkit-text-stroke:0}.win .winner.pending span{animation:tumble .13s linear infinite}.swaplog{margin-top:12px;padding:9px 12px;background:#fff;border-radius:10px;font-size:14px;color:#485c81}.swaplog b{color:#1349b5}.swaplog div{margin-top:4px;overflow-wrap:anywhere}@media(max-width:1120px){.dock{gap:9px}.tabs button{padding-inline:8px}.tabs em{display:none}}@media(max-width:680px){.commands button{flex:1}.commands .action{min-width:0;font-size:16px;padding:13px 7px}.tabs em{display:block}#replace{padding:10px 6px;font-size:16px}}@media(prefers-reduced-motion:reduce){#stage .winner.pending span{animation:none}}
+#editors summary{cursor:pointer;font-size:16px;font-weight:650;overflow-wrap:anywhere}
+#editors summary:hover{color:#1454cf}
+#editors details[open] summary{margin-bottom:12px}
+#editors .fileRow{margin-left:auto}
+#log:not(.resetting) .danger{display:none}
+#log .modalFoot{gap:6px}
+#log .modalFoot button{padding-inline:10px}
+#editResults[aria-expanded=true]{background:#edf3ff;color:#1549bc}
+</style></head>
 <body><script>{
  const query=new URLSearchParams(location.search),custom=document.createElement('style')
  custom.textContent=(query.has('own')?'html,body.screen,html.public body,.public main,#public,body.projection{background:transparent!important}':'')+
@@ -68,7 +77,7 @@ async function stageReady(){
 <p class="sub">同一轮内始终不重复。已开奖的轮次会锁定，可在中奖记录中重置。</p>
 <div id="editors"></div><button id="add" class="minor" data-icon="plus">添加轮次</button></div>
 <div class="warning" id="err" role="alert" hidden></div><div class="modalFoot"><button id="cancel">取消</button><button class="primary" id="save">保存设置</button></div></dialog>
-<dialog id="log"><div class="modalTop"><h2>中奖记录</h2><button class="close" aria-label="关闭" data-icon="close"></button></div><div class="pane" id="history"></div><div class="modalFoot"><button class="danger" id="reset">重置全部结果</button><button id="journal">导出操作记录</button><button class="primary" data-icon="download" id="export">导出名单</button></div></dialog>
+<dialog id="log"><div class="modalTop"><h2>中奖记录</h2><button class="close" aria-label="关闭" data-icon="close"></button></div><div class="pane" id="history"></div><div class="modalFoot"><button id="editResults" aria-controls="history reset" aria-expanded="false">管理结果</button><button class="danger" id="reset">重置全部结果</button><button id="journal">导出操作记录</button><button class="primary" data-icon="download" id="export">导出名单</button></div></dialog>
 <dialog id="help"><div class="modalTop"><h2>双屏演示指南</h2><button class="close" aria-label="关闭" data-icon="close"></button></div><div class="pane">
 <ol><li>将电脑连接到现场大屏，在系统显示设置里选择「扩展显示」。Windows 可按 Win + P 选择「扩展」。</li><li>点「全屏投放」，如浏览器询问是否允许管理窗口，请选择允许。若未自动全屏，单击新窗口中的抽奖画面或按 F。</li><li>未能选中扩展屏时，先按 Esc 退出全屏，将公屏窗口拖到扩展屏，再单击画面。全屏后，地址栏和本地路径会隐藏。</li><li>回到电脑上的抽奖台，选好轮次。按空格开始滚动，再按一次让本轮所有中奖号码同时揭晓。</li><li>如有人缺席，点「空缺重抽」，输入空缺号码后点「开始重抽」，按空格揭晓替补号码。</li><li>按左右方向键切换轮次。中奖记录可导出，演练结束后记得在中奖记录里重置。</li></ol>
 <p class="sub">抽奖设置和结果保存在当前浏览器。现场请只用一个抽奖台，保持此窗口开启。</p></div><div class="modalFoot"><button id="move" class="sec">手动打开公屏</button><button class="primary" id="got">知道了</button></div></dialog>
@@ -398,20 +407,32 @@ if(e.data.type==='liby:full'){fullActive=!!e.data.full;screenStatus()}
 if(e.data.type==='liby:fullError')notify('请将公屏窗口拖到扩展屏，单击画面或按 F 进入全屏')
 }
 });
-function configError(s){$('err').hidden=!s;$('err').textContent=s}
-function editors(){
+function configError(s,index){
+ $('err').hidden=!s;$('err').textContent=s
+ const card=$('editors').children[index]
+ if(card){card.open=true;card.scrollIntoView({block:'nearest'})}
+}
+function editors(activeIndex){
+if(activeIndex===undefined)activeIndex=Array.from($('editors').children).findIndex(card=>card.open)
+
 $('editors').replaceChildren();
 draft.rounds.forEach((r,i)=>{
-const el=document.createElement('section');el.className='card';const locked=!!r.won.length;
-el.innerHTML='<div class="row split"><h3>'+order(i)+'</h3><div class="fileRow"><img class="avatar" alt="奖品"><button class="minor upload">上传图片</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="minor clear">移除图片</button><button class="minor danger del">删除</button></div></div><div class="edit"><label>主题名称<input data-k="title" maxlength="16"></label><label class="wide">奖品名称<input data-k="name" maxlength="36"></label><label>奖品数量<input data-k="qty" inputmode="numeric" maxlength="4"></label><label>起始号码<input data-k="lo" inputmode="numeric" maxlength="4"></label><label>结束号码<input data-k="hi" inputmode="numeric" maxlength="4"></label></div>';
+const el=document.createElement('details');el.className='card';el.name='prizeRound'
+el.open=i===activeIndex
+const locked=!!r.won.length;
+el.innerHTML='<summary></summary><div class="row split"><div class="fileRow"><img class="avatar" alt="奖品"><button class="minor upload">上传图片</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="minor clear">移除图片</button><button class="minor danger del">删除</button></div></div><div class="edit"><label>主题名称<input data-k="title" maxlength="16"></label><label class="wide">奖品名称<input data-k="name" maxlength="36"></label><label>奖品数量<input data-k="qty" inputmode="numeric" maxlength="4"></label><label>起始号码<input data-k="lo" inputmode="numeric" maxlength="4"></label><label>结束号码<input data-k="hi" inputmode="numeric" maxlength="4"></label></div>';
 const find=k=>el.querySelector(k);
-el.querySelectorAll('[data-k]').forEach(input=>{let k=input.dataset.k;input.disabled=locked;input.value=['lo','hi'].includes(k)?pad(r[k]):r[k];input.oninput=()=>r[k]=input.value});
+function describe(){
+ find('summary').textContent=order(i)+' · '+(r.title||'未命名')+'　'+(r.name||'待设奖品')+' × '+(r.qty||'—')+(locked?' · 已开奖':'')
+}
+describe()
+el.querySelectorAll('[data-k]').forEach(input=>{let k=input.dataset.k;input.disabled=locked;input.value=['lo','hi'].includes(k)?pad(r[k]):r[k];input.oninput=()=>{r[k]=input.value;describe()}});
 const avatar=find('img'),file=find('[type=file]'),clear=find('.clear'),upload=find('.upload');
 function pic(){avatar.hidden=clear.hidden=!r.photo;if(r.photo)avatar.src=r.photo==='pillow'?pillow:r.photo;upload.textContent=r.photo?'替换图片':'上传图片'}
 pic();find('.del').hidden=draft.rounds.length===1;
 if(locked)find('.fileRow').innerHTML='<small>已开奖 · 已锁定</small>';
 else{
-find('.del').onclick=()=>{draft.rounds.splice(i,1);editors()};
+find('.del').onclick=()=>{draft.rounds.splice(i,1);editors(Math.min(i,draft.rounds.length-1))};
 upload.onclick=()=>file.click();clear.onclick=()=>{r.photo='';pic()};
 file.onchange=async()=>{
 if(!file.files[0])return;
@@ -428,7 +449,7 @@ $('editors').append(el)
 }
 function openConfig(){rangeChanged=false;
 draft=JSON.parse(JSON.stringify(state));$('signedOnly').checked=!!draft.signedOnly;$('unique').checked=draft.unique;
-const r=state.rounds.find(x=>!x.won.length)||current();$('start').value=pad(r.lo);$('end').value=pad(r.hi);configError('');editors();$('config').showModal();$('config').querySelector('.pane').scrollTop=0
+const r=state.rounds.find(x=>!x.won.length)||current();$('start').value=pad(r.lo);$('end').value=pad(r.hi);configError('');editors(state.active);$('config').showModal();$('config').querySelector('.pane').scrollTop=0
 }
 const valid=n=>/^\d{1,4}$/.test(String(n))&&Number(n)>=1&&Number(n)<=1000;
 function applyRange(){
@@ -443,11 +464,11 @@ const taken=next.rounds.flatMap(r=>r.won);
 if(next.unique&&new Set(taken).size!==taken.length)return configError('已开奖轮次存在重复号码，重置相关轮次后可开启跨轮排除。');
 for(let [i,r] of next.rounds.entries()){
 r.title=r.title.trim();r.name=r.name.trim();
-if(!r.title||!r.name)return configError(order(i)+'请填写主题和奖品名称。');
-if(!valid(r.lo)||!valid(r.hi)||+r.lo>+r.hi)return configError(order(i)+'请检查起止号码，取值范围 0001–1000。');
-if(!valid(r.qty))return configError(order(i)+'奖品数量应为 1–1000 的整数。');
+if(!r.title||!r.name)return configError(order(i)+'请填写主题和奖品名称。',i);
+if(!valid(r.lo)||!valid(r.hi)||+r.lo>+r.hi)return configError(order(i)+'请检查起止号码，取值范围 0001–1000。',i);
+if(!valid(r.qty))return configError(order(i)+'奖品数量应为 1–1000 的整数。',i);
 r.lo=+r.lo;r.hi=+r.hi;r.qty=+r.qty;
-if(!r.won.length&&r.qty>pool(r,next).length)return configError(order(i)+'可抽人数不足，请检查奖品数量和号码范围。')
+if(!r.won.length&&r.qty>pool(r,next).length)return configError(order(i)+'可抽人数不足，请检查奖品数量和号码范围。',i)
 }
 if(next.unique){
 const jobs=next.rounds.filter(x=>!x.won.length).sort((a,b)=>a.hi-b.hi);const used=new Set(taken.concat(next.rounds.flatMap(excluded)));
@@ -456,10 +477,18 @@ for(let r of jobs){let need=r.qty;for(let k=r.lo;k<=r.hi&&need;k++)if(!used.has(
 if(!saveState(next))return;
 $('config').close();display();notify('设置已保存')
 }
+function resultMaintenance(enabled){
+ $('log').classList.toggle('resetting',enabled)
+ $('editResults').setAttribute('aria-expanded',enabled)
+ $('editResults').textContent=enabled?'退出管理':'管理结果'
+}
 function openLog(){
 const root=$('history');root.replaceChildren();
 const any=state.rounds.some(r=>r.won.length);
 $('export').disabled=$('reset').disabled=!any;
+$('editResults').hidden=!any||sealed
+resultMaintenance(false)
+$('editResults').onclick=()=>resultMaintenance(!$('log').classList.contains('resetting'))
 state.rounds.forEach((r,i)=>{
 let d=document.createElement('section');d.className='card';
 let h=document.createElement('h3');h.textContent=order(i)+' · '+r.title;d.append(h);
@@ -496,7 +525,7 @@ $('guide').onclick=()=>$('help').showModal();$('got').onclick=()=>$('help').clos
 $('move').onclick=()=>{$('help').close();openScreen(true)};
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('start').oninput=$('end').oninput=()=>rangeChanged=true;$('apply').onclick=applyRange;$('save').onclick=saveConfig;$('cancel').onclick=()=>$('config').close();
-$('add').onclick=()=>{const r=round('','',1),prev=draft.rounds.at(-1);r.lo=prev.lo;r.hi=prev.hi;draft.rounds.push(r);editors();$('editors').lastChild.querySelector('[data-k=title]').focus()};
+$('add').onclick=()=>{const r=round('','',1),prev=draft.rounds.at(-1);r.lo=prev.lo;r.hi=prev.hi;draft.rounds.push(r);editors(draft.rounds.length-1);$('editors').lastChild.querySelector('[data-k=title]').focus()};
 function exportJournal(){
  const entries=call({op:'journal'})?.history
  if(!entries)return

@@ -59,12 +59,19 @@ function relevantKinds(){
 function workButtons(){
  if(!desktop||!business)return
  const kinds=relevantKinds(),sealed=!!business.sealedAt
- $('allGroups').hidden=!kinds.size&&!sealed
+ $('allGroups').hidden=!kinds.size&&!sealed&&!business.network
  $('allGroups').textContent=sealed?'已封存 · 查看记录':'现场管理'
  $('cloudMode').hidden=!kinds.has(1)||business.practice||sealed
  $('lan').hidden=sealed||(!business.network&&!kinds.has(4)&&!kinds.has(1))
  $('createGroup').disabled=sealed
- all('[data-work]').forEach(b=>b.hidden=!a.items.some(q=>q.k===+b.dataset.work))
+ const allProjects=$('groupDialog').dataset.mode==='all'
+ $('connectionTools').hidden=!allProjects||($('lan').hidden&&($('cloudMode').hidden||showing))
+ $('archiveTools').hidden=!allProjects||business.practice||business.cloud||showing
+ $('sealEvent').disabled=!!business.rolling
+ const notices=[business.cloud&&'已连接 V4 云端',business.network&&'手机连接已开启',business.open&&'签到开放中',business.rolling&&'抽奖滚号中'].filter(Boolean)
+ $('liveState').hidden=!notices.length
+ $('liveState').textContent=notices.join(' · ')
+ all('[data-work]').forEach(b=>b.hidden=!showing||item().k!==+b.dataset.work)
 }
 function livePanel(q){
  const isModule=isBusiness(q),active=isRealtime(q)
@@ -91,10 +98,6 @@ function livePanel(q){
  $('heading').closest('label').hidden=active
  $('logo').closest('label').hidden=active&&q.k===4
  if(active&&tab===1)tab=0
- all('[data-work]').forEach(b=>{
-  b.classList.toggle('active',+b.dataset.work===q.k&&active)
-  b.hidden=!a.items.some(it=>it.k===+b.dataset.work)
- })
  workButtons()
  mount(stage,q)
 }
@@ -165,6 +168,8 @@ async function collectCast(){
 }
 function chooseGroup(k=0){
  pauseTimer('选择管理项目 · 已暂停')
+ $('groupDialog').dataset.mode=k?'kind':'all'
+ workButtons()
  $('groupCreate').hidden=true
  $('manageChoices').replaceChildren()
  $('projectTitle').textContent=k?names[k]+'管理':'现场管理'
@@ -183,8 +188,8 @@ function chooseGroup(k=0){
   }
  }
  if(!k&&!business.practice&&!business.cloud&&!showing){
-  const b=document.createElement('button')
-  b.type='button';b.id='sealEvent';b.disabled=!!business.rolling
+  const b=$('sealEvent')
+  $('archiveTools').open=!!business.sealedAt
   b.textContent=business.sealedAt?'解除封存并重发入口':'封存本场记录'
   b.onclick=async()=>{
    const value=!business.sealedAt
@@ -197,7 +202,6 @@ function chooseGroup(k=0){
    }catch(err){$('projectTitle').textContent=err.message}
    finally{b.disabled=false}
   }
-  $('manageChoices').append(b)
  }
  $('groupDialog').showModal()
 }
@@ -226,6 +230,8 @@ async function bootDesktop(){
  $('groupChoice').onchange=e=>selectGroup(e.target.value)
  $('createGroup').onclick=()=>{
   const k=item().k
+  $('groupDialog').dataset.mode='create'
+  workButtons()
   $('manageChoices').replaceChildren()
   $('groupCreate').hidden=false
   $('projectTitle').textContent='新建独立'+groupWord(k)
@@ -265,8 +271,19 @@ async function bootDesktop(){
   if(!confirm(on?'允许现场局域网内的手机通过专属入口评分和签到？请使用可信的会场网络，手机与电脑需能互相访问。':'暂停所有手机评分和签到连接？已保存记录会保留。'))return
   business=await invoke('network',{on});updateBar(business)
  }
- $('cloudMode').onclick=async()=>{business=await invoke('cloud');updateBar(business);render()}
- for(const type of ['click','input','change','pointerup','keydown'])document.addEventListener(type,()=>{if(!showing)queueMicrotask(scheduleDraft)})
+ $('cloudMode').onclick=async()=>{
+  const wasCloud=business.cloud
+  business=await invoke('cloud');updateBar(business);render()
+  if(wasCloud!==business.cloud)$('groupDialog').close()
+ }
+ for(const type of ['click','input','change','pointerup','keydown'])document.addEventListener(type,e=>{
+  if(showing)return
+  // Expanding a menu or changing the canvas view does not edit the activity.
+  if(type==='keydown'){
+   if(!menu.hidden||e.key==='Tab'||(['Enter',' '].includes(e.key)&&e.target.closest?.('button,summary')))return
+  }else if(e.target.closest?.('button[aria-expanded],#viewOptions,summary'))return
+  queueMicrotask(scheduleDraft)
+ })
  const {plan}=await invoke('resume')
  if(plan)await readPlan(plan,true)
  else await switchActivity(a,null,true)

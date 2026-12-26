@@ -1,9 +1,6 @@
 // Web entry shares the native editor, projector, plan importer and live controls.
 function webEntry(){
- const open=document.createElement('button')
- open.id='importPlan';open.textContent='打开活动'
- $('edittools').insertBefore(open,$('save'))
- open.onclick=()=>{if(!binding)$('localActivity').click()}
+ $('importPlan').onclick=()=>{if(!binding)$('localActivity').click()}
  $('localActivity').onchange=async e=>{
   const file=e.target.files[0];e.target.value=''
   if(!file||showing||binding)return
@@ -24,7 +21,7 @@ function webEntry(){
   }catch(e){notify(e.message)}
  }
  document.querySelector('header small').textContent='网页版 · 0.8 预览'
- document.querySelector('.tip').textContent='把公屏窗口拖到扩展屏后，单击画面进入全屏。手机扫码签到、独立评委码及指定外屏放映请使用桌面版。'
+ document.querySelector('.tip').textContent='放映时先在控台预览。点「打开公屏」，把新窗口拖到扩展屏后单击全屏。'
  $('bgTip').textContent='图片、文字和现场记录保存在当前浏览器。交接前请点「保存活动」下载 JSON 文件。'
  window.eventStageUpdate=info=>{if(business&&info.session===a.session)updateBar(info)}
  $('downloadApp').onclick=()=>window.open('./download/','_blank','noopener,noreferrer')

@@ -31,7 +31,6 @@ patch('new ResizeObserver(layout).observe(stage)',(src/'桌面控台.js').read_t
 metadata=json.loads((dest/'package.json' if (dest/'package.json').exists() else src/'package.json').read_text())
 patch('{{desktopVersion}}',metadata['version'].split('-')[0]+(' 编辑预览' if metadata.get('editorPreview') else ''))
 patch('<head>', '''<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; frame-src http://127.0.0.1:* https://changer-create.github.io/liby-festival/sing-v4/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">''')
-patch('</style>','''header{padding:10px 18px}header .tools{justify-content:flex-end;gap:4px}header .tools button{padding:9px 10px}#screenState{overflow-wrap:anywhere}@media(max-width:1090px){header .tools{width:100%;justify-content:flex-start}} </style>''')
 (dest/'Console.html').write_text(base)
 (dest/'Screen.html').write_text('''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; frame-src http://127.0.0.1:* https://changer-create.github.io/liby-festival/sing-v4/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'"><style>'''+css+'''
 body{margin:0;background:#000;overflow:hidden}#slot{position:relative;width:100vw;height:100vh;display:grid;place-items:center}

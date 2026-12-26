@@ -1,41 +1,31 @@
 /* Editor chrome is always outside #stage, the public frame. */
 .stage-area{container:editor / inline-size}
 .headingTools,.insertTools,.ribbonTop,.layoutTools,.formatSet,#formatBar,#viewBar,.zoomTools{display:flex;align-items:center}
-.headingTools{gap:2px}
-.headingTools h2{margin-right:10px;white-space:nowrap}
-.headingTools button{padding:6px;border-radius:7px;color:#365886}
-.headingTools button:hover:not(:disabled){background:#e0eaff}
-.topline select{font-size:13px;padding:7px 9px;max-width:62%}
-#insertBar{
- --line:#e0e9f6;--accent:#145df5;--muted:#587197;--hover:#e9f1ff;
- background:white;border:1px solid #d8e4f5;border-radius:13px;margin:0 0 12px;
- box-shadow:0 3px 10px #1c4e9507;min-width:0;font-size:13px;line-height:1.35
+#insertBar,#contextTools{
+ --line:#e0e9f6;--muted:#587197;
+ background:white;border:1px solid #d8e4f5;border-radius:13px;min-width:0;
+ box-shadow:0 3px 10px #1c4e9507;font-size:13px;line-height:1.35
 }
-#insertBar button,#viewBar button,#canvasMenu button{border-radius:7px;color:#294975;font-weight:600;line-height:1.3;gap:5px}
-#insertBar button svg,#viewBar button svg,#canvasMenu button svg{flex:none;width:17px;height:17px}
-:is(#insertBar,#viewBar,#canvasMenu,.headingTools) :is(button,select,input):focus-visible{outline:2px solid #2e75ed;outline-offset:1px}
-:is(#insertBar,#viewBar,#canvasMenu) button:is([aria-expanded=true],[aria-pressed=true],:hover:not(:disabled)){background:#e4eeff;color:#1459d6}
+#insertBar{margin-bottom:12px}
+#contextTools{margin-top:10px}
+:is(#insertBar,#contextTools,#viewBar,#canvasMenu) button{border-radius:7px;color:#294975;line-height:1.3;gap:5px}
+:is(#insertBar,#contextTools,#viewBar,#canvasMenu) button svg{flex:none;width:17px;height:17px}
+:where(button,select,input,textarea,summary):focus-visible{outline:2px solid #2e75ed;outline-offset:2px}
+:is(#insertBar,#contextTools,#viewBar,#canvasMenu) button:is([aria-expanded=true],[aria-pressed=true],:hover:not(:disabled)){background:#e4eeff;color:#1459d6}
 :is(#insertBar,#canvasMenu) button:disabled{opacity:.44;background:transparent}
-.ribbonTop{padding:7px 10px;gap:10px;min-height:75px}
-.insertTools,.layoutTools{gap:3px;flex:none}
-#insertBar .insertTools button,#insertBar .layoutTools button,#insertBar #autoconfig{
- height:60px;flex-direction:column;justify-content:flex-end;gap:5px;padding:5px 7px 6px;font-size:13px;min-width:55px
-}
-#insertBar .insertTools button{font-weight:650;color:#11397c;background:#f3f7ff;min-width:72px}
-#insertBar .insertTools button:first-child{min-width:82px}
-#insertBar .insertTools button:is(:hover,[aria-expanded=true]){background:#e0edff;color:#124fc8;box-shadow:inset 0 0 0 1px #aeccff}
-#insertBar .insertTools button svg{width:29px;height:29px}
-#insertBar .layoutTools button svg{width:24px;height:24px;margin-bottom:2px;stroke-width:1.6}
-#insertBar .dropTool span:after{content:'';display:inline-block;width:5px;height:5px;margin:0 1px 3px 6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-.layoutTools,.objectTools{padding-left:10px;border-left:1px solid var(--line)}
-.objectTools{display:grid;gap:2px}
-#insertBar .objectTools button{height:28px;padding:4px 7px;font-size:13px}
-#insertBar #quickDelete:hover:enabled{color:#c52c4c;background:#fff0f2}
-#insertBar #autoconfig{margin-left:auto;background:#f2f7ff;color:#1558d3;padding-inline:10px}
-#insertBar #autoconfig svg{width:23px;height:23px;fill:#dbe8ff;margin-bottom:2px}
-#insertBar #autoconfig:hover{background:#e5efff}
-#insertBar #autoconfig.active{background:#145df5;color:white}
-#formatBar{background:#f8faff;border-top:1px solid var(--line);border-radius:0 0 13px 13px;min-height:43px;padding:5px 10px;gap:9px;min-width:0}
+.ribbonTop{padding:7px 9px;gap:10px;min-height:52px}
+.headingTools,.insertTools,.layoutTools{gap:3px}
+.headingTools{padding-right:9px;border-right:1px solid var(--line)}
+#insertBar .headingTools button{padding:8px;color:#365886}
+#insertBar .insertTools button{padding:7px 10px;min-height:36px;color:#163d7c}
+#insertBar .insertTools button svg{width:21px;height:21px}
+#size{width:auto;max-width:42%;margin-left:auto;padding:7px;font-size:13px;text-overflow:ellipsis}
+#custom{padding:0 10px;flex-wrap:wrap}
+.dropTool span:after,.disclosure:after{content:'';display:inline-block;width:5px;height:5px;margin:0 2px 3px 5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#selectionActions,.objectTools{display:flex;align-items:center;gap:3px}
+.objectTools{padding:0 6px;border-inline:1px solid #d7e3f7}
+#viewBar #quickDelete:hover:enabled{color:#c52c4c;background:#fff0f2}
+#formatBar{min-height:44px;padding:6px 10px;gap:9px;min-width:0}
 #formatKind{flex:none;max-width:125px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid #dce6f5;padding:2px 11px 2px 2px;color:var(--muted);font-size:12px;font-weight:600}
 .formatSet{gap:5px;min-width:0}
 #formatBar button,#formatBar select,#formatBar input{font-size:13px;min-height:30px;height:30px;line-height:1.3;margin:0;border-radius:6px}
@@ -70,11 +60,14 @@
 #viewBar #objectInfo{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:2px;font-variant-numeric:tabular-nums}
 #viewBar button{padding:4px 7px;min-height:27px;font-size:12px;color:#4b6488;gap:4px}
 #viewBar button svg{width:15px;height:15px}
-.zoomTools{margin-left:5px;border-left:1px solid #cfddf0;padding-left:5px}
+#viewBar #viewMenuButton{margin-left:auto;font-size:13px}
+#viewScale{font-variant-numeric:tabular-nums;min-width:38px}
+#viewOptions{min-width:184px}
+#viewBar #viewOptions>button{width:100%;justify-content:flex-start;font-size:14px;padding:10px}
+#viewOptions>button[aria-pressed=true]:after{content:"✓";margin-left:auto}
+.zoomTools{margin-top:6px;border-top:1px solid #e5eefa;padding-top:6px;justify-content:space-between}
 #viewBar :is(#zoomLess,#zoomMore){font:500 16px/1 system-ui;width:27px;padding:0}
 #zoomValue{font-variant-numeric:tabular-nums;min-width:48px}
-#multiProps .pair{margin-top:12px}
-#multiProps button{padding:8px 3px;font-size:13px}
 #artProps .angleRow{align-items:end}
 #rotateRight{height:41px}
 #artList button[aria-pressed=true]{background:#e8f0ff;color:#1859cb;border-color:#7daffa}
@@ -83,10 +76,18 @@
 #artList .layerName{min-width:0}
 #artList small{flex:none}
 #artProps .pair>*{min-width:0}
-#canvasMenu{position:fixed;z-index:100;max-height:min(480px,calc(100dvh - 18px));max-width:calc(100vw - 18px);overflow:auto;padding:6px;background:white;border:1px solid #dae5f6;border-radius:12px;box-shadow:0 14px 44px #132c5826,0 3px 10px #2842770a;min-width:210px;overscroll-behavior:contain}
-#canvasMenu hr{margin:5px 4px}
-#canvasMenu h3{padding:6px 9px;color:#5c7296;font-weight:600;font-size:12px}
-#canvasMenu button{width:100%;padding:7px 10px;font-size:13px;justify-content:flex-start;gap:8px;font-weight:500}
+.controlMenu,#canvasMenu{position:fixed;z-index:100;max-height:min(480px,calc(100dvh - 18px));max-width:calc(100vw - 18px);overflow:auto;padding:6px;background:white;border:1px solid #dae5f6;border-radius:12px;box-shadow:0 14px 44px #132c5826,0 3px 10px #2842770a;min-width:210px;overscroll-behavior:contain}
+.controlMenu hr,#canvasMenu hr{margin:5px 4px}
+.controlMenu h3,#canvasMenu h3{padding:6px 9px;color:#5c7296;font-weight:600;font-size:12px}
+.controlMenu>button,#canvasMenu button{width:100%;padding:7px 10px;font-size:13px;justify-content:flex-start;gap:8px;font-weight:500}
+.controlMenu h3{max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controlMenu>button{min-height:39px;border-radius:8px;font-size:14px;gap:9px}
+.controlMenu>button small{margin-left:auto;font-size:12px;font-weight:400;color:#587399}
+.controlMenu>button:hover{background:#edf4ff}
+.controlMenu .del:hover{background:#fff2f5}
+#addOptions,#showOptions{width:258px}
+#fileOptions{min-width:168px}
+#addOptions button{font-weight:600;color:#183b74}
 #canvasMenu button kbd{margin-left:auto;font:inherit;font-size:12px;color:#6f84a4}
 #canvasMenu button .menuMark{min-width:17px;display:grid;place-items:center}
 #canvasMenu .shapeTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:min(304px,calc(100vw - 36px))}
@@ -133,23 +134,14 @@
 #guideX{height:100%;top:0;width:1px}
 #guideY{width:100%;left:0;height:1px}
 #dragReadout{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:4px 10px;border-radius:6px;background:#10264cea;color:white;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
-@container editor (min-width:720px){
- .ribbonTop{padding-inline:12px;gap:14px}
- .layoutTools,.objectTools{padding-left:14px}
- #insertBar .insertTools button{min-width:82px}
- #insertBar .insertTools button:first-child{min-width:90px}
- #insertBar .layoutTools button{min-width:64px}
- #insertBar #autoconfig{padding-inline:16px}
- #formatBar{padding-inline:14px}
-}
 @container editor (max-width:620px){
- .ribbonTop{padding:6px;gap:5px;min-height:69px}
- .layoutTools,.objectTools{padding-left:5px}
- #insertBar .insertTools button,#insertBar .layoutTools button,#insertBar #autoconfig{padding:4px;min-width:46px;height:56px;font-size:12px}
- #insertBar .insertTools button{min-width:58px}
- #insertBar .insertTools button:first-child{min-width:65px}
- #insertBar #autoconfig{padding-inline:7px}
- #insertBar .objectTools button{font-size:12px;padding:3px 4px;gap:4px;height:26px}
+ .ribbonTop{gap:6px;padding:6px}
+ .headingTools{padding-right:4px;gap:0}
+ #insertBar .headingTools button{padding:6px}
+ #insertBar .insertTools button{font-size:12px;gap:4px;padding:6px}
+ #insertBar .insertTools button svg{width:17px;height:17px}
+ #size{max-width:33%;font-size:12px}
+ #viewBar:has(#selectionActions:not([hidden])) #objectInfo{display:none}
  #formatBar{gap:5px;padding-inline:6px}
  #formatKind{max-width:86px;padding-right:7px}
  #formatBar .formatSet{gap:3px}
@@ -161,48 +153,39 @@
  #formatBar #shapeFormat select{min-width:68px;max-width:90px}
 }
 @container editor (max-width:476px){
- .ribbonTop{gap:4px;padding-inline:4px}
- #insertBar .insertTools button,#insertBar .layoutTools button{padding-inline:3px}
- #insertBar .insertTools button{min-width:52px}
- #insertBar .insertTools button:first-child{min-width:61px}
- .layoutTools,.objectTools{padding-left:4px}
- #insertBar .layoutTools button{min-width:39px}
- #insertBar .objectTools button{width:25px}
- #insertBar .objectTools span,#formatKind{display:none}
- #insertBar #autoconfig{padding-inline:4px}
+ .ribbonTop{flex-wrap:wrap;gap:3px 6px}
+ .headingTools{order:1;border:0}
+ .insertTools{order:3;width:100%;border-top:1px solid #e2ebf9;padding-top:3px}
+ #insertBar .insertTools button{flex:1;font-size:13px}
+ #insertBar .headingTools button{padding:8px}
+ #size{order:2;max-width:70%}
+ .objectTools span,#formatKind{display:none}
+ #viewBar{flex-wrap:wrap}
+ #viewBar button{padding:7px 5px}
  #formatBar .textJustify{padding-left:2px;gap:0}
  #formatBar button{padding-inline:4px;min-width:26px}
  #formatBar #quickFont{min-width:64px}
  #shapeFormat label{margin-inline:0}
  #formatBar #shapeFormat select{max-width:78px}
  #formatBar #shapeFormat input{width:26px}
- .topline{gap:3px}
- .topline select{max-width:55%}
- .headingTools h2{margin-right:4px}
 }
 @container editor (max-width:380px){
- #insertBar .objectTools{display:none}
- #insertBar .insertTools button:first-child{min-width:57px}
- #insertBar .insertTools button{min-width:47px}
- .ribbonTop,.insertTools,.layoutTools{gap:2px}
- #insertBar .layoutTools button,#insertBar #autoconfig{min-width:36px;padding-inline:2px}
  #formatBar .numberUnit{width:48px}
  #formatBar .numberUnit input{padding-right:15px}
  #formatBar #sizeUnit{right:3px;font-size:10px}
- #formatBar{gap:2px;overflow-x:auto;scrollbar-width:thin}
- #formatBar .formatSet{gap:1px}
- #formatBar #shapeFormat{min-width:max-content}
- #formatBar #textFormat{min-width:246px}
+ #formatBar{gap:4px}
+ #formatBar>.formatSet{gap:3px;flex-wrap:wrap}
+ #formatBar #textFormat{min-width:0}
+ #formatBar #quickJustify{gap:0}
+ #formatBar #quickFont{width:clamp(64px,100cqw - 275px,100px)}
  #formatBar #quickFont{min-width:59px}
  #formatBar button{padding-inline:3px}
- #viewBar #objectInfo{display:none}
- #viewBar .zoomTools{margin-left:auto}
- .headingTools button{padding:5px 4px}
+ #viewBar .objectTools{padding:0 3px}
+ #viewBar button{padding-inline:4px}
 }
 @media(pointer:coarse){#selectionBox i:after{inset:-7px}}
 @media(max-height:760px) and (min-width:970px){
  #insertBar{margin-bottom:8px}
- .topline{margin:0 0 6px}
  #viewBar{padding-top:3px}
  #artPosition,#position{margin-top:5px}
 }

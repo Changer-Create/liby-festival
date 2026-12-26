@@ -113,7 +113,7 @@ fontsJS='const stageFonts='+json.dumps(fontFiles)+'\n'+read(here/'type.js')
 write(app/'type.js',fontsJS)
 sheet=''.join(read(editor/name) for name in ['controls.css','extended.css','ribbon.css'])+read(here/'browser.css')
 body=re.sub(r'\{\{(art\d+\.webp)\}\}',r'./art/\1',read(editor/'template.html'))
-body=block(body,'<div id="offlineMode"', '<div id="businessBar"','')
+body=block(body,'<div id="offlineMode"', '<main>','')
 body=replace(body,'<button id="userGuide">','<button id="downloadApp" class="soft">下载桌面版</button><button id="userGuide">')
 body=replace(body,'</main>','''</main>
 <dialog id="businessWindow" aria-labelledby="windowCaption">
