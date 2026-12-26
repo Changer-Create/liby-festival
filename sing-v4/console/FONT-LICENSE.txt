@@ -1,0 +1,1803 @@
+/* Google Inc.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+/* noto-sans-sc-[4]-700-normal */
+
+
+/* noto-sans-sc-[5]-700-normal */
+
+
+/* noto-sans-sc-[6]-700-normal */
+
+
+/* noto-sans-sc-[21]-700-normal */
+
+
+/* noto-sans-sc-[22]-700-normal */
+
+
+/* noto-sans-sc-[23]-700-normal */
+
+
+/* noto-sans-sc-[24]-700-normal */
+
+
+/* noto-sans-sc-[25]-700-normal */
+
+
+/* noto-sans-sc-[26]-700-normal */
+
+
+/* noto-sans-sc-[27]-700-normal */
+
+
+/* noto-sans-sc-[28]-700-normal */
+
+
+/* noto-sans-sc-[29]-700-normal */
+
+
+/* noto-sans-sc-[30]-700-normal */
+
+
+/* noto-sans-sc-[31]-700-normal */
+
+
+/* noto-sans-sc-[32]-700-normal */
+
+
+/* noto-sans-sc-[33]-700-normal */
+
+
+/* noto-sans-sc-[34]-700-normal */
+
+
+/* noto-sans-sc-[35]-700-normal */
+
+
+/* noto-sans-sc-[36]-700-normal */
+
+
+/* noto-sans-sc-[37]-700-normal */
+
+
+/* noto-sans-sc-[38]-700-normal */
+
+
+/* noto-sans-sc-[39]-700-normal */
+
+
+/* noto-sans-sc-[40]-700-normal */
+
+
+/* noto-sans-sc-[41]-700-normal */
+
+
+/* noto-sans-sc-[42]-700-normal */
+
+
+/* noto-sans-sc-[43]-700-normal */
+
+
+/* noto-sans-sc-[44]-700-normal */
+
+
+/* noto-sans-sc-[45]-700-normal */
+
+
+/* noto-sans-sc-[46]-700-normal */
+
+
+/* noto-sans-sc-[47]-700-normal */
+
+
+/* noto-sans-sc-[48]-700-normal */
+
+
+/* noto-sans-sc-[49]-700-normal */
+
+
+/* noto-sans-sc-[50]-700-normal */
+
+
+/* noto-sans-sc-[51]-700-normal */
+
+
+/* noto-sans-sc-[52]-700-normal */
+
+
+/* noto-sans-sc-[53]-700-normal */
+
+
+/* noto-sans-sc-[54]-700-normal */
+
+
+/* noto-sans-sc-[55]-700-normal */
+
+
+/* noto-sans-sc-[56]-700-normal */
+
+
+/* noto-sans-sc-[57]-700-normal */
+
+
+/* noto-sans-sc-[58]-700-normal */
+
+
+/* noto-sans-sc-[59]-700-normal */
+
+
+/* noto-sans-sc-[60]-700-normal */
+
+
+/* noto-sans-sc-[61]-700-normal */
+
+
+/* noto-sans-sc-[62]-700-normal */
+
+
+/* noto-sans-sc-[63]-700-normal */
+
+
+/* noto-sans-sc-[64]-700-normal */
+
+
+/* noto-sans-sc-[65]-700-normal */
+
+
+/* noto-sans-sc-[66]-700-normal */
+
+
+/* noto-sans-sc-[67]-700-normal */
+
+
+/* noto-sans-sc-[68]-700-normal */
+
+
+/* noto-sans-sc-[69]-700-normal */
+
+
+/* noto-sans-sc-[70]-700-normal */
+
+
+/* noto-sans-sc-[71]-700-normal */
+
+
+/* noto-sans-sc-[72]-700-normal */
+
+
+/* noto-sans-sc-[73]-700-normal */
+
+
+/* noto-sans-sc-[74]-700-normal */
+
+
+/* noto-sans-sc-[75]-700-normal */
+
+
+/* noto-sans-sc-[76]-700-normal */
+
+
+/* noto-sans-sc-[77]-700-normal */
+
+
+/* noto-sans-sc-[78]-700-normal */
+
+
+/* noto-sans-sc-[79]-700-normal */
+
+
+/* noto-sans-sc-[80]-700-normal */
+
+
+/* noto-sans-sc-[81]-700-normal */
+
+
+/* noto-sans-sc-[82]-700-normal */
+
+
+/* noto-sans-sc-[83]-700-normal */
+
+
+/* noto-sans-sc-[84]-700-normal */
+
+
+/* noto-sans-sc-[85]-700-normal */
+
+
+/* noto-sans-sc-[86]-700-normal */
+
+
+/* noto-sans-sc-[87]-700-normal */
+
+
+/* noto-sans-sc-[88]-700-normal */
+
+
+/* noto-sans-sc-[89]-700-normal */
+
+
+/* noto-sans-sc-[90]-700-normal */
+
+
+/* noto-sans-sc-[91]-700-normal */
+
+
+/* noto-sans-sc-[97]-700-normal */
+
+
+/* noto-sans-sc-[98]-700-normal */
+
+
+/* noto-sans-sc-[99]-700-normal */
+
+
+/* noto-sans-sc-[100]-700-normal */
+
+
+/* noto-sans-sc-[101]-700-normal */
+
+
+/* noto-sans-sc-[102]-700-normal */
+
+
+/* noto-sans-sc-[103]-700-normal */
+
+
+/* noto-sans-sc-[104]-700-normal */
+
+
+/* noto-sans-sc-[105]-700-normal */
+
+
+/* noto-sans-sc-[106]-700-normal */
+
+
+/* noto-sans-sc-[107]-700-normal */
+
+
+/* noto-sans-sc-[108]-700-normal */
+
+
+/* noto-sans-sc-[109]-700-normal */
+
+
+/* noto-sans-sc-[110]-700-normal */
+
+
+/* noto-sans-sc-[111]-700-normal */
+
+
+/* noto-sans-sc-[112]-700-normal */
+
+
+/* noto-sans-sc-[113]-700-normal */
+
+
+/* noto-sans-sc-[114]-700-normal */
+
+
+/* noto-sans-sc-[115]-700-normal */
+
+
+/* noto-sans-sc-[116]-700-normal */
+
+
+/* noto-sans-sc-[117]-700-normal */
+
+
+/* noto-sans-sc-[118]-700-normal */
+
+
+/* noto-sans-sc-[119]-700-normal */
+
+
+/* noto-sans-sc-cyrillic-700-normal */
+
+
+/* noto-sans-sc-vietnamese-700-normal */
+
+
+/* noto-sans-sc-latin-ext-700-normal */
+
+
+/* noto-sans-sc-latin-700-normal */
+/* noto-sans-sc-[4]-400-normal */
+
+
+/* noto-sans-sc-[5]-400-normal */
+
+
+/* noto-sans-sc-[6]-400-normal */
+
+
+/* noto-sans-sc-[21]-400-normal */
+
+
+/* noto-sans-sc-[22]-400-normal */
+
+
+/* noto-sans-sc-[23]-400-normal */
+
+
+/* noto-sans-sc-[24]-400-normal */
+
+
+/* noto-sans-sc-[25]-400-normal */
+
+
+/* noto-sans-sc-[26]-400-normal */
+
+
+/* noto-sans-sc-[27]-400-normal */
+
+
+/* noto-sans-sc-[28]-400-normal */
+
+
+/* noto-sans-sc-[29]-400-normal */
+
+
+/* noto-sans-sc-[30]-400-normal */
+
+
+/* noto-sans-sc-[31]-400-normal */
+
+
+/* noto-sans-sc-[32]-400-normal */
+
+
+/* noto-sans-sc-[33]-400-normal */
+
+
+/* noto-sans-sc-[34]-400-normal */
+
+
+/* noto-sans-sc-[35]-400-normal */
+
+
+/* noto-sans-sc-[36]-400-normal */
+
+
+/* noto-sans-sc-[37]-400-normal */
+
+
+/* noto-sans-sc-[38]-400-normal */
+
+
+/* noto-sans-sc-[39]-400-normal */
+
+
+/* noto-sans-sc-[40]-400-normal */
+
+
+/* noto-sans-sc-[41]-400-normal */
+
+
+/* noto-sans-sc-[42]-400-normal */
+
+
+/* noto-sans-sc-[43]-400-normal */
+
+
+/* noto-sans-sc-[44]-400-normal */
+
+
+/* noto-sans-sc-[45]-400-normal */
+
+
+/* noto-sans-sc-[46]-400-normal */
+
+
+/* noto-sans-sc-[47]-400-normal */
+
+
+/* noto-sans-sc-[48]-400-normal */
+
+
+/* noto-sans-sc-[49]-400-normal */
+
+
+/* noto-sans-sc-[50]-400-normal */
+
+
+/* noto-sans-sc-[51]-400-normal */
+
+
+/* noto-sans-sc-[52]-400-normal */
+
+
+/* noto-sans-sc-[53]-400-normal */
+
+
+/* noto-sans-sc-[54]-400-normal */
+
+
+/* noto-sans-sc-[55]-400-normal */
+
+
+/* noto-sans-sc-[56]-400-normal */
+
+
+/* noto-sans-sc-[57]-400-normal */
+
+
+/* noto-sans-sc-[58]-400-normal */
+
+
+/* noto-sans-sc-[59]-400-normal */
+
+
+/* noto-sans-sc-[60]-400-normal */
+
+
+/* noto-sans-sc-[61]-400-normal */
+
+
+/* noto-sans-sc-[62]-400-normal */
+
+
+/* noto-sans-sc-[63]-400-normal */
+
+
+/* noto-sans-sc-[64]-400-normal */
+
+
+/* noto-sans-sc-[65]-400-normal */
+
+
+/* noto-sans-sc-[66]-400-normal */
+
+
+/* noto-sans-sc-[67]-400-normal */
+
+
+/* noto-sans-sc-[68]-400-normal */
+
+
+/* noto-sans-sc-[69]-400-normal */
+
+
+/* noto-sans-sc-[70]-400-normal */
+
+
+/* noto-sans-sc-[71]-400-normal */
+
+
+/* noto-sans-sc-[72]-400-normal */
+
+
+/* noto-sans-sc-[73]-400-normal */
+
+
+/* noto-sans-sc-[74]-400-normal */
+
+
+/* noto-sans-sc-[75]-400-normal */
+
+
+/* noto-sans-sc-[76]-400-normal */
+
+
+/* noto-sans-sc-[77]-400-normal */
+
+
+/* noto-sans-sc-[78]-400-normal */
+
+
+/* noto-sans-sc-[79]-400-normal */
+
+
+/* noto-sans-sc-[80]-400-normal */
+
+
+/* noto-sans-sc-[81]-400-normal */
+
+
+/* noto-sans-sc-[82]-400-normal */
+
+
+/* noto-sans-sc-[83]-400-normal */
+
+
+/* noto-sans-sc-[84]-400-normal */
+
+
+/* noto-sans-sc-[85]-400-normal */
+
+
+/* noto-sans-sc-[86]-400-normal */
+
+
+/* noto-sans-sc-[87]-400-normal */
+
+
+/* noto-sans-sc-[88]-400-normal */
+
+
+/* noto-sans-sc-[89]-400-normal */
+
+
+/* noto-sans-sc-[90]-400-normal */
+
+
+/* noto-sans-sc-[91]-400-normal */
+
+
+/* noto-sans-sc-[97]-400-normal */
+
+
+/* noto-sans-sc-[98]-400-normal */
+
+
+/* noto-sans-sc-[99]-400-normal */
+
+
+/* noto-sans-sc-[100]-400-normal */
+
+
+/* noto-sans-sc-[101]-400-normal */
+
+
+/* noto-sans-sc-[102]-400-normal */
+
+
+/* noto-sans-sc-[103]-400-normal */
+
+
+/* noto-sans-sc-[104]-400-normal */
+
+
+/* noto-sans-sc-[105]-400-normal */
+
+
+/* noto-sans-sc-[106]-400-normal */
+
+
+/* noto-sans-sc-[107]-400-normal */
+
+
+/* noto-sans-sc-[108]-400-normal */
+
+
+/* noto-sans-sc-[109]-400-normal */
+
+
+/* noto-sans-sc-[110]-400-normal */
+
+
+/* noto-sans-sc-[111]-400-normal */
+
+
+/* noto-sans-sc-[112]-400-normal */
+
+
+/* noto-sans-sc-[113]-400-normal */
+
+
+/* noto-sans-sc-[114]-400-normal */
+
+
+/* noto-sans-sc-[115]-400-normal */
+
+
+/* noto-sans-sc-[116]-400-normal */
+
+
+/* noto-sans-sc-[117]-400-normal */
+
+
+/* noto-sans-sc-[118]-400-normal */
+
+
+/* noto-sans-sc-[119]-400-normal */
+
+
+/* noto-sans-sc-cyrillic-400-normal */
+
+
+/* noto-sans-sc-vietnamese-400-normal */
+
+
+/* noto-sans-sc-latin-ext-400-normal */
+
+
+/* noto-sans-sc-latin-400-normal */
+/* Copyright 2018 The ZCOOL XiaoWei Project Authors (https://www.github.com/googlefonts/xiaowei)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+/* zcool-xiaowei-[5]-400-normal */
+
+
+/* zcool-xiaowei-[6]-400-normal */
+
+
+/* zcool-xiaowei-[21]-400-normal */
+
+
+/* zcool-xiaowei-[22]-400-normal */
+
+
+/* zcool-xiaowei-[23]-400-normal */
+
+
+/* zcool-xiaowei-[24]-400-normal */
+
+
+/* zcool-xiaowei-[25]-400-normal */
+
+
+/* zcool-xiaowei-[26]-400-normal */
+
+
+/* zcool-xiaowei-[27]-400-normal */
+
+
+/* zcool-xiaowei-[28]-400-normal */
+
+
+/* zcool-xiaowei-[29]-400-normal */
+
+
+/* zcool-xiaowei-[30]-400-normal */
+
+
+/* zcool-xiaowei-[31]-400-normal */
+
+
+/* zcool-xiaowei-[32]-400-normal */
+
+
+/* zcool-xiaowei-[33]-400-normal */
+
+
+/* zcool-xiaowei-[34]-400-normal */
+
+
+/* zcool-xiaowei-[35]-400-normal */
+
+
+/* zcool-xiaowei-[36]-400-normal */
+
+
+/* zcool-xiaowei-[37]-400-normal */
+
+
+/* zcool-xiaowei-[38]-400-normal */
+
+
+/* zcool-xiaowei-[39]-400-normal */
+
+
+/* zcool-xiaowei-[40]-400-normal */
+
+
+/* zcool-xiaowei-[41]-400-normal */
+
+
+/* zcool-xiaowei-[42]-400-normal */
+
+
+/* zcool-xiaowei-[43]-400-normal */
+
+
+/* zcool-xiaowei-[44]-400-normal */
+
+
+/* zcool-xiaowei-[45]-400-normal */
+
+
+/* zcool-xiaowei-[46]-400-normal */
+
+
+/* zcool-xiaowei-[47]-400-normal */
+
+
+/* zcool-xiaowei-[48]-400-normal */
+
+
+/* zcool-xiaowei-[49]-400-normal */
+
+
+/* zcool-xiaowei-[50]-400-normal */
+
+
+/* zcool-xiaowei-[51]-400-normal */
+
+
+/* zcool-xiaowei-[52]-400-normal */
+
+
+/* zcool-xiaowei-[53]-400-normal */
+
+
+/* zcool-xiaowei-[54]-400-normal */
+
+
+/* zcool-xiaowei-[55]-400-normal */
+
+
+/* zcool-xiaowei-[56]-400-normal */
+
+
+/* zcool-xiaowei-[57]-400-normal */
+
+
+/* zcool-xiaowei-[58]-400-normal */
+
+
+/* zcool-xiaowei-[59]-400-normal */
+
+
+/* zcool-xiaowei-[60]-400-normal */
+
+
+/* zcool-xiaowei-[61]-400-normal */
+
+
+/* zcool-xiaowei-[62]-400-normal */
+
+
+/* zcool-xiaowei-[63]-400-normal */
+
+
+/* zcool-xiaowei-[64]-400-normal */
+
+
+/* zcool-xiaowei-[65]-400-normal */
+
+
+/* zcool-xiaowei-[66]-400-normal */
+
+
+/* zcool-xiaowei-[67]-400-normal */
+
+
+/* zcool-xiaowei-[68]-400-normal */
+
+
+/* zcool-xiaowei-[69]-400-normal */
+
+
+/* zcool-xiaowei-[70]-400-normal */
+
+
+/* zcool-xiaowei-[71]-400-normal */
+
+
+/* zcool-xiaowei-[72]-400-normal */
+
+
+/* zcool-xiaowei-[73]-400-normal */
+
+
+/* zcool-xiaowei-[74]-400-normal */
+
+
+/* zcool-xiaowei-[75]-400-normal */
+
+
+/* zcool-xiaowei-[76]-400-normal */
+
+
+/* zcool-xiaowei-[77]-400-normal */
+
+
+/* zcool-xiaowei-[78]-400-normal */
+
+
+/* zcool-xiaowei-[79]-400-normal */
+
+
+/* zcool-xiaowei-[80]-400-normal */
+
+
+/* zcool-xiaowei-[81]-400-normal */
+
+
+/* zcool-xiaowei-[82]-400-normal */
+
+
+/* zcool-xiaowei-[83]-400-normal */
+
+
+/* zcool-xiaowei-[84]-400-normal */
+
+
+/* zcool-xiaowei-[85]-400-normal */
+
+
+/* zcool-xiaowei-[90]-400-normal */
+
+
+/* zcool-xiaowei-[91]-400-normal */
+
+
+/* zcool-xiaowei-[97]-400-normal */
+
+
+/* zcool-xiaowei-[99]-400-normal */
+
+
+/* zcool-xiaowei-[100]-400-normal */
+
+
+/* zcool-xiaowei-[101]-400-normal */
+
+
+/* zcool-xiaowei-[102]-400-normal */
+
+
+/* zcool-xiaowei-[103]-400-normal */
+
+
+/* zcool-xiaowei-[104]-400-normal */
+
+
+/* zcool-xiaowei-[105]-400-normal */
+
+
+/* zcool-xiaowei-[106]-400-normal */
+
+
+/* zcool-xiaowei-[107]-400-normal */
+
+
+/* zcool-xiaowei-[108]-400-normal */
+
+
+/* zcool-xiaowei-[109]-400-normal */
+
+
+/* zcool-xiaowei-[110]-400-normal */
+
+
+/* zcool-xiaowei-[111]-400-normal */
+
+
+/* zcool-xiaowei-[112]-400-normal */
+
+
+/* zcool-xiaowei-[113]-400-normal */
+
+
+/* zcool-xiaowei-[114]-400-normal */
+
+
+/* zcool-xiaowei-[115]-400-normal */
+
+
+/* zcool-xiaowei-[116]-400-normal */
+
+
+/* zcool-xiaowei-[117]-400-normal */
+
+
+/* zcool-xiaowei-[118]-400-normal */
+
+
+/* zcool-xiaowei-[119]-400-normal */
+
+
+/* zcool-xiaowei-latin-400-normal */
+/* Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+/* zcool-kuaile-[5]-400-normal */
+
+
+/* zcool-kuaile-[6]-400-normal */
+
+
+/* zcool-kuaile-[21]-400-normal */
+
+
+/* zcool-kuaile-[22]-400-normal */
+
+
+/* zcool-kuaile-[23]-400-normal */
+
+
+/* zcool-kuaile-[24]-400-normal */
+
+
+/* zcool-kuaile-[25]-400-normal */
+
+
+/* zcool-kuaile-[26]-400-normal */
+
+
+/* zcool-kuaile-[27]-400-normal */
+
+
+/* zcool-kuaile-[28]-400-normal */
+
+
+/* zcool-kuaile-[29]-400-normal */
+
+
+/* zcool-kuaile-[30]-400-normal */
+
+
+/* zcool-kuaile-[31]-400-normal */
+
+
+/* zcool-kuaile-[32]-400-normal */
+
+
+/* zcool-kuaile-[33]-400-normal */
+
+
+/* zcool-kuaile-[34]-400-normal */
+
+
+/* zcool-kuaile-[35]-400-normal */
+
+
+/* zcool-kuaile-[36]-400-normal */
+
+
+/* zcool-kuaile-[37]-400-normal */
+
+
+/* zcool-kuaile-[38]-400-normal */
+
+
+/* zcool-kuaile-[39]-400-normal */
+
+
+/* zcool-kuaile-[40]-400-normal */
+
+
+/* zcool-kuaile-[41]-400-normal */
+
+
+/* zcool-kuaile-[42]-400-normal */
+
+
+/* zcool-kuaile-[43]-400-normal */
+
+
+/* zcool-kuaile-[44]-400-normal */
+
+
+/* zcool-kuaile-[45]-400-normal */
+
+
+/* zcool-kuaile-[46]-400-normal */
+
+
+/* zcool-kuaile-[47]-400-normal */
+
+
+/* zcool-kuaile-[48]-400-normal */
+
+
+/* zcool-kuaile-[49]-400-normal */
+
+
+/* zcool-kuaile-[50]-400-normal */
+
+
+/* zcool-kuaile-[51]-400-normal */
+
+
+/* zcool-kuaile-[52]-400-normal */
+
+
+/* zcool-kuaile-[53]-400-normal */
+
+
+/* zcool-kuaile-[54]-400-normal */
+
+
+/* zcool-kuaile-[55]-400-normal */
+
+
+/* zcool-kuaile-[56]-400-normal */
+
+
+/* zcool-kuaile-[57]-400-normal */
+
+
+/* zcool-kuaile-[58]-400-normal */
+
+
+/* zcool-kuaile-[59]-400-normal */
+
+
+/* zcool-kuaile-[60]-400-normal */
+
+
+/* zcool-kuaile-[61]-400-normal */
+
+
+/* zcool-kuaile-[62]-400-normal */
+
+
+/* zcool-kuaile-[63]-400-normal */
+
+
+/* zcool-kuaile-[64]-400-normal */
+
+
+/* zcool-kuaile-[65]-400-normal */
+
+
+/* zcool-kuaile-[66]-400-normal */
+
+
+/* zcool-kuaile-[67]-400-normal */
+
+
+/* zcool-kuaile-[68]-400-normal */
+
+
+/* zcool-kuaile-[69]-400-normal */
+
+
+/* zcool-kuaile-[70]-400-normal */
+
+
+/* zcool-kuaile-[71]-400-normal */
+
+
+/* zcool-kuaile-[72]-400-normal */
+
+
+/* zcool-kuaile-[73]-400-normal */
+
+
+/* zcool-kuaile-[74]-400-normal */
+
+
+/* zcool-kuaile-[75]-400-normal */
+
+
+/* zcool-kuaile-[76]-400-normal */
+
+
+/* zcool-kuaile-[77]-400-normal */
+
+
+/* zcool-kuaile-[78]-400-normal */
+
+
+/* zcool-kuaile-[79]-400-normal */
+
+
+/* zcool-kuaile-[80]-400-normal */
+
+
+/* zcool-kuaile-[81]-400-normal */
+
+
+/* zcool-kuaile-[82]-400-normal */
+
+
+/* zcool-kuaile-[83]-400-normal */
+
+
+/* zcool-kuaile-[84]-400-normal */
+
+
+/* zcool-kuaile-[85]-400-normal */
+
+
+/* zcool-kuaile-[86]-400-normal */
+
+
+/* zcool-kuaile-[90]-400-normal */
+
+
+/* zcool-kuaile-[91]-400-normal */
+
+
+/* zcool-kuaile-[97]-400-normal */
+
+
+/* zcool-kuaile-[99]-400-normal */
+
+
+/* zcool-kuaile-[100]-400-normal */
+
+
+/* zcool-kuaile-[101]-400-normal */
+
+
+/* zcool-kuaile-[102]-400-normal */
+
+
+/* zcool-kuaile-[103]-400-normal */
+
+
+/* zcool-kuaile-[104]-400-normal */
+
+
+/* zcool-kuaile-[105]-400-normal */
+
+
+/* zcool-kuaile-[106]-400-normal */
+
+
+/* zcool-kuaile-[107]-400-normal */
+
+
+/* zcool-kuaile-[108]-400-normal */
+
+
+/* zcool-kuaile-[109]-400-normal */
+
+
+/* zcool-kuaile-[110]-400-normal */
+
+
+/* zcool-kuaile-[111]-400-normal */
+
+
+/* zcool-kuaile-[112]-400-normal */
+
+
+/* zcool-kuaile-[113]-400-normal */
+
+
+/* zcool-kuaile-[114]-400-normal */
+
+
+/* zcool-kuaile-[115]-400-normal */
+
+
+/* zcool-kuaile-[116]-400-normal */
+
+
+/* zcool-kuaile-[117]-400-normal */
+
+
+/* zcool-kuaile-[118]-400-normal */
+
+
+/* zcool-kuaile-[119]-400-normal */
+
+
+/* zcool-kuaile-latin-400-normal */
+/* Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+/* ma-shan-zheng-[5]-400-normal */
+
+
+/* ma-shan-zheng-[6]-400-normal */
+
+
+/* ma-shan-zheng-[21]-400-normal */
+
+
+/* ma-shan-zheng-[22]-400-normal */
+
+
+/* ma-shan-zheng-[23]-400-normal */
+
+
+/* ma-shan-zheng-[24]-400-normal */
+
+
+/* ma-shan-zheng-[25]-400-normal */
+
+
+/* ma-shan-zheng-[26]-400-normal */
+
+
+/* ma-shan-zheng-[27]-400-normal */
+
+
+/* ma-shan-zheng-[28]-400-normal */
+
+
+/* ma-shan-zheng-[29]-400-normal */
+
+
+/* ma-shan-zheng-[30]-400-normal */
+
+
+/* ma-shan-zheng-[31]-400-normal */
+
+
+/* ma-shan-zheng-[32]-400-normal */
+
+
+/* ma-shan-zheng-[33]-400-normal */
+
+
+/* ma-shan-zheng-[34]-400-normal */
+
+
+/* ma-shan-zheng-[35]-400-normal */
+
+
+/* ma-shan-zheng-[36]-400-normal */
+
+
+/* ma-shan-zheng-[37]-400-normal */
+
+
+/* ma-shan-zheng-[38]-400-normal */
+
+
+/* ma-shan-zheng-[39]-400-normal */
+
+
+/* ma-shan-zheng-[40]-400-normal */
+
+
+/* ma-shan-zheng-[41]-400-normal */
+
+
+/* ma-shan-zheng-[42]-400-normal */
+
+
+/* ma-shan-zheng-[43]-400-normal */
+
+
+/* ma-shan-zheng-[44]-400-normal */
+
+
+/* ma-shan-zheng-[45]-400-normal */
+
+
+/* ma-shan-zheng-[46]-400-normal */
+
+
+/* ma-shan-zheng-[47]-400-normal */
+
+
+/* ma-shan-zheng-[48]-400-normal */
+
+
+/* ma-shan-zheng-[49]-400-normal */
+
+
+/* ma-shan-zheng-[50]-400-normal */
+
+
+/* ma-shan-zheng-[51]-400-normal */
+
+
+/* ma-shan-zheng-[52]-400-normal */
+
+
+/* ma-shan-zheng-[53]-400-normal */
+
+
+/* ma-shan-zheng-[54]-400-normal */
+
+
+/* ma-shan-zheng-[55]-400-normal */
+
+
+/* ma-shan-zheng-[56]-400-normal */
+
+
+/* ma-shan-zheng-[57]-400-normal */
+
+
+/* ma-shan-zheng-[58]-400-normal */
+
+
+/* ma-shan-zheng-[59]-400-normal */
+
+
+/* ma-shan-zheng-[60]-400-normal */
+
+
+/* ma-shan-zheng-[61]-400-normal */
+
+
+/* ma-shan-zheng-[62]-400-normal */
+
+
+/* ma-shan-zheng-[63]-400-normal */
+
+
+/* ma-shan-zheng-[64]-400-normal */
+
+
+/* ma-shan-zheng-[65]-400-normal */
+
+
+/* ma-shan-zheng-[66]-400-normal */
+
+
+/* ma-shan-zheng-[67]-400-normal */
+
+
+/* ma-shan-zheng-[68]-400-normal */
+
+
+/* ma-shan-zheng-[69]-400-normal */
+
+
+/* ma-shan-zheng-[70]-400-normal */
+
+
+/* ma-shan-zheng-[71]-400-normal */
+
+
+/* ma-shan-zheng-[72]-400-normal */
+
+
+/* ma-shan-zheng-[73]-400-normal */
+
+
+/* ma-shan-zheng-[74]-400-normal */
+
+
+/* ma-shan-zheng-[75]-400-normal */
+
+
+/* ma-shan-zheng-[76]-400-normal */
+
+
+/* ma-shan-zheng-[77]-400-normal */
+
+
+/* ma-shan-zheng-[78]-400-normal */
+
+
+/* ma-shan-zheng-[79]-400-normal */
+
+
+/* ma-shan-zheng-[80]-400-normal */
+
+
+/* ma-shan-zheng-[81]-400-normal */
+
+
+/* ma-shan-zheng-[82]-400-normal */
+
+
+/* ma-shan-zheng-[83]-400-normal */
+
+
+/* ma-shan-zheng-[84]-400-normal */
+
+
+/* ma-shan-zheng-[85]-400-normal */
+
+
+/* ma-shan-zheng-[90]-400-normal */
+
+
+/* ma-shan-zheng-[91]-400-normal */
+
+
+/* ma-shan-zheng-[97]-400-normal */
+
+
+/* ma-shan-zheng-[99]-400-normal */
+
+
+/* ma-shan-zheng-[100]-400-normal */
+
+
+/* ma-shan-zheng-[101]-400-normal */
+
+
+/* ma-shan-zheng-[102]-400-normal */
+
+
+/* ma-shan-zheng-[103]-400-normal */
+
+
+/* ma-shan-zheng-[104]-400-normal */
+
+
+/* ma-shan-zheng-[105]-400-normal */
+
+
+/* ma-shan-zheng-[106]-400-normal */
+
+
+/* ma-shan-zheng-[107]-400-normal */
+
+
+/* ma-shan-zheng-[108]-400-normal */
+
+
+/* ma-shan-zheng-[109]-400-normal */
+
+
+/* ma-shan-zheng-[110]-400-normal */
+
+
+/* ma-shan-zheng-[111]-400-normal */
+
+
+/* ma-shan-zheng-[112]-400-normal */
+
+
+/* ma-shan-zheng-[113]-400-normal */
+
+
+/* ma-shan-zheng-[114]-400-normal */
+
+
+/* ma-shan-zheng-[115]-400-normal */
+
+
+/* ma-shan-zheng-[116]-400-normal */
+
+
+/* ma-shan-zheng-[117]-400-normal */
+
+
+/* ma-shan-zheng-[118]-400-normal */
+
+
+/* ma-shan-zheng-[119]-400-normal */
+
+
+/* ma-shan-zheng-latin-400-normal */

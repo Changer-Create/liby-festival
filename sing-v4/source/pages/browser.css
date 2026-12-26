@@ -1,0 +1,21 @@
+/* Public web controller, using the native editor's typography and accents. */
+.webEdition header{padding:10px 2vw}
+.webEdition #businessBar{padding:7px 2vw}
+.webEdition #edittools,.webEdition #businessBar .connections{flex-wrap:wrap}
+.webEdition header .tools{gap:5px}
+.webEdition #edittools button{padding:9px 10px}
+.webEdition header small{font-size:12px;color:#55749c}
+#downloadApp{color:#1454c1;background:#eef5ff}
+#downloadApp:hover{background:#dceaff}
+#businessWindow{width:min(1480px,97vw);height:95dvh;max-width:none;max-height:none;overflow:hidden;border:none;border-radius:16px;color:#142b57;background:#eef4ff;padding:0;box-shadow:0 24px 95px #0e234955}
+#businessWindow[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#businessWindow::backdrop{background:#122b57a8}
+.windowHead{padding:9px 16px 9px 22px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d5e2f5}
+.windowHead strong{font-size:16px}
+.windowHead button{font-size:14px;padding:7px 13px}
+#businessFrame{border:none;width:100%;height:100%;background:#f2f6fd}
+body:has(#businessWindow[open]){overflow:hidden}
+.webEdition #backupState{margin-right:6px}
+.webEdition #notice{z-index:200}
+@media(max-width:900px){.webEdition header .tools{row-gap:6px;flex-wrap:wrap}.webEdition #businessBar{gap:6px}.webEdition #backupState{width:100%;padding-left:6px}.webEdition .connections{gap:3px}.webEdition #businessBar button{padding:6px 8px}#businessWindow{height:100dvh;width:100vw;border-radius:0}.windowHead{padding:6px 12px}}
+
