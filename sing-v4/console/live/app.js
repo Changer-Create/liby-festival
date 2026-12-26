@@ -430,7 +430,7 @@ function openJudgeAccess(){
   const button=document.createElement('button')
   button.textContent='打开 · '+s.judges[i]
   button.onclick=()=>{
-   const judge=window.open('./index.html#'+key,'_blank','popup,width=520,height=810')
+   const judge=window.open('./index.html?v=0.8.1-preview.1#'+key,'_blank','popup,width=520,height=810')
    if(!judge)alert('请允许控台打开本机评委窗口')
   }
   codes.append(button)

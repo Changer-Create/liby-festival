@@ -31,7 +31,7 @@ const raffle=(()=>{
 
 const base=new URL('./live/',location.href)
 const paths={1:'index.html',2:'draw.html',4:'check.html'}
-const pathFor=(type,key,display=false)=>new URL(paths[type]+(type===2&&display?'?public':'')+'#'+key,base).href
+const pathFor=(type,key,display=false)=>new URL(paths[type]+'?v={{buildVersion}}'+(type===2&&display?'&public':'')+'#'+key,base).href
 const get=id=>document.getElementById(id)
 const prompts={1:'评分管理',2:'抽奖管理',4:'签到管理'}
 let cache,readback=null,savedPlan=null,formal=null,bridge=null,newest=0,unwritten=false
@@ -193,7 +193,7 @@ async function dispatch(m){
   case 'checkpoint':
    name=m.plan.name;await checkpoint(m.plan);return {ok:true}
   case 'guide':
-   window.open('./guide.html','_blank','noopener,noreferrer');return {ok:true}
+   window.open('./guide.html?v={{buildVersion}}','_blank','noopener,noreferrer');return {ok:true}
   case 'stats':break
   case 'project':{
    const uid=project(m.k,m.label)

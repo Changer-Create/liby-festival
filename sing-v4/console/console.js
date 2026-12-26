@@ -2432,11 +2432,11 @@ function webEntry(){
    notify('活动文件已生成，包含本地业务记录，请妥善保管。')
   }catch(e){notify(e.message)}
  }
- document.querySelector('header small').textContent='网页版 · 0.8 预览'
+ document.querySelector('header small').textContent='网页版 · 0.8.1 预览'
  document.querySelector('.tip').textContent='放映时先在控台预览。点「打开公屏」，把新窗口拖到扩展屏后单击全屏。'
  $('bgTip').textContent='图片、文字和现场记录保存在当前浏览器。交接前请点「保存活动」下载 JSON 文件。'
  window.eventStageUpdate=info=>{if(business&&info.session===a.session)updateBar(info)}
- $('downloadApp').onclick=()=>window.open('./download/','_blank','noopener,noreferrer')
+ $('downloadApp').onclick=()=>window.open('./download/?v=0.8.1-preview.1','_blank','noopener,noreferrer')
  document.body.classList.add('webEdition')
  bootDesktop().catch(err=>{notify(err.message||'本地活动恢复失败，请打开活动文件');document.body.inert=false})
 }

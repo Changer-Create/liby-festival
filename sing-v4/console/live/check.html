@@ -103,7 +103,7 @@ function paint(){
  }
  $('registerLocal').disabled=!s.open||!!s.sealedAt
  $('registerLocal').onclick=()=>{
-  if(!window.open('./check.html#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
+  if(!window.open('./check.html?v=0.8.1-preview.1#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
  }
  $('admin').hidden=false;$('event').textContent=s.name
  const sealed=!!s.sealedAt
