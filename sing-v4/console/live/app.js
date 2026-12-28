@@ -11,7 +11,7 @@ async function api(p){
  return requestState(p)
 }
 async function requestState(p){
- const r=await deskQuery('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tag,...p,key}),signal:AbortSignal.timeout(12500)})
+ const r=await deskQuery('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tag,...p,key})})
  const a=await r.json()
  if(a.error)throw Error(a.error)
  return a
@@ -34,7 +34,7 @@ async function sync(p={}){
    const role=s.keys?'admin':s.judge?'judge':'screen'
    document.body.className=role
    if(role==='screen'){screenView();fitNames();stageReady()}
-   else if(role==='admin')control()
+   else if(role==='admin'){control();refreshInvites()}
    else judge()
    last=fresh
   }
@@ -44,7 +44,7 @@ async function sync(p={}){
  }catch(e){
   if(p.op==='vote'&&edits.has(p.i)){edits.get(p.i).status='未保存，点此重试';tag='';judge()}
   if(p.op==='clearScores'){tag='';popup('重置未确认','<p>'+esc(e.message)+'</p><p>请核对后台最新评分状态。</p>')}else if(p.op==='publish'){tag='';popup('暂未公布','<p>'+esc(e.message)+'</p>')}else if(p.op)alert(e.message+'。请核对页面状态。')
-  else{if(/入口已失效/.test(e.message)){app.innerHTML='';last='';s=null;edits.clear();if(dlg.open)dlg.close()}notice.hidden=false;notice.textContent=/入口/.test(e.message)?e.message:'连接中断，正在重连…'}
+  else{if(/入口已失效/.test(e.message)){window.stageInviteClosed=true;app.innerHTML='';last='';s=null;edits.clear();if(dlg.open)dlg.close()}notice.hidden=false;notice.textContent=window.isStagePhone||/入口/.test(e.message)?e.message:'连接中断，正在重连…'}
  }finally{busy=false}
 }
 function send(op,params={},question){
@@ -121,7 +121,7 @@ function judge(){
  if(focus?.startsWith('pt'))active.onblur=null
  const done=s.rows.filter(r=>!r.excluded&&r.score!=null).length
  app.innerHTML=`<div class="phone sheet">${brand}<h1>${esc(s.eventName)}</h1><section>${pet}<b>尊敬的${esc(s.judge)}${s.judge.startsWith('评委')?'':'评委'}老师</b>
- <p class="kind">温馨提醒：请核对姓名，逐项确认评分是否已保存</p><p>已填 ${done} / ${s.rows.filter(r=>!r.excluded).length}　满分 100 分，最多两位小数</p>
+ <p class="kind">请核对姓名，逐项确认评分是否已保存</p><p>已填 ${done} / ${s.rows.filter(r=>!r.excluded).length}　满分 100 分，最多两位小数</p>
  ${s.testing?'<p class="kind">投屏测试中，评分已暂停</p>':''}<p class="hint">停止输入 1.5 秒或切换分数格即保存，未上场请留空</p>
  <div class="scorehead"><span>出场选手</span><span>我的评分</span></div>
  ${s.rows.map(r=>`<div class="scoreline ${r.guest?'guest':''}">${singer(r,r.i)}<div class="cell"><input aria-label="${esc(r.name)}的评分" id="pt${r.i}" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="—" maxlength="6" ${r.locked?'disabled':''}><small id="ok${r.i}"></small></div></div>`).join('')}
@@ -135,7 +135,7 @@ function judge(){
   const el=$('pt'+r.i),note=$('ok'+r.i),d=edits.get(r.i)
   if(d&&(r.locked||r.version!==d.version)){
    edits.delete(r.i)
-   if(!r.locked&&r.score!==Math.round(Number(d.value)*100))alert(r.name+' 的评分已更新，请核对。')
+   if(!r.locked&&r.score!==Math.round(Number(d.value.replace(/[。．,，]/g,'.'))*100))alert(r.name+' 的评分已更新，请核对。')
   }
   const saved=r.score==null?'':(r.score/100).toFixed(2)
   function display(){
@@ -161,7 +161,7 @@ function judge(){
    if(!score){edits.delete(r.i);el.value=saved;display();saveStatus();return}
    if(!/^\d{1,3}(\.\d{1,2})?$/.test(score)||+score>100){change.status='分数无效';display();saveStatus();return}
    if(Math.round(+score*100)===r.score){edits.delete(r.i);el.value=saved;display();saveStatus();return}
-   change.status='保存中';el.readOnly=true;display()
+   change.status='保存中';el.readOnly=true;display();saveStatus()
    send('vote',{i:r.i,version:r.version,score})
   }
   el.onkeydown=e=>{
@@ -246,7 +246,7 @@ function control(){
  if(!s.rows[chosen])chosen=0
  app.innerHTML=`<nav>${brand}<div><h2>评分管理</h2>${demo?'单机演练':'现场控台 · 仅工作人员可见'}</div>
  ${s.testing?btn('结束测试并清空测试分数','toggleTest()','pink'):btn('导入节目','loadCast()','light')+btn('名单设置','setup()','light')}
- <button type="button" id="judgeAccess">本机评委录入</button>${btn('导出成绩','csv()','light')}
+ <button type="button" id="judgeAccess">评委入口</button>${btn('导出成绩','csv()','light')}
  <button type="button" class="light" id="toggleScoreTools" aria-expanded="false" aria-controls="scoreTools" ${s.testing||s.sealedAt?'hidden':''}>测试与重置</button>
  <div id="scoreTools" hidden>
  ${btn('投屏效果测试','toggleTest()','light')+btn('单独重置评委','selectJudge()','light')}
@@ -422,18 +422,72 @@ function resetGame(){
  send('reset',{names:$('ns').value,judges:$('js').value,guests:$('gs').value,profiles:castProfiles,rule:$('rule').value,hideAll:$('hideAll').checked,showAllFinal:$('allFinal').checked})
  dlg.close()
 }
-
+// Used only by the web edition's authenticated manager frame.
+let displayedInvites=''
 function openJudgeAccess(){
- popup('本机评委录入','<p>以下入口仅在这台电脑上使用。手机独立打分请使用桌面版，或连接已有的 V4 云端场次。</p><div id="codes"></div>')
+ popup('独立评委入口','<p id="inviteMessage"></p><div id="inviteTools"></div><div id="codes"></div>')
+ displayedInvites=''
+ refreshInvites()
+}
+function rotateJudge(j){
+ if(!confirm('确认更换「'+s.judges[j]+'」的二维码？此评委的旧链接将失效，已交分数保留。'))return
+ dlg.close();send('rotateJudge',{j})
+}
+function refreshInvites(){
  const codes=$('codes')
- s.keys.forEach((key,i)=>{
-  const button=document.createElement('button')
-  button.textContent='打开 · '+s.judges[i]
-  button.onclick=()=>{
-   const judge=window.open('./index.html?v=0.8.1-preview.1#'+key,'_blank','popup,width=520,height=810')
-   if(!judge)alert('请允许控台打开本机评委窗口')
+ if(!dlg.open||!codes||!s.keys)return
+ const key=JSON.stringify([s.mobileState,s.mobileLinks,s.keys])
+ if(key===displayedInvites)return
+ displayedInvites=key
+ codes.replaceChildren()
+ const tools=$('inviteTools')
+ tools.replaceChildren()
+ const add=(slot,label,action)=>{
+  const b=document.createElement('button')
+  b.type='button';b.className='light';b.textContent=label;b.onclick=action
+  slot.append(b)
+  return b
+ }
+ const ready=s.mobileState==='online'
+ $('inviteMessage').textContent=ready?'每位评委只扫自己的码。可用手机流量或 Wi-Fi，入口请单独发送给本人。':
+  s.mobileState==='off'?'开启手机连接后，每位评委都会有自己的二维码。也可在本机单独录入。':
+  s.mobileState==='retry'?'手机连接中断，正在重连。已保存的分数会保留。':'正在准备手机入口…'
+ if(s.mobileState==='off')add(tools,'开启手机连接',async()=>{
+  await window.parent.enableStagePhones?.()
+  sync()
+ })
+ s.keys.forEach((local,i)=>{
+  const row=document.createElement('div'),title=document.createElement('b')
+  title.textContent=s.judges[i];row.append(title)
+  const url=s.mobileLinks?.[i]
+  if(url){
+   const canvas=document.createElement('canvas')
+   canvas.setAttribute('aria-label',s.judges[i]+'的专属评分二维码')
+   row.append(canvas)
+   QR.toCanvas(canvas,url,{width:224,margin:4})
+   const anchor=document.createElement('a')
+   anchor.href=url;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.textContent='打开专属评分页'
+   row.append(anchor)
+   const copy=add(row,'复制专属链接',async()=>{
+    try{await navigator.clipboard.writeText(url);copy.textContent='已复制';setTimeout(()=>copy.textContent='复制专属链接',1600)}
+    catch{prompt('请复制此评委的专属链接',url)}
+   })
+   add(row,'保存二维码',async()=>{
+    const canvas=document.createElement('canvas')
+    await QR.toCanvas(canvas,url,{width:1080,margin:4})
+    const a=document.createElement('a')
+    a.href=canvas.toDataURL('image/png');a.download='评委入口-'+s.judges[i]+'.png';a.click()
+   })
+   add(row,'更换二维码',()=>rotateJudge(i))
+  }else if(ready){
+   const note=document.createElement('small')
+   note.textContent='正在生成新码…';row.append(note)
   }
-  codes.append(button)
+  add(row,'本机录入',()=>{
+   const win=window.open('./index.html?v=0.8.1-preview.1-web.2#'+local,'_blank','popup,width=520,height=810')
+   if(!win)alert('请允许控台打开本机评委窗口')
+  })
+  codes.append(row)
  })
 }
 
@@ -448,7 +502,15 @@ function csv(){
  a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}))
  a.download='比赛评分明细.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-sync();setInterval(()=>sync(),cloud?1500:800)
+if(window.isStagePhone){
+ notice.hidden=false;notice.textContent='正在连接评分控台…'
+ const refresh=()=>{if(!document.hidden&&!window.stageInviteClosed)sync()}
+ window.addEventListener('online',refresh)
+ document.addEventListener('visibilitychange',refresh)
+ setInterval(refresh,4700)
+}else setInterval(()=>sync(),800)
+sync()
+
 
 
 {

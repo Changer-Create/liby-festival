@@ -1,0 +1,3 @@
+[functions.event-stage-mobile]
+# Browser invitations use scoped capabilities and an independent owner secret.
+verify_jwt = false

@@ -13,3 +13,26 @@ body:has(#businessWindow[open]){overflow:hidden}
 .webEdition #notice{z-index:200}
 @media(max-width:900px){#businessWindow{height:100dvh;width:100vw;border-radius:0}.windowHead{padding:6px 12px}}
 
+.webEdition #workspacePhones{display:flex;align-items:center;gap:10px;margin-left:auto;margin-right:14px}
+.webEdition #workspacePhones[hidden]{display:none}
+#phoneHint{max-width:38vw;font-size:13px;font-weight:500;color:#496386}
+#workspacePhoneButton[aria-pressed=true]{background:#e2f8f0;color:#046749}
+#connectionTools #lan[data-state=retry],#workspacePhoneButton[data-state=retry]{background:#fff0df;color:#923c00}
+#connectionTools #lan[data-state=opening],#workspacePhoneButton[data-state=opening]{background:#edf3ff;color:#1444a9}
+.webEdition #businessBar{container:systems / inline-size;flex:1 1 0;justify-content:center}
+@media(max-width:1480px){
+ .webEdition header{gap:9px;padding-inline:14px}
+ .webEdition #businessBar button{padding-inline:6px;gap:4px}
+ .webEdition #connectionTools button{padding-inline:4px}
+ .webEdition header button{font-size:13px;padding-inline:8px}
+}
+@media(max-width:1250px){
+ .webEdition #businessBar{flex-basis:100%;order:3}
+}
+@media(max-width:760px){
+ .webEdition .windowHead{flex-wrap:wrap;gap:6px}
+ .webEdition .windowHead strong{font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:36vw}
+ .webEdition #workspacePhones{margin-right:0}
+ #phoneHint{display:none}
+ .webEdition .windowHead button{padding-inline:9px;font-size:13px}
+}

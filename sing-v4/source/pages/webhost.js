@@ -75,7 +75,7 @@ function checkpoint(plan){
   tx.oncomplete=()=>{if(tick===newest)unwritten=false;resolve()}
   tx.onabort=()=>{storageWarning();reject(Error('浏览器存储空间不足，请立即另存活动'))}
   const table=tx.objectStore('session')
-  table.put({plan:savedPlan,db,formal},'active')
+  table.put({plan:savedPlan,db,formal,mobile:mobile.saved},'active')
  })
 }
 function queueCheckpoint(){checkpoint().catch(storageWarning)}
@@ -84,8 +84,9 @@ const port=0,address=()=>[],attempts=new Map()
 let cast=[],db,name,session,network=false
 const onUpdate=()=>{if(!booting&&typeof window.eventStageUpdate==='function')window.eventStageUpdate(summarize())}
 /* Common project operations */
+/* Web mobile host */
 function commit(next){
- next.rev=db.rev+1;db=next
+ next.rev=db.rev+1;db=next;mobile.wake()
  queueCheckpoint()
  queueMicrotask(onUpdate)
 }
@@ -93,6 +94,7 @@ function mountSession(plan,database,restored=false){
  const uid=restored&&/^[a-f0-9]{32}$/i.test(plan.session)?plan.session:id()
  must(database?.check&&database?.score,'活动文件缺少现场资料')
  must(plan.items.every(q=>!q.group||database.groups?.some(g=>g.uid===q.group&&g.kind===q.k)),'活动文件中缺少关联项目')
+ mobile.stop(false)
  session=uid;db=database;name=plan.name;cast=[];bridge=null
  plan.session=uid;savedPlan=plan
  live.clear();activate(db)
@@ -105,7 +107,7 @@ function summarize(){
  const screen={}
  for(const kind of [1,2,4])screen[kind]=pathFor(kind,live.get('').screen,true)
  if(bridge)screen[1]=bridge.screen
- return {...data,screen,session,cloud:!!bridge,practice:!!formal}
+ return {...data,screen,session,cloud:!!bridge,practice:!!formal,phoneStatus:mobile.status(),phoneMessage:mobile.message()}
 }
 function localApi(route,p){
  const local=true,req={socket:{remoteAddress:networkLocal}}
@@ -141,6 +143,7 @@ function manageWorkspace(type,uid){
  const addr=type===1&&!uid&&bridge?bridge.admin:pathFor(type,live.get(uid).admin)
  const key=type+'-'+uid
  manager.dataset.type=type;manager.dataset.group=uid
+ get('workspacePhones').hidden=!!db.sealedAt||type===2||!!(type===1&&!uid&&bridge)
  get('windowCaption').textContent=prompts[type]+(uid?' · '+obj.name:'')
  if(key!==workKey||workspace.src!==addr){workspace.src=addr;workKey=key}
  if(!manager.open)manager.showModal()
@@ -184,6 +187,7 @@ async function dispatch(m){
   closeManager()
   mountSession(plan,next,recovery)
   formal=recovery?readback.formal||null:null
+  if(recovery)mobile.resume(readback.mobile)
   readback=null;recovered=false
   queueCheckpoint()
   return {...summarize(),known:recovery}
@@ -191,10 +195,15 @@ async function dispatch(m){
  must(db&&m.session===session,'活动未就绪，请重新打开活动')
  switch(m.op){
   case 'checkpoint':
-   name=m.plan.name;await checkpoint(m.plan);return {ok:true}
+   if(name!==m.plan.name){name=m.plan.name;mobile.wake()}
+   await checkpoint(m.plan);return {ok:true}
   case 'guide':
    window.open('./guide.html?v={{buildVersion}}','_blank','noopener,noreferrer');return {ok:true}
   case 'stats':break
+  case 'network':
+   if(m.on)await mobile.start()
+   else mobile.stop()
+   break
   case 'project':{
    const uid=project(m.k,m.label)
    return {uid,info:summarize()}
@@ -219,10 +228,10 @@ async function dispatch(m){
   }
   case 'seal':
    must(!bridge&&!formal,'请先结束彩排并断开原 V4 云端连接')
-   seal(!!m.value);closeManager();break
+   seal(!!m.value);mobile.stop();closeManager();break
   case 'cloud':
    must(!formal&&!db.sealedAt,'请先返回正式场次并解除封存')
-   await originalEvent();break
+   await originalEvent();mobile.wake();break
   case 'export':
    must(!stats().rolling,'请在停止抽奖后保存活动')
    return {snapshot:portable(db)}
@@ -236,7 +245,7 @@ window.host={
  }
 }
 window.addEventListener('beforeunload',e=>{
- if(unwritten||db&&stats().rolling){e.preventDefault();e.returnValue=''}
+ if(network||unwritten||db&&stats().rolling){e.preventDefault();e.returnValue=''}
 })
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 })()
