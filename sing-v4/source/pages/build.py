@@ -13,7 +13,7 @@ app=out/'console'
 modules=app/'live'
 downloads=app/'download'
 version=json.loads((src/'package.json').read_text(encoding='utf-8'))['version']
-web_version=version+'-web.2'
+web_version=version+'-web.3'
 for p in [app,downloads,modules/'assets',app/'art']:
     p.mkdir(parents=True,exist_ok=True)
 
@@ -85,12 +85,31 @@ score=replace(score,"sync();setInterval(()=>sync(),cloud?1500:800)",read(here/'p
 score=replace(score,"notice.textContent=/入口/.test(e.message)?e.message:'连接中断，正在重连…'","notice.textContent=window.isStagePhone||/入口/.test(e.message)?e.message:'连接中断，正在重连…'")
 score=replace(score,"if(/入口已失效/.test(e.message)){","if(/入口已失效/.test(e.message)){window.stageInviteClosed=true;")
 score=replace(score,"change.status='保存中';el.readOnly=true;display()","change.status='保存中';el.readOnly=true;display();saveStatus()")
+score=replace(score,"  if(a.same)return","""  if(a.same)return
+  if(p.op==='vote'&&a.voteError){
+   edits.delete(p.i);last=''
+  }""")
+score=replace(score,"  tag=a.tag||''","""  tag=a.tag||''
+  if(p.op==='vote'&&a.voteError)alert(a.voteError)""")
+score=replace(score,"  if(p.op==='vote'&&edits.has(p.i)){edits.get(p.i).status='未保存，点此重试';tag='';judge()}","""  if(p.op==='vote'&&edits.has(p.i)){
+   tag=''
+   if(/入口已失效/.test(e.message)){
+    window.stageInviteClosed=true;edits.clear();app.replaceChildren();last='';s=null
+   }else{
+    edits.get(p.i).status='待重试'
+    judge()
+   }
+   notice.hidden=false;notice.textContent=e.message
+   return
+  }""")
+score=replace(score,"   note.className=entry?'dirty':saved?'good':''","""   note.className=entry?'dirty':saved?'good':''
+   scoreRetry(note,el,r,entry)""")
 score=replace(score,"if(!r.locked&&r.score!==Math.round(Number(d.value)*100))","if(!r.locked&&r.score!==Math.round(Number(d.value.replace(/[。．,，]/g,'.'))*100))")
 score=replace(score,"温馨提醒：请核对姓名，逐项确认评分是否已保存","请核对姓名，逐项确认评分是否已保存")
 write(modules/'app.js',score)
 score_page=local_page(read(web/'index.html')).replace('歌王争霸赛 · 立白科技集团文化节','现场评分 · 活动运营控台')
 score_page=replace(score_page,'href="style.css"','href="style.css?v={{buildVersion}}"')
-score_page=replace(score_page,'</head>','<style>#codes>div{max-width:100%;min-width:150px;overflow-wrap:anywhere;border:1px solid #dfe8f6;padding:14px;border-radius:14px;align-content:start}#codes canvas{max-width:100%}#codes a{color:#1454cf;text-decoration:underline}#inviteMessage{line-height:1.65;color:#496386}#inviteTools button{margin-top:12px}body.judge h1,body.judge .scorehead{font-style:normal}</style></head>')
+score_page=replace(score_page,'</head>','<style>#codes>div{max-width:100%;min-width:150px;overflow-wrap:anywhere;border:1px solid #dfe8f6;padding:14px;border-radius:14px;align-content:start}#codes canvas{max-width:100%}#codes a{color:#1454cf;text-decoration:underline}#inviteMessage{line-height:1.65;color:#496386}#inviteTools button{margin-top:12px}body.judge h1,body.judge .scorehead{font-style:normal}.phone .cell .scoreRetry{width:100%;min-height:36px;padding:6px 2px;margin:2px 0 0;background:#fff0f4;color:#a51148;border:1px solid #f4b7ca;font:600 12px/1.35 system-ui;white-space:nowrap;border-radius:8px;box-shadow:none}.phone .cell .scoreRetry:focus-visible{outline:2px solid #175ae5}</style></head>')
 write(modules/'index.html',replace(score_page,'src="app.js"','src="app.js?v={{buildVersion}}"'))
 attendance=calls(local_page(read(web/'check.html')),'attendance')
 attendance=attendance.replace('src="/assets/','src="./assets/')

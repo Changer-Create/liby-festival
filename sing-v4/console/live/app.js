@@ -24,6 +24,9 @@ async function sync(p={}){
   let a=await api(p)
   notice.hidden=true
   if(a.same)return
+  if(p.op==='vote'&&a.voteError){
+   edits.delete(p.i);last=''
+  }
   ips=a.ips||[]
   const fresh=JSON.stringify(a.data)
   if(fresh!==last||match!==a.match){
@@ -39,10 +42,21 @@ async function sync(p={}){
    last=fresh
   }
   tag=a.tag||''
+  if(p.op==='vote'&&a.voteError)alert(a.voteError)
   if(p.op==='rotateJudge'){if(dlg.open)dlg.close();openJudgeAccess()}
   if(p.op==='clearScores')popup('评分已重置','<p>所有分数和踢馆记录已清空，原评委入口可继续使用。</p>')
  }catch(e){
-  if(p.op==='vote'&&edits.has(p.i)){edits.get(p.i).status='未保存，点此重试';tag='';judge()}
+  if(p.op==='vote'&&edits.has(p.i)){
+   tag=''
+   if(/入口已失效/.test(e.message)){
+    window.stageInviteClosed=true;edits.clear();app.replaceChildren();last='';s=null
+   }else{
+    edits.get(p.i).status='待重试'
+    judge()
+   }
+   notice.hidden=false;notice.textContent=e.message
+   return
+  }
   if(p.op==='clearScores'){tag='';popup('重置未确认','<p>'+esc(e.message)+'</p><p>请核对后台最新评分状态。</p>')}else if(p.op==='publish'){tag='';popup('暂未公布','<p>'+esc(e.message)+'</p>')}else if(p.op)alert(e.message+'。请核对页面状态。')
   else{if(/入口已失效/.test(e.message)){window.stageInviteClosed=true;app.innerHTML='';last='';s=null;edits.clear();if(dlg.open)dlg.close()}notice.hidden=false;notice.textContent=window.isStagePhone||/入口/.test(e.message)?e.message:'连接中断，正在重连…'}
  }finally{busy=false}
@@ -142,6 +156,7 @@ function judge(){
    const entry=edits.get(r.i)
    note.textContent=entry?entry.status:r.excluded?'本曲已屏蔽':r.locked?'已锁定':saved?'✓ 已保存':'待评分'
    note.className=entry?'dirty':saved?'good':''
+   scoreRetry(note,el,r,entry)
   }
   el.value=edits.get(r.i)?.value??saved;el.readOnly=edits.get(r.i)?.status==='保存中';display()
   el.oninput=()=>{
@@ -484,7 +499,7 @@ function refreshInvites(){
    note.textContent='正在生成新码…';row.append(note)
   }
   add(row,'本机录入',()=>{
-   const win=window.open('./index.html?v=0.8.1-preview.1-web.2#'+local,'_blank','popup,width=520,height=810')
+   const win=window.open('./index.html?v=0.8.1-preview.1-web.3#'+local,'_blank','popup,width=520,height=810')
    if(!win)alert('请允许控台打开本机评委窗口')
   })
   codes.append(row)
@@ -501,6 +516,22 @@ function csv(){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}))
  a.download='比赛评分明细.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+// Only a transport failure leaves a draft to retry. A confirmed refusal
+// comes with the current server snapshot and is handled separately in sync().
+function scoreRetry(note,el,row,entry){
+ if(entry?.status!=='待重试')return
+ const b=document.createElement('button')
+ b.type='button';b.className='scoreRetry'
+ b.textContent='未保存 · 重试'
+ b.setAttribute('aria-label','重试保存'+row.name+'的评分')
+ b.onmousedown=e=>e.preventDefault()
+ b.onclick=()=>{
+  if(edits.get(row.i)!==entry||entry.status!=='待重试'||el.disabled||el.readOnly)return
+  // Reuse the regular validation, original version and in-flight guard.
+  el.onblur()
+ }
+ note.replaceChildren(b)
 }
 if(window.isStagePhone){
  notice.hidden=false;notice.textContent='正在连接评分控台…'

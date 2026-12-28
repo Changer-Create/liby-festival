@@ -29,10 +29,11 @@
   if(closed)throw Error('入口已失效，请向工作人员索取新二维码')
   if(!guest&&path!=='/api'||p.op&&p.op!==(guest?'join':'vote'))throw Error('此入口没有操作权限')
   if(!relay?.supported())throw Error('请复制完整入口到新版手机浏览器打开')
+  if(navigator.onLine===false)throw Error('手机已离线，请联网后重试')
   const [,secret,room]=mobile
   current??=relay.channel(room,secret)
   const channel=await current,base={room,cap:channel.cap}
-  let reply
+  let reply,voteError=''
   if(!p.op){
    reply=await relay.post({...base,op:'read',etag:p.tag})
    if(reply.same)return {same:true}
@@ -53,7 +54,12 @@
     }
     if(item?.receipt){
      const receipt=await channel.open('reply/'+id,item.receipt)
-     if(!receipt.ok)throw Error(receipt.error||'提交未完成，请核对后重试')
+     if(!receipt.ok){
+      const reason=receipt.error||'提交未完成，请核对后重试'
+      if(guest)throw Error(reason)
+      // A definitive refusal already includes the current state of this seat.
+      voteError=reason
+     }
      reply=item
      break
     }
@@ -64,7 +70,7 @@
   const result=await channel.open('view/'+reply.etag,reply.box)
   if(guest?result.role!=='guest':!result.data?.judge||result.data.keys)
    throw Error('入口类型不符，请重新扫码')
-  return {...result,tag:reply.etag}
+  return {...result,tag:reply.etag,...(voteError?{voteError}:{})}
  }
  window.deskQuery=async(path,options)=>{
   const data=JSON.parse(options.body)

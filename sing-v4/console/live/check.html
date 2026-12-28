@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><script src="relay.js?v=0.8.1-preview.1-web.2"></script><script src="local.js?v=0.8.1-preview.1-web.2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动签到</title>
+<!doctype html><html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><script src="relay.js?v=0.8.1-preview.1-web.3"></script><script src="local.js?v=0.8.1-preview.1-web.3"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动签到</title>
 <style>
 *{box-sizing:border-box}body{background:#f2f6fc;color:#122651;margin:0;font:15px/1.55 "PingFang SC","Microsoft YaHei",sans-serif}
 header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -115,7 +115,7 @@ function paint(){
  }
  $('registerLocal').disabled=!s.open||!!s.sealedAt
  $('registerLocal').onclick=()=>{
-  if(!window.open('./check.html?v=0.8.1-preview.1-web.2#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
+  if(!window.open('./check.html?v=0.8.1-preview.1-web.3#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
  }
  $('enablePhones').hidden=!!s.sealedAt||s.mobileState!=='off'
  $('enablePhones').onclick=async()=>{await window.parent.enableStagePhones?.();send()}

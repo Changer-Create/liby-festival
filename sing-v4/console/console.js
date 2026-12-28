@@ -2461,7 +2461,7 @@ function webEntry(){
  document.querySelector('.tip').textContent='放映时先在控台预览。点「打开公屏」，把新窗口拖到扩展屏后单击全屏。'
  $('bgTip').textContent='图片、文字和现场记录保存在当前浏览器。交接前请点「保存活动」下载 JSON 文件。'
  window.eventStageUpdate=info=>{if(business&&info.session===a.session)updateBar(info)}
- $('downloadApp').onclick=()=>window.open('./download/?v=0.8.1-preview.1-web.2','_blank','noopener,noreferrer')
+ $('downloadApp').onclick=()=>window.open('./download/?v=0.8.1-preview.1-web.3','_blank','noopener,noreferrer')
  $('workspacePhoneButton').onclick=()=>togglePhones()
  window.enableStagePhones=()=>togglePhones(true)
  document.body.classList.add('webEdition')
