@@ -1366,10 +1366,8 @@ function workButtons(){
  $('sealEvent').hidden=$('archiveDivider').hidden=!!(practice||cloud||showing)
  $('sealEvent').textContent=sealed?'解除封存并重发入口':'封存本场记录'
  $('sealEvent').disabled=!!rolling
- $('lan').hidden=sealed||document.body.classList.contains('webEdition')
- $('lan').setAttribute('aria-pressed',!!network)
- $('lan').querySelector('span').textContent=network?'手机连接已开':'手机连接'
- $('lan').title=network?'关闭手机连接':'开启手机连接，供局域网评委打分和手机签到'
+ $('lan').hidden=sealed
+ phoneControls(business)
  $('cloudMode').hidden=!!(practice||sealed||(showing&&!cloud))
  $('cloudMode').disabled=showing
  $('cloudMode').setAttribute('aria-pressed',!!cloud)
@@ -1408,7 +1406,7 @@ function livePanel(q){
     ...(business?.groups||[]).filter(g=>g.kind===q.k).map(g=>new Option(g.name,g.uid)))
    $('groupChoice').value=q.group||''
   }
-  $('workHint').textContent={1:'同一项目共用成绩。可在本机录入评分，手机独立打分请使用桌面版或原 V4 云端。',2:'同一奖池展示当前轮次。切页不会滚号或开奖，独立奖池分别排重。',4:'可导入名单、办理现场登记和补签。手机扫码请使用桌面版。'}[q.k]
+  $('workHint').textContent={1:'同一项目共用成绩。在「评委入口」分发独立二维码。不同比赛可新建项目。',2:'同一奖池展示当前轮次。切页不会滚号或开奖，独立奖池分别排重。',4:'开启手机连接后，选择名单核验或开放登记。点「开放签到」即可让观众扫码。'}[q.k]
   $('workLaunch').textContent='打开'+names[q.k]+'管理'
   $('sourceMode').value=active?'live':'poster'
   $('contentLabel').textContent=active?'流程信息':'介绍页内容'
@@ -1436,7 +1434,7 @@ function updateBar(data){
    const latest=data.groups?.find(t=>t.uid===g.uid)
    if(latest)Object.assign(g,latest)
   }
-  for(const key of ['complete','count','won','signed','open','network','primaryRolling','sealedAt','practice','cloud'])if(Object.hasOwn(data,key))business[key]=data[key]
+  for(const key of ['complete','count','won','signed','open','network','primaryRolling','sealedAt','practice','cloud','phoneStatus','phoneMessage'])if(Object.hasOwn(data,key))business[key]=data[key]
  }
  workButtons()
  if(data.rolling&&item()?.k===2)pauseTimer('正在滚号 · 已暂停')
@@ -1563,11 +1561,7 @@ async function bootDesktop(){
  all('[data-work]').forEach(b=>b.onclick=()=>manage(+b.dataset.work))
  $('markOff').onchange=e=>{item().hideMark=e.target.checked;mount(stage,item())}
  $('sourceMode').onchange=e=>{item().poster=e.target.value==='poster';openTab(0);render()}
- $('lan').onclick=async()=>{
-  const on=$('lan').getAttribute('aria-pressed')!=='true'
-  if(!confirm(on?'允许现场局域网内的手机通过专属入口评分和签到？请使用可信的会场网络，手机与电脑需能互相访问。':'暂停所有手机评分和签到连接？已保存记录会保留。'))return
-  business=await invoke('network',{on});updateBar(business)
- }
+ $('lan').onclick=()=>togglePhones()
  $('cloudMode').onclick=async()=>{
   if(showing||business.practice||business.sealedAt)return
   business=await invoke('cloud');updateBar(business);render()
@@ -2411,6 +2405,37 @@ async function readPlan(text,silent=false){
  }catch{notify('无法读取活动，请选择本控台保存的 JSON 或网页编排副本。')}
 }
 // Web entry shares the native editor, projector, plan importer and live controls.
+let phoneWorking=false
+function phoneControls(info){
+ const state=info.phoneStatus||'off'
+ const caption={off:'手机连接',opening:'连接中…',online:'手机连接已开',retry:'手机重连中'}[state]
+ const hint=info.phoneMessage||(info.network?'关闭手机连接并停用本场二维码':'开启手机扫码签到和独立评委打分')
+ for(const button of [$('lan'),$('workspacePhoneButton')]){
+  button.disabled=phoneWorking
+  button.title=hint
+  button.dataset.state=state
+  button.setAttribute('aria-pressed',!!info.network)
+  button.querySelector('span').textContent=caption
+ }
+ $('phoneHint').textContent=info.phoneMessage||({off:'',opening:'正在连接…',online:'请保持控台在线',retry:'请检查网络'})[state]
+}
+async function togglePhones(onlyEnable=false){
+ if(phoneWorking||!business||business.sealedAt)return
+ const on=!business.network
+ if(onlyEnable&&!on)return
+ const ask=on?'开启本场手机签到和评委打分？手机和控台均需联网，可以使用不同网络。手机所需的活动资料和提交内容将加密中转。请保持本页开启，评委码只发给本人。':'关闭手机连接后，本次签到码和所有评委码都将失效。已保存记录会保留。确认关闭？'
+ if(!confirm(ask))return
+ phoneWorking=true;phoneControls(business)
+ const previous=a.session
+ try{
+  const info=await invoke('network',{on})
+  if(previous!==a.session)return
+  business=info;updateBar(info)
+  notify(on?'已开启手机连接。请在「签到」开放签到，或在「评分 → 评委入口」分发专属码。':'手机连接已关闭，已保存的记录仍在本场活动中。')
+ }catch(e){
+  if($('businessWindow').open)alert(e.message)
+ }finally{phoneWorking=false;if(business)phoneControls(business)}
+}
 function webEntry(){
  $('importPlan').onclick=()=>{if(!binding)$('localActivity').click()}
  $('localActivity').onchange=async e=>{
@@ -2436,7 +2461,9 @@ function webEntry(){
  document.querySelector('.tip').textContent='放映时先在控台预览。点「打开公屏」，把新窗口拖到扩展屏后单击全屏。'
  $('bgTip').textContent='图片、文字和现场记录保存在当前浏览器。交接前请点「保存活动」下载 JSON 文件。'
  window.eventStageUpdate=info=>{if(business&&info.session===a.session)updateBar(info)}
- $('downloadApp').onclick=()=>window.open('./download/?v=0.8.1-preview.1','_blank','noopener,noreferrer')
+ $('downloadApp').onclick=()=>window.open('./download/?v=0.8.1-preview.1-web.2','_blank','noopener,noreferrer')
+ $('workspacePhoneButton').onclick=()=>togglePhones()
+ window.enableStagePhones=()=>togglePhones(true)
  document.body.classList.add('webEdition')
  bootDesktop().catch(err=>{notify(err.message||'本地活动恢复失败，请打开活动文件');document.body.inert=false})
 }

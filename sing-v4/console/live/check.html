@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><script src="local.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动签到</title>
+<!doctype html><html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><script src="relay.js?v=0.8.1-preview.1-web.2"></script><script src="local.js?v=0.8.1-preview.1-web.2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动签到</title>
 <style>
 *{box-sizing:border-box}body{background:#f2f6fc;color:#122651;margin:0;font:15px/1.55 "PingFang SC","Microsoft YaHei",sans-serif}
 header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -43,11 +43,11 @@ dialog{width:min(520px,94%)}dialog::backdrop{background:#0a1c4488}
 [hidden]{display:none!important}@media(max-width:900px){main{display:block}section{margin-bottom:14px}#form{margin:18px auto}body{padding:0 8px}body.projection{padding:0}#public section{margin:0}}
 </style></head><body>
 <div id="admin" hidden><header><b>活动签到</b><h2 id="event"></h2><nav><button id="export">导出 CSV</button><button id="maintenance" aria-expanded="false" aria-controls="maintenancePanel rows">名单维护</button><button class="primary" id="open"></button></nav></header>
-<main><section><div class="row"><h2>本机登记</h2><button id="rotate" hidden>更换二维码</button><button id="registerLocal">登记签到</button></div>
-<div id="codeBox"><canvas id="qr" hidden></canvas><p id="tip"></p><span id="link"></span><button id="qrSave" hidden>保存签到码</button></div>
+<main><section><div class="row"><h2>扫码入口</h2><button id="rotate">更换二维码</button></div><div class="row"><button id="enablePhones" class="primary" hidden>开启手机连接</button><button id="registerLocal">本机登记</button></div>
+<div id="codeBox"><canvas id="qr" hidden></canvas><p id="tip"></p><span id="link"></span><button id="qrSave" hidden>保存签到码</button> <button id="copyLink" hidden>复制链接</button></div>
 <label hidden>局域网地址<select id="ip"></select></label><hr>
 <label>签到方式<select id="mode"><option value="1">名单核验</option><option value="0">开放登记</option></select></label>
-<p id="instruction"></p><hr><p>使用 0001–1000 的手环号。未开放签到时仍可在名单中手动补签。</p></section>
+<p id="instruction"></p><hr><p>使用 0001–1000 的手环号。未开放扫码时仍可在名单中手动补签。</p></section>
 <section><div class="row"><h2>参会名单</h2><button id="add" class="primary">添加 / 导入名单</button></div>
 <div class="row" id="maintenancePanel" hidden><span>可撤销签到或移除未签到人员。完成后退出维护即可补签。</span><button id="clear" class="warn">重置签到</button></div>
 <div id="stats"></div><div class="row"><input id="search" placeholder="搜索编号、姓名或部门"><select id="filter"><option>全部人员</option><option>已签到</option><option>未签到</option></select></div>
@@ -58,20 +58,26 @@ dialog{width:min(520px,94%)}dialog::backdrop{background:#0a1c4488}
 <section id="form" hidden><h1 id="title"></h1><p id="caption"></p><form id="join">
 <label>手环编号<input id="number" maxlength="4" inputmode="numeric" pattern="[0-9]{1,4}" required placeholder="如 0001"></label>
 <label>姓名<input id="who" maxlength="40" required autocomplete="name"></label>
-<label id="group">部门（选填）<input id="dept" maxlength="60"></label><button id="submit" class="primary">确认签到</button></form><p id="result" role="status"></p></section>
+<label id="group">部门（选填）<input id="dept" maxlength="60"></label><button id="submit" class="primary">确认签到</button></form><p id="result" role="status"></p><button id="retryPhone" hidden>重新连接</button></section>
 <div id="public" hidden><section><h1 id="bigTitle"></h1><p id="message"></p><canvas hidden id="bigQR"></canvas><b id="total"></b></section></div>
 <div id="status" hidden></div><script src="./assets/qr.js"></script><script src="./assets/jszip.js"></script><script>
-const $=id=>document.getElementById(id),key=location.hash.slice(1),pad=n=>String(n).padStart(4,'0')
+const $=id=>document.getElementById(id),key=location.hash.slice(1).split('.')[0],pad=n=>String(n).padStart(4,'0')
 let info={},busy=false,joined=false,timer
 function msg(t){$('status').textContent=t;$('status').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('status').hidden=true,3800)}
 async function send(op,fields={}){
  if(busy){if(op)setTimeout(()=>send(op,fields),100);return}
+ if(op==='join'&&joined)return
  busy=true
+ if(op==='join'){
+  $('submit').disabled=true
+  $('result').textContent='正在提交，请等待控台确认…'
+ }
  try{
-  const response=await deskQuery('/attendance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,op,tag:info.tag,rev:info.rev,...fields}),signal:AbortSignal.timeout(8000)})
+  const response=await deskQuery('/attendance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,op,tag:info.tag,rev:info.rev,...fields})})
   const data=await response.json()
   if(data.error)throw Error(data.error)
   if(data.same)return
+  $('retryPhone').hidden=true
   info=data
   if(op==='join'){joined=true;$('result').textContent='签到成功 · '+pad(fields.code)+'　'+fields.name}
   if(op==='import'){$('batch').close();$('input').value='';$('file').value=''}
@@ -79,10 +85,15 @@ async function send(op,fields={}){
   paint()
  }catch(e){
   if(op==='import')$('error').textContent=e.message
-  else if(info.role==='guest')$('result').textContent=e.message
+  else if(window.isStagePhone){
+   info.tag=''
+   const expired=/入口已失效|入口校验失败|入口类型不符/.test(e.message)
+   if(!op||expired)phoneNotice(e.message,expired)
+   if(op)$('result').textContent=e.message
+  }else if(info.role==='guest')$('result').textContent=e.message
   else if(info.role!=='screen')msg(e.message)
   else{$('bigQR').hidden=true;$('message').textContent='签到连接中断';info.tag=null}
- }finally{busy=false}
+ }finally{busy=false;$('submit').disabled=false}
 }
 function paint(){
  const s=info
@@ -92,10 +103,11 @@ function paint(){
   $('join').hidden=joined||!s.open;$('group').hidden=s.strict
   return
  }
- const tip=!s.open?'签到暂未开放':!s.url?'可在本机登记。手机扫码请使用桌面版。':'连接现场 Wi-Fi，扫码签到'
+ const waiting=s.mobileState==='retry'?'手机连接中断，正在重连…':s.mobileState==='off'?'请开启手机连接，也可在本机登记':'正在准备签到码…'
+ const tip=!s.url?waiting:!s.open?'签到暂未开放，可提前保存签到码':'请用手机扫码签到'
  if(s.role==='screen'){stageReady()
   document.body.className='projection';$('public').hidden=false;$('bigTitle').textContent=s.name
-  $('message').textContent=!s.open?'签到暂未开放':s.url?tip:'签到已开放，请在签到处登记'
+  $('message').textContent=!s.open?'签到暂未开放':s.url?tip:s.mobileState==='retry'?'签到连接中断，正在恢复':'请到签到处登记'
   $('total').textContent='已签到 '+s.signed+' 人'
   $('bigQR').hidden=!s.open||!s.url
   if(!$('bigQR').hidden)QR.toCanvas($('bigQR'),s.url,{width:720,margin:3})
@@ -103,7 +115,14 @@ function paint(){
  }
  $('registerLocal').disabled=!s.open||!!s.sealedAt
  $('registerLocal').onclick=()=>{
-  if(!window.open('./check.html?v=0.8.1-preview.1#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
+  if(!window.open('./check.html?v=0.8.1-preview.1-web.2#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
+ }
+ $('enablePhones').hidden=!!s.sealedAt||s.mobileState!=='off'
+ $('enablePhones').onclick=async()=>{await window.parent.enableStagePhones?.();send()}
+ $('rotate').hidden=$('copyLink').hidden=!s.url
+ $('copyLink').onclick=async()=>{
+  try{await navigator.clipboard.writeText(s.url);msg('签到链接已复制')}
+  catch{prompt('复制签到链接',s.url)}
  }
  $('admin').hidden=false;$('event').textContent=s.name
  const sealed=!!s.sealedAt
@@ -228,7 +247,29 @@ $('export').onclick=()=>{
  const csv=rows.map(line=>line.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download='活动签到名单.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
-send();setInterval(()=>{if(!joined)send()},1400)
+// Guest progress is separate from the public screen and the operator table.
+function phoneNotice(message,terminal=false){
+ if(!window.isStagePhone)return
+ $('form').hidden=false
+ if(!info.role)$('title').textContent='活动签到'
+ if(!info.role||terminal)$('join').hidden=true
+ $('caption').textContent=message
+ $('retryPhone').hidden=terminal
+ if(terminal)phoneClosed=true
+}
+let phoneClosed=false
+if(window.isStagePhone){
+ phoneNotice('正在连接活动控台…')
+ $('retryPhone').hidden=true
+ $('retryPhone').onclick=()=>{if(!busy){info.tag='';send()}}
+ const refresh=()=>{if(!document.hidden&&!busy&&!joined&&!phoneClosed)send()}
+ window.addEventListener('online',refresh)
+ document.addEventListener('visibilitychange',refresh)
+ window.addEventListener('hashchange',()=>location.reload())
+ setInterval(refresh,8500)
+}else setInterval(()=>{if(!joined)send()},1400)
+send()
+
 </script><script>{
  const query=new URLSearchParams(location.search),custom=document.createElement('style')
  custom.textContent=(query.has('own')?'html,body.screen,html.public body,.public main,#public,body.projection{background:transparent!important}':'')+

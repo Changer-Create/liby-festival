@@ -584,7 +584,7 @@ function restoreScore(score){
 
 const base=new URL('./live/',location.href)
 const paths={1:'index.html',2:'draw.html',4:'check.html'}
-const pathFor=(type,key,display=false)=>new URL(paths[type]+'?v=0.8.1-preview.1'+(type===2&&display?'&public':'')+'#'+key,base).href
+const pathFor=(type,key,display=false)=>new URL(paths[type]+'?v=0.8.1-preview.1-web.2'+(type===2&&display?'&public':'')+'#'+key,base).href
 const get=id=>document.getElementById(id)
 const prompts={1:'评分管理',2:'抽奖管理',4:'签到管理'}
 let cache,readback=null,savedPlan=null,formal=null,bridge=null,newest=0,unwritten=false
@@ -628,7 +628,7 @@ function checkpoint(plan){
   tx.oncomplete=()=>{if(tick===newest)unwritten=false;resolve()}
   tx.onabort=()=>{storageWarning();reject(Error('浏览器存储空间不足，请立即另存活动'))}
   const table=tx.objectStore('session')
-  table.put({plan:savedPlan,db,formal},'active')
+  table.put({plan:savedPlan,db,formal,mobile:mobile.saved},'active')
  })
 }
 function queueCheckpoint(){checkpoint().catch(storageWarning)}
@@ -684,8 +684,220 @@ const live=new Map()
   return obj===db?db:next
  }
  
+// One operator browser owns all writes. Only scoped, photo-free projections
+// travel via the relay. The room owner's key is never included in an export.
+const mobile=(()=>{
+ const relay=window.StageRelay
+ let active=null,epoch=0,lastFailure=''
+ function status(){
+  if(!active)return 'off'
+  if(active.problem)return 'retry'
+  return active.ready?'online':'opening'
+ }
+ function message(){
+  return active?.problem||lastFailure
+ }
+ function changed(){
+  epoch++
+  if(db&&!booting)queueMicrotask(onUpdate)
+ }
+ function link(role,local){
+  const a=active,slot=a?.links.get(local)
+  if(status()!=='online'||!slot||slot.role!==role||db.sealedAt)return ''
+  return pathFor(role,slot.secret+'.'+a.record.room)
+ }
+ function stop(save=true,reason=''){
+  const a=active
+  if(!a)return
+  clearTimeout(a.timer)
+  active=null;network=false;lastFailure=reason
+  if(save)queueCheckpoint()
+  changed()
+  const {room,owner}=a.record
+  relay.post({op:'close',room,owner}).catch(()=>{})
+ }
+ function schedule(a,delay){
+  if(a!==active)return
+  clearTimeout(a.timer)
+  a.timer=setTimeout(()=>cycle(a),delay)
+ }
+ function wake(){
+  if(!active)return
+  if(active.working)active.again=true
+  else schedule(active,60)
+ }
+ function routes(){
+  const found=[{role:4,uid:'',local:db.check.token,event:String(name||'活动签到'),check:db.check}]
+  for(const obj of [db,...(db.groups||[])]){
+   if(!obj.score||(!obj.uid&&bridge))continue
+   for(const local of obj.score.keys)found.push({role:1,local,uid:obj.uid||'',score:obj.score,event:String(obj.name||name||'现场评分')})
+  }
+  return found
+ }
+ function projection(row){
+  const title=row.event.slice(0,120)
+  if(row.role===4)return {role:'guest',open:!!row.check.open,strict:!!row.check.strict,name:title}
+  const s=row.score,personal=view(s,row.local)
+  const rows=personal.rows.map(r=>({
+   i:r.i,name:String(r.name).slice(0,64),song:String(r.song||'').slice(0,80),guest:!!r.guest,
+   order:r.order,score:r.score,version:r.version,excluded:r.excluded,locked:r.locked
+  }))
+  return {match:s.id,data:{judge:personal.judge,eventName:title,testing:!!personal.testing,rows}}
+ }
+ async function prepare(a){
+  const sources=routes()
+  must(sources.length<=1024,'本次手机连接的评委数量过多，请缩减活动中的评分项目')
+  const {room,owner}=a.record,links=new Map(),byCap=new Map(),updates=[]
+  await Promise.all(sources.map(async row=>{
+   const {role,uid,local}=row
+   let slot=a.links.get(local)
+   if(!slot){
+    const secret=await relay.invite(owner,room,role,local)
+    const channel=await relay.channel(room,secret)
+    slot={role,uid,local,secret,channel,cap:channel.cap}
+   }
+   const stamp=JSON.stringify([row.event,role===4?[row.check.open,row.check.strict]:[row.score.id,row.score.rev]])
+   if(stamp!==slot.stamp){
+    const data=projection(row)
+    const contents=JSON.stringify(data)
+    if(contents!==slot.contents){
+     const etag=id(),box=await slot.channel.seal('view/'+etag,data)
+     must(box.length<=65536,'手机评分页内容过长，请精简节目资料')
+     updates.push({cap:slot.cap,etag,box})
+    }
+    slot={...slot,stamp,contents}
+   }
+   links.set(local,slot);byCap.set(slot.cap,slot)
+  }))
+  const acks=[]
+  for(const {id:nonce,cap,result} of a.record.receipts){
+   const slot=byCap.get(cap)
+   if(slot)acks.push({id:nonce,cap,box:await slot.channel.seal('reply/'+nonce,result)})
+  }
+  return {links,byCap,updates,acks}
+ }
+ function applyOne(next,slot,p){
+  must(p&&typeof p==='object'&&!db.sealedAt,'本场已停止手机提交')
+  if(slot.role===4){
+   must(slot.local===next.check.token&&p.op==='join','签到入口已失效，请重新扫码')
+   must(typeof p.name==='string'&&typeof p.code==='string'&&typeof p.dept==='string','请核对签到资料')
+   if(next.check===db.check)next.check=clone(next.check)
+   const guest={op:'join',name:p.name,code:p.code,dept:p.dept}
+   if(next.check.strict){
+    const q=entry(guest)
+    must(next.check.list.some(r=>r.name===q.name&&r.code===q.code),'请核对名单中的姓名和编号')
+   }
+   change(next.check,guest,false,id)
+  }else{
+   const index=slot.uid?next.groups.findIndex(q=>q.uid===slot.uid):-1
+   const obj=slot.uid?next.groups[index]:next
+   must(p.op==='vote'&&obj?.score?.keys.includes(slot.local)&&(slot.uid||!bridge),'评委入口已失效，请重新扫码')
+   // The seat is chosen from the invitation, never from the phone's payload.
+   const score=act(clone(obj.score),slot.local,{op:'vote',match:p.match,i:p.i,version:p.version,score:p.score},id)
+   if(slot.uid)next.groups[index]={...obj,score,usedScore:true}
+   else Object.assign(next,{score,usedScore:true})
+  }
+  next.rev++
+ }
+ async function receive(a,items,slots){
+  const batch=await Promise.all(items.map(async item=>{
+   const slot=slots.get(item.cap)
+   if(!slot)return null
+   try{
+    const data=await slot.channel.open('request/'+item.id,item.box)
+    return {item,slot,data}
+   }catch{return {item,slot,data:null}}
+  }))
+  if(active!==a)return
+  // No await between checking the live keys and committing this ordered batch.
+  const next={...db,groups:[...(db.groups||[])]}
+  for(const row of batch){
+   if(!row)continue
+   const {item,slot,data}=row
+   let result
+   try{
+    applyOne(next,slot,data)
+    result={ok:true}
+   }catch(e){result={error:(e.message||'请核对后重试').slice(0,150)}}
+   a.record.receipts.push({cap:item.cap,id:item.id,result})
+  }
+  if(next.rev!==db.rev){db=next;queueMicrotask(onUpdate)}
+  if(a.record.receipts.length){
+   a.needsSave=true
+   a.again=true
+  }
+ }
+ async function cycle(a,first=false){
+  if(a!==active||a.working)return
+  a.working=true;a.again=false
+  let delay=1250
+  try{
+   // Persist the decisions together with the scores/roster BEFORE sending receipts.
+   // Recovery may safely resend the same encrypted receipts after an interrupted sync.
+   if(a.needsSave){
+    await checkpoint()
+    a.needsSave=false
+   }
+   if(active!==a)return
+   const {room,owner}=a.record
+   const {links,byCap,updates,acks}=await prepare(a)
+   if(active!==a)return
+   a.serial=Math.max(Date.now()*1000,a.serial+1)
+   const result=await relay.post({op:first?'open':'sync',owner,room,serial:a.serial,
+    keep:[...byCap.keys()],updates,acks})
+   if(active!==a){
+    if(first)relay.post({op:'close',room,owner}).catch(()=>{})
+    return
+   }
+   must(Array.isArray(result.items),'手机连接未能建立，请稍后重试')
+   const renewed=!a.ready||a.problem||links.size!==a.links.size||[...links.keys()].some(k=>!a.links.has(k))
+   a.links=links;a.record.receipts=[];a.ready=true;a.problem='';a.failures=0
+   if(renewed)changed()
+   if(result.items.length)await receive(a,result.items,byCap)
+  }catch(e){
+   if(a!==active)return
+   const reason=e.message||'控台与手机服务连接中断'
+   if(first||e.code==='closed'||e.code==='invalid'){
+    stop(true,first?reason:'原手机连接已失效，请重新开启并分发新码')
+    if(first)throw e
+    return
+   }
+   // A failed HTTP response can hide a committed exchange. Resend all views on reconnect.
+   a.links.clear()
+   if(a.problem!==reason){a.problem=reason;changed()}
+   delay=Math.min(8000,1000*2**Math.min(3,a.failures++))
+   if(a.needsSave)storageWarning()
+  }finally{
+   a.working=false
+   if(a===active)schedule(a,a.again&&!a.problem?20:delay)
+  }
+ }
+ function activateRoom(record){
+  const room={record,links:new Map(),serial:0,ready:false,needsSave:false,failures:0,working:false,problem:''}
+  active=room;network=true;lastFailure='';changed()
+  return room
+ }
+ async function start(){
+  if(active)return
+  must(db&&!db.sealedAt,'请先解除本场封存')
+  must(location.origin==='https://changer-create.github.io'&&relay?.supported(),'请使用浏览器打开正式发布的 HTTPS 版控台')
+  must(cache,'无法取得本机保存权限，请关闭多余的控台窗口，并允许浏览器保存网站数据')
+  const a=activateRoom({room:id(),owner:id()+id(),receipts:[]})
+  a.needsSave=true
+  await cycle(a,true)
+ }
+ function resume(record){
+  if(!record||!cache||db.sealedAt||!relay?.supported()||!/^[a-f0-9]{32}$/.test(record.room)||
+    !/^[a-f0-9]{64}$/.test(record.owner)||!Array.isArray(record.receipts))return
+  cycle(activateRoom(record))
+ }
+ window.addEventListener('online',wake)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()})
+ return {link,start,stop,wake,resume,status,message,get epoch(){return epoch},get saved(){return active?.record||null}}
+})()
+
 function commit(next){
- next.rev=db.rev+1;db=next
+ next.rev=db.rev+1;db=next;mobile.wake()
  queueCheckpoint()
  queueMicrotask(onUpdate)
 }
@@ -693,6 +905,7 @@ function mountSession(plan,database,restored=false){
  const uid=restored&&/^[a-f0-9]{32}$/i.test(plan.session)?plan.session:id()
  must(database?.check&&database?.score,'活动文件缺少现场资料')
  must(plan.items.every(q=>!q.group||database.groups?.some(g=>g.uid===q.group&&g.kind===q.k)),'活动文件中缺少关联项目')
+ mobile.stop(false)
  session=uid;db=database;name=plan.name;cast=[];bridge=null
  plan.session=uid;savedPlan=plan
  live.clear();activate(db)
@@ -705,7 +918,7 @@ function summarize(){
  const screen={}
  for(const kind of [1,2,4])screen[kind]=pathFor(kind,live.get('').screen,true)
  if(bridge)screen[1]=bridge.screen
- return {...data,screen,session,cloud:!!bridge,practice:!!formal}
+ return {...data,screen,session,cloud:!!bridge,practice:!!formal,phoneStatus:mobile.status(),phoneMessage:mobile.message()}
 }
 function localApi(route,p){
  const local=true,req={socket:{remoteAddress:networkLocal}}
@@ -729,10 +942,14 @@ function localApi(route,p){
       const score=act(clone(obj.score),role,p,id)
       obj=commitFor(obj,{score,usedScore:true},['reset','clearScores','clearJudge'].includes(p.op))
      }
-     const tag=[obj.score.id,obj.score.rev,role,network,name,staff?address().join(','):''].join('.')
+     const tag=[obj.score.id,obj.score.rev,role,network,staff?mobile.epoch:0,name,staff?address().join(','):''].join('.')
      if(!p.op&&p.tag===tag)return send(200,{same:true})
      const data=view(obj.score,role)
-     if(staff)data.sealedAt=db.sealedAt||null
+     if(staff){
+      data.sealedAt=db.sealedAt||null
+      data.mobileState=mobile.status()
+      data.mobileLinks=obj.score.keys.map(k=>mobile.link(1,k))
+     }
      data.eventName=obj.name||name
      return send(200,{match:obj.score.id,data,tag,ips:staff?address():undefined})
     }
@@ -751,12 +968,12 @@ function localApi(route,p){
       commit({...db,check},['reset','remove','undo'].includes(p.op))
      }
      const c=db.check,list=address(),ip=list.includes(c.address)?c.address:list[0]
-     const url=ip?'http://'+ip+':'+port+'/check#'+c.token:''
-     const tag=[c.rev,name,ip,network].join('.')
+     const url=mobile.link(4,c.token)
+     const tag=[c.rev,name,ip,network,mobile.epoch].join('.')
      if(!p.op&&tag===p.tag)return send(200,{same:true})
      const info={name,open:c.open,strict:c.strict,tag}
      if(guest)return send(200,{...info,role:'guest'})
-     Object.assign(info,{url,signed:c.list.filter(r=>r.at).length,total:c.list.length})
+     Object.assign(info,{url,mobileState:mobile.status(),signed:c.list.filter(r=>r.at).length,total:c.list.length})
      return send(200,staff?{...info,role:'admin',localGuest:db.sealedAt?'':c.token,sealedAt:db.sealedAt||null,list:c.list,rev:c.rev,ips:list,ip}:{...info,role:'screen'})
     }
     if(route==='/raffle'){
@@ -802,6 +1019,7 @@ function manageWorkspace(type,uid){
  const addr=type===1&&!uid&&bridge?bridge.admin:pathFor(type,live.get(uid).admin)
  const key=type+'-'+uid
  manager.dataset.type=type;manager.dataset.group=uid
+ get('workspacePhones').hidden=!!db.sealedAt||type===2||!!(type===1&&!uid&&bridge)
  get('windowCaption').textContent=prompts[type]+(uid?' · '+obj.name:'')
  if(key!==workKey||workspace.src!==addr){workspace.src=addr;workKey=key}
  if(!manager.open)manager.showModal()
@@ -845,6 +1063,7 @@ async function dispatch(m){
   closeManager()
   mountSession(plan,next,recovery)
   formal=recovery?readback.formal||null:null
+  if(recovery)mobile.resume(readback.mobile)
   readback=null;recovered=false
   queueCheckpoint()
   return {...summarize(),known:recovery}
@@ -852,10 +1071,15 @@ async function dispatch(m){
  must(db&&m.session===session,'活动未就绪，请重新打开活动')
  switch(m.op){
   case 'checkpoint':
-   name=m.plan.name;await checkpoint(m.plan);return {ok:true}
+   if(name!==m.plan.name){name=m.plan.name;mobile.wake()}
+   await checkpoint(m.plan);return {ok:true}
   case 'guide':
-   window.open('./guide.html?v=0.8.1-preview.1','_blank','noopener,noreferrer');return {ok:true}
+   window.open('./guide.html?v=0.8.1-preview.1-web.2','_blank','noopener,noreferrer');return {ok:true}
   case 'stats':break
+  case 'network':
+   if(m.on)await mobile.start()
+   else mobile.stop()
+   break
   case 'project':{
    const uid=project(m.k,m.label)
    return {uid,info:summarize()}
@@ -880,10 +1104,10 @@ async function dispatch(m){
   }
   case 'seal':
    must(!bridge&&!formal,'请先结束彩排并断开原 V4 云端连接')
-   seal(!!m.value);closeManager();break
+   seal(!!m.value);mobile.stop();closeManager();break
   case 'cloud':
    must(!formal&&!db.sealedAt,'请先返回正式场次并解除封存')
-   await originalEvent();break
+   await originalEvent();mobile.wake();break
   case 'export':
    must(!stats().rolling,'请在停止抽奖后保存活动')
    return {snapshot:portable(db)}
@@ -897,7 +1121,7 @@ window.host={
  }
 }
 window.addEventListener('beforeunload',e=>{
- if(unwritten||db&&stats().rolling){e.preventDefault();e.returnValue=''}
+ if(network||unwritten||db&&stats().rolling){e.preventDefault();e.returnValue=''}
 })
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 })()
