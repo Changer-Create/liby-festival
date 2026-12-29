@@ -13,7 +13,7 @@ app=out/'console'
 modules=app/'live'
 downloads=app/'download'
 version=json.loads((src/'package.json').read_text(encoding='utf-8'))['version']
-web_version=version+'-web.3'
+web_version=version+'-web.4'
 for p in [app,downloads,modules/'assets',app/'art']:
     p.mkdir(parents=True,exist_ok=True)
 
@@ -38,7 +38,7 @@ write(downloads/'index.html',read(here/'download.html'))
 write(downloads/'download.js',replace(read(here/'download.js'),'/* manifest */{}',json.dumps(manifest,separators=(',',':'))))
 shutil.copy2(src/'Guide.html',app/'guide.html')
 shutil.copy2(here/'publicLink.js',modules/'local.js')
-shutil.copy2(here/'relay.js',modules/'relay.js')
+write(modules/'relay.js',replace(read(here/'relay.js'),'/* Realtime transport */',read(here/'realtime.js')))
 for f in ('style.css','engine.js','JSZip-LICENSE.txt','QR-LICENSE.txt'):
     shutil.copy2(web/f,modules/f)
 for f in ('scene.webp','mark.webp','group.webp','culture.webp','singer.png','logo.png','qr.js','jszip.js'):
@@ -80,7 +80,17 @@ score=read(web/'app.js')
 score=replace(score,"fetch(window.FINAL_API||'/api',","deskQuery('/api',")
 score=block(score,'function openJudgeAccess(){','function csv(){',read(here/'judgeAccess.js'))
 score=replace(score,"else if(role==='admin')control()","else if(role==='admin'){control();refreshInvites()}")
-score=replace(score,",signal:AbortSignal.timeout(12500)","")
+score=replace(score,"async function api(p){","async function api(p,signal){")
+score=replace(score," return requestState(p)\n"," return requestState(p,signal)\n")
+score=replace(score,"async function requestState(p){","async function requestState(p,signal){")
+score=replace(score,",signal:AbortSignal.timeout(12500)",",signal")
+score=block(score,"async function sync(p={}){","  notice.hidden=true","""const sync=window.stageRequests(async(p,signal)=>{
+ busy=true
+ try{
+  const a=await api(p,signal)
+  if(signal?.aborted)return""")
+score=replace(score," }catch(e){\n  if(p.op==='vote'", " }catch(e){\n  if(signal?.aborted)return\n  if(p.op==='vote'")
+score=replace(score," }finally{busy=false}\n}", " }finally{busy=false}\n})")
 score=replace(score,"sync();setInterval(()=>sync(),cloud?1500:800)",read(here/'phoneScore.js'))
 score=replace(score,"notice.textContent=/入口/.test(e.message)?e.message:'连接中断，正在重连…'","notice.textContent=window.isStagePhone||/入口/.test(e.message)?e.message:'连接中断，正在重连…'")
 score=replace(score,"if(/入口已失效/.test(e.message)){","if(/入口已失效/.test(e.message)){window.stageInviteClosed=true;")
@@ -118,7 +128,10 @@ attendance=replace(attendance,'<button id="rotate">更换二维码</button>','<b
 attendance=replace(attendance,'<button id="qrSave" hidden>保存签到码</button>', '<button id="qrSave" hidden>保存签到码</button> <button id="copyLink" hidden>复制链接</button>')
 attendance=replace(attendance,'<p id="result" role="status"></p>','<p id="result" role="status"></p><button id="retryPhone" hidden>重新连接</button>')
 attendance=replace(attendance,"key=location.hash.slice(1),","key=location.hash.slice(1).split('.')[0],")
-attendance=replace(attendance,",signal:AbortSignal.timeout(8000)","")
+attendance=replace(attendance,",signal:AbortSignal.timeout(8000)",",signal")
+attendance=block(attendance,'async function send(op,fields={}){',' busy=true',"""function send(op,fields={}){return dispatchCheck({op,fields})}
+const dispatchCheck=window.stageRequests(async({op,fields={}},signal)=>{""")
+attendance=replace(attendance,"  const data=await response.json()","  const data=await response.json()\n  if(signal?.aborted)return")
 attendance=replace(attendance," busy=true",""" if(op==='join'&&joined)return
  busy=true
  if(op==='join'){
@@ -133,7 +146,7 @@ attendance=replace(attendance,"else if(info.role==='guest')$('result').textConte
    if(!op||expired)phoneNotice(e.message,expired)
    if(op)$('result').textContent=e.message
   }else if(info.role==='guest')$('result').textContent=e.message""")
-attendance=replace(attendance,"}finally{busy=false}","}finally{busy=false;$('submit').disabled=false}")
+attendance=replace(attendance,"}finally{busy=false}\n}","}finally{busy=false;$('submit').disabled=false}\n})")
 attendance=replace(attendance,"const tip=!s.open?'签到暂未开放':!s.url?'请在控台开启手机连接并接入局域网':'连接现场 Wi-Fi，扫码签到'", """const waiting=s.mobileState==='retry'?'手机连接中断，正在重连…':s.mobileState==='off'?'请开启手机连接，也可在本机登记':'正在准备签到码…'
  const tip=!s.url?waiting:!s.open?'签到暂未开放，可提前保存签到码':'请用手机扫码签到'""")
 attendance=replace(attendance,"s.url?tip:'等待签到网络连接'","s.url?tip:s.mobileState==='retry'?'签到连接中断，正在恢复':'请到签到处登记'")
@@ -189,7 +202,7 @@ body=replace(body,'</main>','''</main>
 write(app/'index.html','''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow"><title>活动运营控台 · 编排与放映</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://bjjralybdcuczwllxbvo.supabase.co/functions/v1/event-stage-mobile; frame-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://bjjralybdcuczwllxbvo.supabase.co/functions/v1/event-stage-mobile wss://bjjralybdcuczwllxbvo.supabase.co/realtime/v1/websocket; frame-src 'self'; object-src 'none'; base-uri 'none'">
 <style>'''+sheet+'''</style></head><body>'''+body+'''
 <script src="type.js"></script><script src="live/relay.js?v={{buildVersion}}"></script><script src="host.js?v={{buildVersion}}"></script><script src="console.js?v={{buildVersion}}"></script></body></html>''')
 script=re.sub(r'/\* Include ([a-z]+\.js) \*/',lambda match:read(editor/match[1]),read(editor/'editor.js'))

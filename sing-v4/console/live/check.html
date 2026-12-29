@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><script src="relay.js?v=0.8.1-preview.1-web.3"></script><script src="local.js?v=0.8.1-preview.1-web.3"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动签到</title>
+<!doctype html><html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><script src="relay.js?v=0.8.1-preview.1-web.4"></script><script src="local.js?v=0.8.1-preview.1-web.4"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动签到</title>
 <style>
 *{box-sizing:border-box}body{background:#f2f6fc;color:#122651;margin:0;font:15px/1.55 "PingFang SC","Microsoft YaHei",sans-serif}
 header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -64,8 +64,8 @@ dialog{width:min(520px,94%)}dialog::backdrop{background:#0a1c4488}
 const $=id=>document.getElementById(id),key=location.hash.slice(1).split('.')[0],pad=n=>String(n).padStart(4,'0')
 let info={},busy=false,joined=false,timer
 function msg(t){$('status').textContent=t;$('status').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('status').hidden=true,3800)}
-async function send(op,fields={}){
- if(busy){if(op)setTimeout(()=>send(op,fields),100);return}
+function send(op,fields={}){return dispatchCheck({op,fields})}
+const dispatchCheck=window.stageRequests(async({op,fields={}},signal)=>{
  if(op==='join'&&joined)return
  busy=true
  if(op==='join'){
@@ -73,8 +73,9 @@ async function send(op,fields={}){
   $('result').textContent='正在提交，请等待控台确认…'
  }
  try{
-  const response=await deskQuery('/attendance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,op,tag:info.tag,rev:info.rev,...fields})})
+  const response=await deskQuery('/attendance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,op,tag:info.tag,rev:info.rev,...fields}),signal})
   const data=await response.json()
+  if(signal?.aborted)return
   if(data.error)throw Error(data.error)
   if(data.same)return
   $('retryPhone').hidden=true
@@ -94,7 +95,7 @@ async function send(op,fields={}){
   else if(info.role!=='screen')msg(e.message)
   else{$('bigQR').hidden=true;$('message').textContent='签到连接中断';info.tag=null}
  }finally{busy=false;$('submit').disabled=false}
-}
+})
 function paint(){
  const s=info
  if(s.role==='guest'){
@@ -115,7 +116,7 @@ function paint(){
  }
  $('registerLocal').disabled=!s.open||!!s.sealedAt
  $('registerLocal').onclick=()=>{
-  if(!window.open('./check.html?v=0.8.1-preview.1-web.3#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
+  if(!window.open('./check.html?v=0.8.1-preview.1-web.4#'+s.localGuest,'_blank','popup,width=480,height=690'))msg('请允许打开本机登记窗口')
  }
  $('enablePhones').hidden=!!s.sealedAt||s.mobileState!=='off'
  $('enablePhones').onclick=async()=>{await window.parent.enableStagePhones?.();send()}
@@ -267,7 +268,7 @@ if(window.isStagePhone){
  document.addEventListener('visibilitychange',refresh)
  window.addEventListener('hashchange',()=>location.reload())
  setInterval(refresh,8500)
-}else setInterval(()=>{if(!joined)send()},1400)
+}else window.watchStageDesk(()=>{if(!joined)send()})
 send()
 
 </script><script>{

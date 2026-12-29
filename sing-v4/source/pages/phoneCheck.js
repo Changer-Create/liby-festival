@@ -18,5 +18,5 @@ if(window.isStagePhone){
  document.addEventListener('visibilitychange',refresh)
  window.addEventListener('hashchange',()=>location.reload())
  setInterval(refresh,8500)
-}else setInterval(()=>{if(!joined)send()},1400)
+}else window.watchStageDesk(()=>{if(!joined)send()})
 send()

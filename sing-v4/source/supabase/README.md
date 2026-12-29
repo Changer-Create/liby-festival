@@ -6,7 +6,17 @@
 
 1. 在目标 Supabase 项目用管理员身份一次性应用 [setup.sql](setup.sql)。它仅创建 stage_mobile 私有架构、三张开启 RLS 的表和 public.stage_mobile_exchange 函数。已部署的项目无需再次运行。
 2. 以 event-stage-mobile 为名称部署 [Edge Function](functions/event-stage-mobile/index.ts)，按 [config.toml](config.toml) 使用函数内的独立凭据校验。环境中的 SUPABASE_URL 和服务端密钥只供函数使用。任何私密值不得写入前端、仓库或日志。
-3. 如更换站点，统一更新函数中的允许来源、pages/mobileHost.js 的站点限制、pages/relay.js 的服务地址和 pages/build.py 中的 connect-src 限制。重新构建网页时保留现有字体、下载包和历史场次入口。
+3. 如更换站点，统一更新函数中的允许来源、pages/mobileHost.js 的站点限制、pages/relay.js 的服务地址、pages/realtime.js 中的浏览器可发布密钥和 pages/build.py 中的 HTTPS 及 WebSocket 连接限制。重新构建网页时保留现有字体、下载包和历史场次入口。
+
+## 网页评分实时通知
+
+web.4 继续使用现有数据库、函数、入口格式和加密回执。无需重新执行安装 SQL，也不需要把业务表加入 Realtime 发布列表。
+
+- 评委提交仍走 HTTPS。中转受理后，手机在对应席位的 [Supabase Realtime Broadcast](https://supabase.com/docs/guides/realtime/broadcast) 通道上发送空通知。控台合并相邻通知，通过原接口按提交顺序取分和校验版本。通知本身不能修改成绩。
+- 控台完成本机保存并收到中转确认后，向对应席位转发已加密的回执和个人页面。手机用当前提交编号验证回执，再核对加密页面的版本标识。只有匹配的结果能结束本次等待。回执查询可在断线、漏发或新旧版本混用时接管。
+- 每个席位使用独立的随机入口派生通道名。使用[公开可发布密钥](https://supabase.com/docs/guides/api/api-keys)接入公开广播，通道名与 HTTPS 提交凭据分开。广播不包含明文分数、人员资料、链接、提交编号或控台密钥。禁止把服务端密钥放入打包文件。
+- 连接使用 [Realtime JSON 协议](https://supabase.com/docs/guides/realtime/protocol) 和心跳，按项目席位分批订阅。若项目关闭公开广播、达到连接限额或现场网络拦截 WebSocket，HTTPS 同步继续工作。签到手机使用原 HTTPS 通道，不为每位参会者创建长连接。
+- 评分和签到管理页、公屏及预览收到本机控台的变化通知后，使用各自权限重新读取数据。控台仍会定期收取未处理的请求。浏览器可以复用跨域预检结果，业务响应保持 `Cache-Control: no-store`。
 
 ## 数据边界
 

@@ -82,7 +82,18 @@ function queueCheckpoint(){checkpoint().catch(storageWarning)}
 const networkLocal='127.0.0.1'
 const port=0,address=()=>[],attempts=new Map()
 let cast=[],db,name,session,network=false
-const onUpdate=()=>{if(!booting&&typeof window.eventStageUpdate==='function')window.eventStageUpdate(summarize())}
+const onUpdate=()=>{
+ if(booting)return
+ // Listeners pull their own role-scoped view. No state or credentials in the event.
+ window.dispatchEvent(new Event('stage-business-change'))
+ if(typeof window.eventStageUpdate==='function')window.eventStageUpdate(summarize())
+}
+function renameEvent(title){
+ if(name===title)return
+ name=title
+ mobile.wake()
+ queueMicrotask(onUpdate)
+}
 /* Common project operations */
 /* Web mobile host */
 function commit(next){
@@ -195,7 +206,7 @@ async function dispatch(m){
  must(db&&m.session===session,'活动未就绪，请重新打开活动')
  switch(m.op){
   case 'checkpoint':
-   if(name!==m.plan.name){name=m.plan.name;mobile.wake()}
+   renameEvent(m.plan.name)
    await checkpoint(m.plan);return {ok:true}
   case 'guide':
    window.open('./guide.html?v={{buildVersion}}','_blank','noopener,noreferrer');return {ok:true}
@@ -209,7 +220,7 @@ async function dispatch(m){
    return {uid,info:summarize()}
   }
   case 'manage':
-   name=m.name
+   renameEvent(m.name)
    if(m.k===1)cast=clone(m.cast||[])
    manageWorkspace(m.k,m.uid||'')
    break

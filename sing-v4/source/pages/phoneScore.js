@@ -19,6 +19,12 @@ if(window.isStagePhone){
  const refresh=()=>{if(!document.hidden&&!window.stageInviteClosed)sync()}
  window.addEventListener('online',refresh)
  document.addEventListener('visibilitychange',refresh)
- setInterval(refresh,4700)
-}else setInterval(()=>sync(),800)
+ window.addEventListener('stage-judge-change',refresh)
+ function check(){
+  if(window.stageInviteClosed)return
+  if(!busy)refresh()
+  setTimeout(check,window.stagePushActive()?12000:4700)
+ }
+ setTimeout(check,4700)
+}else window.watchStageDesk(()=>sync())
 sync()
