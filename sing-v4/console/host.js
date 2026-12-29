@@ -584,7 +584,7 @@ function restoreScore(score){
 
 const base=new URL('./live/',location.href)
 const paths={1:'index.html',2:'draw.html',4:'check.html'}
-const pathFor=(type,key,display=false)=>new URL(paths[type]+'?v=0.8.1-preview.1-web.3'+(type===2&&display?'&public':'')+'#'+key,base).href
+const pathFor=(type,key,display=false)=>new URL(paths[type]+'?v=0.8.1-preview.1-web.4'+(type===2&&display?'&public':'')+'#'+key,base).href
 const get=id=>document.getElementById(id)
 const prompts={1:'评分管理',2:'抽奖管理',4:'签到管理'}
 let cache,readback=null,savedPlan=null,formal=null,bridge=null,newest=0,unwritten=false
@@ -635,7 +635,18 @@ function queueCheckpoint(){checkpoint().catch(storageWarning)}
 const networkLocal='127.0.0.1'
 const port=0,address=()=>[],attempts=new Map()
 let cast=[],db,name,session,network=false
-const onUpdate=()=>{if(!booting&&typeof window.eventStageUpdate==='function')window.eventStageUpdate(summarize())}
+const onUpdate=()=>{
+ if(booting)return
+ // Listeners pull their own role-scoped view. No state or credentials in the event.
+ window.dispatchEvent(new Event('stage-business-change'))
+ if(typeof window.eventStageUpdate==='function')window.eventStageUpdate(summarize())
+}
+function renameEvent(title){
+ if(name===title)return
+ name=title
+ mobile.wake()
+ queueMicrotask(onUpdate)
+}
 const live=new Map()
  const lookup=uid=>uid?(db.groups||[]).find(g=>g.uid===uid):db
  function activate(obj){
@@ -714,17 +725,23 @@ const mobile=(()=>{
   if(save)queueCheckpoint()
   changed()
   const {room,owner}=a.record
-  relay.post({op:'close',room,owner}).catch(()=>{})
+  relay.post({op:'close',room,owner}).then(()=>{
+   for(const slot of a.links.values())a.wire.send(slot.channel.topic,'changed')
+  }).catch(()=>{}).finally(()=>a.wire.close())
  }
  function schedule(a,delay){
   if(a!==active)return
+  // A burst can bring a poll forward, but must never keep deferring it.
+  const due=performance.now()+delay
+  if(a.timer&&a.due<=due)return
   clearTimeout(a.timer)
-  a.timer=setTimeout(()=>cycle(a),delay)
+  a.due=due
+  a.timer=setTimeout(()=>{a.timer=null;cycle(a)},delay)
  }
  function wake(){
   if(!active)return
   if(active.working)active.again=true
-  else schedule(active,60)
+  else schedule(active,20)
  }
  function routes(){
   const found=[{role:4,uid:'',local:db.check.token,event:String(name||'活动签到'),check:db.check}]
@@ -764,17 +781,37 @@ const mobile=(()=>{
      const etag=id(),box=await slot.channel.seal('view/'+etag,data)
      must(box.length<=65536,'手机评分页内容过长，请精简节目资料')
      updates.push({cap:slot.cap,etag,box})
+     slot={...slot,etag,box}
     }
     slot={...slot,stamp,contents}
    }
    links.set(local,slot);byCap.set(slot.cap,slot)
   }))
-  const acks=[]
-  for(const {id:nonce,cap,result} of a.record.receipts){
-   const slot=byCap.get(cap)
-   if(slot)acks.push({id:nonce,cap,box:await slot.channel.seal('reply/'+nonce,result)})
-  }
+  const acks=await Promise.all(a.record.receipts.filter(r=>byCap.has(r.cap)).map(async({id:nonce,cap,result})=>{
+   const {channel,etag}=byCap.get(cap)
+   const box=await channel.seal('reply/'+nonce,{...result,etag})
+   return {id:nonce,cap,box}
+  }))
   return {links,byCap,updates,acks}
+ }
+ function deliver(a,previous,byCap,updates,acks,renewed){
+  // Only the judge's encrypted projection and its bound receipt may travel
+  // over Broadcast. Never include a room, capability, invitation or ticket id.
+  if(renewed){
+   for(const [key,slot] of previous)if(!a.links.has(key))a.wire.send(slot.channel.topic,'changed')
+   a.wire.watch([...byCap.values()].filter(s=>s.role===1).map(s=>s.channel.topic))
+  }
+  const replied=new Set()
+  for(const ack of acks){
+   const slot=byCap.get(ack.cap)
+   if(slot?.role!==1)continue
+   replied.add(ack.cap)
+   a.wire.send(slot.channel.topic,'stored',{receipt:ack.box,etag:slot.etag,box:slot.box})
+  }
+  for(const change of updates){
+   const slot=byCap.get(change.cap)
+   if(slot.role===1&&!replied.has(change.cap)&&previous.has(slot.local))a.wire.send(slot.channel.topic,'changed')
+  }
  }
  function applyOne(next,slot,p){
   must(p&&typeof p==='object'&&!db.sealedAt,'本场已停止手机提交')
@@ -850,8 +887,13 @@ const mobile=(()=>{
     return
    }
    must(Array.isArray(result.items),'手机连接未能建立，请稍后重试')
-   const renewed=!a.ready||a.problem||links.size!==a.links.size||[...links.keys()].some(k=>!a.links.has(k))
+   const previous=a.links
+   const renewed=!a.ready||a.problem||links.size!==previous.size||[...links.keys()].some(k=>!previous.has(k))
    a.links=links;a.record.receipts=[];a.ready=true;a.problem='';a.failures=0
+   // Both the IndexedDB checkpoint and the authoritative receipt upload
+   // have completed. A dropped notification still resolves via HTTP wait.
+   // A broken optional transport must never discard a successful exchange.
+   try{deliver(a,previous,byCap,updates,acks,renewed)}catch{a.wire.close()}
    if(renewed)changed()
    if(result.items.length)await receive(a,result.items,byCap)
   }catch(e){
@@ -869,11 +911,15 @@ const mobile=(()=>{
    if(a.needsSave)storageWarning()
   }finally{
    a.working=false
-   if(a===active)schedule(a,a.again&&!a.problem?20:delay)
+   if(a===active)schedule(a,a.again&&!a.problem?(a.needsSave?0:20):delay)
   }
  }
  function activateRoom(record){
   const room={record,links:new Map(),serial:0,ready:false,needsSave:false,failures:0,working:false,problem:''}
+  room.wire=relay.operatorWire((topic,event)=>{
+   // Hints never carry votes. Fetch only via the owner-authorized exchange.
+   if(event==='queued'&&active===room&&!room.problem)wake()
+  })
   active=room;network=true;lastFailure='';changed()
   return room
  }
@@ -1071,10 +1117,10 @@ async function dispatch(m){
  must(db&&m.session===session,'活动未就绪，请重新打开活动')
  switch(m.op){
   case 'checkpoint':
-   if(name!==m.plan.name){name=m.plan.name;mobile.wake()}
+   renameEvent(m.plan.name)
    await checkpoint(m.plan);return {ok:true}
   case 'guide':
-   window.open('./guide.html?v=0.8.1-preview.1-web.3','_blank','noopener,noreferrer');return {ok:true}
+   window.open('./guide.html?v=0.8.1-preview.1-web.4','_blank','noopener,noreferrer');return {ok:true}
   case 'stats':break
   case 'network':
    if(m.on)await mobile.start()
@@ -1085,7 +1131,7 @@ async function dispatch(m){
    return {uid,info:summarize()}
   }
   case 'manage':
-   name=m.name
+   renameEvent(m.name)
    if(m.k===1)cast=clone(m.cast||[])
    manageWorkspace(m.k,m.uid||'')
    break

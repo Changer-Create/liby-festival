@@ -6,22 +6,21 @@ const num=i=>String(i+1).padStart(2,'0'),brand='<img class="mark" src="assets/ma
 const logo='<div class="logos"><img src="assets/group.webp"><img src="assets/culture.webp"></div>'
 let tag='',s,match,ips=[],last='',busy=false,draft='',target=-1,oldPK='',base=location.href.split('#')[0]
 onhashchange=()=>location.reload()
-async function api(p){
+async function api(p,signal){
  if(demo&&navigator.locks)return navigator.locks.request('sing-table',()=>requestState(p))
- return requestState(p)
+ return requestState(p,signal)
 }
-async function requestState(p){
- const r=await deskQuery('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tag,...p,key})})
+async function requestState(p,signal){
+ const r=await deskQuery('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tag,...p,key}),signal})
  const a=await r.json()
  if(a.error)throw Error(a.error)
  return a
 }
-async function sync(p={}){
- if(busy&&!p.op)return
- if(busy)return setTimeout(()=>sync(p),100)
+const sync=window.stageRequests(async(p,signal)=>{
  busy=true
  try{
-  let a=await api(p)
+  const a=await api(p,signal)
+  if(signal?.aborted)return
   notice.hidden=true
   if(a.same)return
   if(p.op==='vote'&&a.voteError){
@@ -46,6 +45,7 @@ async function sync(p={}){
   if(p.op==='rotateJudge'){if(dlg.open)dlg.close();openJudgeAccess()}
   if(p.op==='clearScores')popup('评分已重置','<p>所有分数和踢馆记录已清空，原评委入口可继续使用。</p>')
  }catch(e){
+  if(signal?.aborted)return
   if(p.op==='vote'&&edits.has(p.i)){
    tag=''
    if(/入口已失效/.test(e.message)){
@@ -60,7 +60,7 @@ async function sync(p={}){
   if(p.op==='clearScores'){tag='';popup('重置未确认','<p>'+esc(e.message)+'</p><p>请核对后台最新评分状态。</p>')}else if(p.op==='publish'){tag='';popup('暂未公布','<p>'+esc(e.message)+'</p>')}else if(p.op)alert(e.message+'。请核对页面状态。')
   else{if(/入口已失效/.test(e.message)){window.stageInviteClosed=true;app.innerHTML='';last='';s=null;edits.clear();if(dlg.open)dlg.close()}notice.hidden=false;notice.textContent=window.isStagePhone||/入口/.test(e.message)?e.message:'连接中断，正在重连…'}
  }finally{busy=false}
-}
+})
 function send(op,params={},question){
  const p={op,match,rev:s.rev,...params}
  if(!question||confirm(question))sync(p)
@@ -499,7 +499,7 @@ function refreshInvites(){
    note.textContent='正在生成新码…';row.append(note)
   }
   add(row,'本机录入',()=>{
-   const win=window.open('./index.html?v=0.8.1-preview.1-web.3#'+local,'_blank','popup,width=520,height=810')
+   const win=window.open('./index.html?v=0.8.1-preview.1-web.4#'+local,'_blank','popup,width=520,height=810')
    if(!win)alert('请允许控台打开本机评委窗口')
   })
   codes.append(row)
@@ -538,8 +538,14 @@ if(window.isStagePhone){
  const refresh=()=>{if(!document.hidden&&!window.stageInviteClosed)sync()}
  window.addEventListener('online',refresh)
  document.addEventListener('visibilitychange',refresh)
- setInterval(refresh,4700)
-}else setInterval(()=>sync(),800)
+ window.addEventListener('stage-judge-change',refresh)
+ function check(){
+  if(window.stageInviteClosed)return
+  if(!busy)refresh()
+  setTimeout(check,window.stagePushActive()?12000:4700)
+ }
+ setTimeout(check,4700)
+}else window.watchStageDesk(()=>sync())
 sync()
 
 
